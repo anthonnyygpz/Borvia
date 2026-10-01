@@ -7,10 +7,10 @@ sky_material = SubResource("ProceduralSkyMaterial_dmoi6")
 
 [sub_resource type="Environment" id="Environment_1xr4p"]
 background_mode = 2
+background_energy_multiplier = 0.4
 sky = SubResource("Sky_tdiwn")
 
 [node name="Sky" type="Node3D" unique_id=640066351]
-transform = Transform3D(-0.13678727, 0.5923811, -0.7939608, -0.8777995, -0.44392848, -0.17998761, -0.45908305, 0.67231846, 0.58071554, 2.6651497, -4.504593, 1.9806404)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1621983057]
 environment = SubResource("Environment_1xr4p")
