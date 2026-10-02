@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cltbr3arvkhtu"]
 
 [ext_resource type="ArrayMesh" uid="uid://bak8m3rmrbl0k" path="res://resources/oxxo/floor.res" id="1_xfmv5"]
+[ext_resource type="Script" path="res://scenes/levels/oxxo_level/oxxo_level.gd" id="99_oxxo_script"]
 [ext_resource type="PackedScene" uid="uid://cxmd781vjv6qb" path="res://entities/player/player.tscn" id="2_tg23x"]
 [ext_resource type="PackedScene" uid="uid://x844l3f0pai" path="res://scenes/enviroment/sky.tscn" id="3_wncer"]
 [ext_resource type="PackedScene" uid="uid://2mvuoltamah2" path="res://scenes/levels/oxxo_level/line_gondola.tscn" id="4_pk44k"]
@@ -44,6 +45,7 @@ buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, -0.05, 0, 0, 1, 0, 1, 0, 0, 0, 
 size = Vector3(21.825089, 0.01, 18.055054)
 
 [node name="OxxoLevel" type="Node3D" unique_id=333834649]
+script = ExtResource("99_oxxo_script")
 
 [node name="Player" parent="." unique_id=983806097 instance=ExtResource("2_tg23x")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.7050835, 0, 9.25703)

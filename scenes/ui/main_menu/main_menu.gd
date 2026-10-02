@@ -32,10 +32,11 @@ func _process(_delta: float) -> void:
 
 
 func _on_btn_play_pressed() -> void:
-	# await sfx_click.finished()
-	# get_tree().change_scene("res://scenes/levels/level_1/Level1.tscn")
-	print('Cambio de escena')
-	pass
+	# Iniciamos el bucle de sonido ambiente del Oxxo
+	AudioManager.enter_store()
+	
+	# La animación del iris cambiará la escena al terminar su primer ciclo.
+	SceneManager.transition_to_scene("res://scenes/levels/oxxo_level/oxxo_level.tscn")
 
 
 func _on_btn_exit_pressed() -> void:

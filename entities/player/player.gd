@@ -7,6 +7,7 @@ const MOUSE_SENSITIVITY = 0.002
 const MAX_PITCH_DEGREES = 80.0
 
 @onready var camera: Camera3D = $Camera3D
+@onready var audio_steps: AudioStreamPlayer3D = $AudioPlayerSteps
 
 
 func _ready() -> void:
@@ -43,8 +44,20 @@ func _physics_process(delta: float) -> void:
 	if direction:
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
+		
+		# Reproducir pasos si estamos tocando el piso
+		if is_on_floor():
+			if not audio_steps.playing:
+				audio_steps.play()
+			# Acelerar el sonido de los pasos si estamos corriendo
+			audio_steps.pitch_scale = 1.3 if speed == RUN_SPEED else 1.0
 	else:
 		velocity.x = move_toward(velocity.x, 0, speed)
 		velocity.z = move_toward(velocity.z, 0, speed)
+		audio_steps.stop()
+
+	# Detener pasos si estamos saltando o cayendo
+	if not is_on_floor():
+		audio_steps.stop()
 
 	move_and_slide()
