@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://b2qus6f1wa52f"]
+
+[ext_resource type="ArrayMesh" uid="uid://b1qyuwwklubw7" path="res://resources/oxxo/light_panel.res" id="1_fnu1j"]
+
+[node name="Ceiling" type="Node3D" unique_id=4424454]
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1934582776]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46729887, -0.36887676, 0.49129987)
+shadow_enabled = true
+omni_range = 11.376
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1694230184]
+mesh = ExtResource("1_fnu1j")

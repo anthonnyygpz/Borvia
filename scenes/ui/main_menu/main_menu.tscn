@@ -9,7 +9,7 @@
 
 [sub_resource type="LabelSettings" id="LabelSettings_yafr4"]
 font = ExtResource("3_5mqxt")
-font_size = 48
+font_size = 68
 
 [node name="MainMenu" type="Control" unique_id=764600365]
 layout_mode = 3
@@ -55,7 +55,7 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
 theme_override_fonts/font = ExtResource("4_tk7lu")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 48
 text = "Jugar"
 
 [node name="BtnSettings" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1593853322]
@@ -63,7 +63,7 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
 theme_override_fonts/font = ExtResource("4_tk7lu")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 48
 text = "Opciones	"
 
 [node name="BtnExit" type="Button" parent="MarginContainer/VBoxContainer" unique_id=413759205]
@@ -71,7 +71,7 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
 theme_override_fonts/font = ExtResource("4_tk7lu")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 48
 text = "Salir"
 
 [node name="SfxNavigation" type="AudioStreamPlayer" parent="." unique_id=1960778758]
