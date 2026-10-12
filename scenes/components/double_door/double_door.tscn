@@ -1,5 +1,7 @@
 [gd_scene format=4 uid="uid://cfkfvh1oqy5fv"]
 
+[ext_resource type="Script" uid="uid://dvfn37sln0mtt" path="res://scenes/components/double_door/double_door.gd" id="1_yji3t"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ct3tk"]
 resource_name = "Aluminum"
 cull_mode = 2
@@ -198,7 +200,14 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_7gape")
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_1xr4p"]
+size = Vector3(0.39868164, 0.30419922, 0.103393555)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tdiwn"]
+size = Vector3(4.0061035, 2.0063477, 2.0161743)
+
 [node name="DoubleDoor" type="Node3D" unique_id=1035430058]
+script = ExtResource("1_yji3t")
 
 [node name="DoubleDoorLeft" type="MeshInstance3D" parent="." unique_id=614029889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
@@ -208,6 +217,34 @@ mesh = SubResource("ArrayMesh_6des6")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)
 mesh = SubResource("ArrayMesh_1lji5")
 
-[node name="SmallSlindingWindow" type="MeshInstance3D" parent="DoubleDoorRight" unique_id=2147145150]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8723785, 1.2183719, 0.017324682)
+[node name="SmallSlindingWindow" type="Node3D" parent="." unique_id=741832825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.127, 1.218, 0.017)
+
+[node name="SmallSlindingWindow" type="MeshInstance3D" parent="SmallSlindingWindow" unique_id=2147145150]
 mesh = SubResource("ArrayMesh_qgasu")
+
+[node name="InteractMaker" type="Marker3D" parent="SmallSlindingWindow" unique_id=372924029]
+
+[node name="Label3D" type="Label3D" parent="SmallSlindingWindow/InteractMaker" unique_id=377471214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19424412, 0, 0)
+pixel_size = 0.0003
+billboard = 2
+no_depth_test = true
+text = "E"
+font_size = 256
+outline_size = 24
+
+[node name="StaticBody3D" type="StaticBody3D" parent="SmallSlindingWindow/InteractMaker" unique_id=1730115656 groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18954057, 0, 0.03436026)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SmallSlindingWindow/InteractMaker/StaticBody3D" unique_id=588347692]
+shape = SubResource("BoxShape3D_1xr4p")
+
+[node name="Area3D" type="Area3D" parent="." unique_id=701930663]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1540816072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00061035156, 0.99891675, 0.995981)
+shape = SubResource("BoxShape3D_tdiwn")
+
+[connection signal="body_entered" from="Area3D" to="." method="_on_area_3d_body_entered"]
+[connection signal="body_exited" from="Area3D" to="." method="_on_area_3d_body_exited"]

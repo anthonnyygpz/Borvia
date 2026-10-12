@@ -42,14 +42,14 @@ outline_size = 24
 [node name="StaticBody3D" type="StaticBody3D" parent="DoorFridge/InteractMaker" unique_id=2140492145 groups=["interactable"]]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="DoorFridge/InteractMaker/StaticBody3D" unique_id=1548154266]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.10484314, 0, -1.4901161e-08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.10484314, 0, -1.8626451e-08)
 shape = SubResource("BoxShape3D_tdiwn")
 
 [node name="Area3D" type="Area3D" parent="." unique_id=1674992206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5495297, 1.0803194, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1556698766]
-transform = Transform3D(1, 0, 0, 0, 1.32, 0, 0, 0, 1, 0.036589026, -0.044128418, -1.4932861)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.036589026, -0.044128418, -1.4932861)
 shape = SubResource("BoxShape3D_1xr4p")
 
 [connection signal="body_entered" from="Area3D" to="." method="_on_area_3d_body_entered"]
