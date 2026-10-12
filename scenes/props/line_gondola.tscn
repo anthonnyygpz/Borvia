@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://2mvuoltamah2"]
 
 [ext_resource type="ArrayMesh" uid="uid://c6ghvw6a5eyyh" path="res://resources/oxxo/wall_gondola.res" id="1_b0jpd"]
-[ext_resource type="ArrayMesh" uid="uid://bl7660n5ywud2" path="res://resources/oxxo/border_gondola.res" id="2_pk0na"]
+[ext_resource type="ArrayMesh" uid="uid://0b8mlfkm7flv" path="res://resources/oxxo/border_gondola.res" id="2_pk0na"]
 [ext_resource type="ArrayMesh" uid="uid://b261he3pyaj0e" path="res://resources/oxxo/mid_wall_gondola.res" id="3_c068e"]
-[ext_resource type="ArrayMesh" uid="uid://covj3vgmfrllv" path="res://resources/oxxo/shelves_gondola.res" id="4_iwx5v"]
+[ext_resource type="ArrayMesh" uid="uid://cgojv61bsgw2j" path="res://resources/oxxo/shelves_gondola.res" id="4_iwx5v"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1xr4p"]
 size = Vector3(8.439224, 1.6450806, 1.0308838)

@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://c841mn1e87mrt"]
+
+[ext_resource type="ArrayMesh" uid="uid://bvvome05jk4de" path="res://resources/oxxo/rack_column.res" id="1_hrn4j"]
+[ext_resource type="ArrayMesh" uid="uid://bcl7kg8x6u0ix" path="res://resources/oxxo/rack_platform.res" id="2_7th2b"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hrn4j"]
+size = Vector3(1.8240658, 0.03625708, 0.67327315)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7th2b"]
+size = Vector3(1.8240658, 0.03625708, 0.67327315)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p17gt"]
+size = Vector3(1.8240658, 0.03625708, 0.67327315)
+
+[node name="Rack" type="StaticBody3D" unique_id=408492282]
+
+[node name="RackColumn" type="MeshInstance3D" parent="." unique_id=2104989674]
+transform = Transform3D(1, 0, 0, 0, 0.84, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("1_hrn4j")
+
+[node name="RackPlatform1" type="MeshInstance3D" parent="." unique_id=531559262]
+mesh = ExtResource("2_7th2b")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=40227083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01812854, 0)
+shape = SubResource("BoxShape3D_hrn4j")
+
+[node name="RackPlatform2" type="MeshInstance3D" parent="." unique_id=1997650107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66491675, 0)
+mesh = ExtResource("2_7th2b")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=1750336506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64678824, 0)
+shape = SubResource("BoxShape3D_7th2b")
+
+[node name="RackPlatform3" type="MeshInstance3D" parent="." unique_id=1411455707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3248665, 0)
+mesh = ExtResource("2_7th2b")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1730541752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.306738, 0)
+shape = SubResource("BoxShape3D_p17gt")

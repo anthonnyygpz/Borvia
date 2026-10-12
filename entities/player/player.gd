@@ -8,6 +8,41 @@ const MAX_PITCH_DEGREES = 80.0
 
 @onready var camera: Camera3D = $Camera3D
 @onready var audio_steps: AudioStreamPlayer3D = $AudioPlayerSteps
+@onready var interact_ray: RayCast3D = $Camera3D/RayCast3D
+@onready var crosshair: ColorRect = $HUD/Crosshair
+
+var current_interactable: Node = null
+
+var color_normal: Color = Color.WHITE
+var color_interact: Color = Color.RED
+
+
+func _process(_delta: float) -> void:
+	if interact_ray.is_colliding():
+		var collider = interact_ray.get_collider()
+		if collider and collider.is_in_group("interactable"):
+			var root_node = collider.owner
+
+			if current_interactable != root_node:
+				_clear_interactable()
+				current_interactable = root_node
+
+			crosshair.color = color_interact
+
+			if current_interactable and current_interactable.has_method("show_prompt"):
+				current_interactable.show_prompt()
+		else:
+			_clear_interactable()
+	else:
+		_clear_interactable()
+
+
+func _clear_interactable() -> void:
+	if current_interactable and current_interactable.has_method("hide_prompt"):
+		current_interactable.hide_prompt()
+
+	current_interactable = null
+	crosshair.color = color_normal
 
 
 func _ready() -> void:
@@ -15,6 +50,11 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact") and current_interactable:
+		if current_interactable.get("player_in_range"):
+			if current_interactable.has_method("toggle_door"):
+				current_interactable.toggle_door()
+
 	if event.is_action_pressed("ui_cancel"):
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		return
@@ -44,7 +84,7 @@ func _physics_process(delta: float) -> void:
 	if direction:
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
-		
+
 		# Reproducir pasos si estamos tocando el piso
 		if is_on_floor():
 			if not audio_steps.playing:

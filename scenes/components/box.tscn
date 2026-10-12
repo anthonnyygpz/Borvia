@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://bkjy1n01go6xw"]
+
+[ext_resource type="ArrayMesh" uid="uid://7mebvcacp4o3" path="res://resources/oxxo/box.res" id="1_m8p8s"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_315le"]
+size = Vector3(0.8091934, 0.83195806, 0.8091934)
+
+[node name="Box" type="StaticBody3D" unique_id=1199107607]
+
+[node name="Box" type="MeshInstance3D" parent="." unique_id=1574646607]
+mesh = ExtResource("1_m8p8s")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2050018939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.011382341, 0)
+shape = SubResource("BoxShape3D_315le")

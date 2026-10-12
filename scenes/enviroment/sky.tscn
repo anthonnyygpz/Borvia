@@ -7,9 +7,11 @@ sky_material = SubResource("ProceduralSkyMaterial_dmoi6")
 
 [sub_resource type="Environment" id="Environment_1xr4p"]
 background_mode = 1
+background_color = Color(0.029506553, 0.029506562, 0.029506536, 1)
 sky = SubResource("Sky_tdiwn")
 ambient_light_color = Color(0.28485027, 0.28485027, 0.28485027, 1)
 ambient_light_energy = 0.1
+fog_enabled = true
 
 [node name="Sky" type="Node3D" unique_id=640066351]
 

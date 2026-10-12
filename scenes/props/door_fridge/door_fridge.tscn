@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://ph5rttbuncjl"]
+
+[ext_resource type="ArrayMesh" uid="uid://bc6c380i2djsy" path="res://resources/oxxo/frame_door_fridge.res" id="1_361w7"]
+[ext_resource type="Script" uid="uid://bwrvmuenoksa1" path="res://scenes/props/door_fridge/door_fridge.gd" id="1_eeiee"]
+[ext_resource type="ArrayMesh" uid="uid://dmndy2bs0ou8h" path="res://resources/oxxo/door_fridge.res" id="2_t1y7e"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_361w7"]
+size = Vector3(1.098, 2, 0.033)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tdiwn"]
+size = Vector3(0.32876587, 0.5, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1xr4p"]
+size = Vector3(4.987461, 2.083, 3)
+
+[node name="DoorFridge" type="Node3D" unique_id=1397950443]
+script = ExtResource("1_eeiee")
+
+[node name="FrameDoorFridge" type="MeshInstance3D" parent="." unique_id=2019148244]
+mesh = ExtResource("1_361w7")
+
+[node name="DoorFridge" type="StaticBody3D" parent="." unique_id=650986255]
+
+[node name="DoorFridge" type="MeshInstance3D" parent="DoorFridge" unique_id=304435466]
+mesh = ExtResource("2_t1y7e")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorFridge" unique_id=1426603032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.545, 0.999, -0.027)
+shape = SubResource("BoxShape3D_361w7")
+
+[node name="InteractMaker" type="Marker3D" parent="DoorFridge" unique_id=1864838079]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.0539942, 1.1178383, -0.033707038)
+
+[node name="Label3D" type="Label3D" parent="DoorFridge/InteractMaker" unique_id=632964523]
+pixel_size = 0.0003
+billboard = 2
+no_depth_test = true
+text = "E"
+font_size = 256
+outline_size = 24
+
+[node name="StaticBody3D" type="StaticBody3D" parent="DoorFridge/InteractMaker" unique_id=2140492145 groups=["interactable"]]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorFridge/InteractMaker/StaticBody3D" unique_id=1548154266]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.10484314, 0, -1.4901161e-08)
+shape = SubResource("BoxShape3D_tdiwn")
+
+[node name="Area3D" type="Area3D" parent="." unique_id=1674992206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5495297, 1.0803194, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1556698766]
+transform = Transform3D(1, 0, 0, 0, 1.32, 0, 0, 0, 1, 0.036589026, -0.044128418, -1.4932861)
+shape = SubResource("BoxShape3D_1xr4p")
+
+[connection signal="body_entered" from="Area3D" to="." method="_on_area_3d_body_entered"]
+[connection signal="body_exited" from="Area3D" to="." method="_on_area_3d_body_exited"]
