@@ -11,37 +11,77 @@ const MAX_PITCH_DEGREES = 80.0
 @onready var interact_ray: RayCast3D = $Camera3D/RayCast3D
 @onready var crosshair: ColorRect = $HUD/Crosshair
 
-var current_interactable: Node = null
+var current_interactable: Interactable = null
 
 var color_normal: Color = Color.WHITE
 var color_interact: Color = Color.RED
 
 
 func _process(_delta: float) -> void:
+	_detect_interactable()
+
+
+func _detect_interactable() -> void:
+	var looking_at_interactable := false
+
 	if interact_ray.is_colliding():
 		var collider = interact_ray.get_collider()
-		if collider and collider.is_in_group("interactable"):
-			var root_node = collider.owner
+		# El raycast detecta el nodo collider
+		# Buscamos el Interactable en toda la jerarquía del padre
+		var interactable := _find_interactable(collider)
 
-			if current_interactable != root_node:
+		if interactable:
+			looking_at_interactable = true
+			if current_interactable != interactable:
 				_clear_interactable()
-				current_interactable = root_node
+				current_interactable = interactable
 
+			current_interactable.set_looking(true)
 			crosshair.color = color_interact
-
-			if current_interactable and current_interactable.has_method("show_prompt"):
-				current_interactable.show_prompt()
 		else:
 			_clear_interactable()
 	else:
 		_clear_interactable()
 
+	# Actualizar estado de "mirando" en el interactuable actual
+	if current_interactable and not looking_at_interactable:
+		current_interactable.set_looking(false)
+
+
+func _find_interactable(node: Node) -> Interactable:
+	var on_collider := _find_interactable_down(node)
+	if on_collider:
+		return on_collider
+
+	var scope := _instanced_root(node)
+	if scope == node:
+		return null
+	return _find_interactable_down(scope)
+
+
+func _instanced_root(node: Node) -> Node:
+	var current := node
+	while current:
+		if not current.scene_file_path.is_empty():
+			return current
+		current = current.get_parent()
+	return node
+
+
+func _find_interactable_down(node: Node) -> Interactable:
+	if node is Interactable:
+		return node
+	for child in node.get_children():
+		var found := _find_interactable_down(child)
+		if found:
+			return found
+	return null
+
 
 func _clear_interactable() -> void:
-	if current_interactable and current_interactable.has_method("hide_prompt"):
-		current_interactable.hide_prompt()
-
-	current_interactable = null
+	if current_interactable:
+		current_interactable.set_looking(false)
+		current_interactable = null
 	crosshair.color = color_normal
 
 
@@ -51,9 +91,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and current_interactable:
-		if current_interactable.get("player_in_range"):
-			if current_interactable.has_method("toggle_door"):
-				current_interactable.toggle_door()
+		current_interactable.interact(self)
 
 	if event.is_action_pressed("ui_cancel"):
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
@@ -66,34 +104,41 @@ func _unhandled_input(event: InputEvent) -> void:
 	rotate_y(-relative.x * MOUSE_SENSITIVITY)
 	camera.rotation.x = clampf(
 		camera.rotation.x - relative.y * MOUSE_SENSITIVITY,
-		deg_to_rad(-MAX_PITCH_DEGREES),
-		deg_to_rad(MAX_PITCH_DEGREES),
+		-MAX_PITCH_DEGREES,
+		MAX_PITCH_DEGREES
 	)
 
 
 func _physics_process(delta: float) -> void:
+	# Add the gravity.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
+	# Handle Jump.
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
-	var input_dir := Input.get_vector("left", "right", "forward", "backward")
+	# Get the input direction and handle the deceleration/deceleration.
+	# As good practice, you should replace UI actions with custom gameplay actions.
+	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	var speed := RUN_SPEED if Input.is_action_pressed("sprint") else SPEED
-	if direction:
-		velocity.x = direction.x * speed
-		velocity.z = direction.z * speed
 
-		# Reproducir pasos si estamos tocando el piso
-		if is_on_floor():
-			if not audio_steps.playing:
-				audio_steps.play()
-			# Acelerar el sonido de los pasos si estamos corriendo
-			audio_steps.pitch_scale = 1.3 if speed == RUN_SPEED else 1.0
+	var current_speed := SPEED
+	if Input.is_action_pressed("run"):
+		current_speed = RUN_SPEED
+
+	if direction:
+		velocity.x = direction.x * current_speed
+		velocity.z = direction.z * current_speed
 	else:
-		velocity.x = move_toward(velocity.x, 0, speed)
-		velocity.z = move_toward(velocity.z, 0, speed)
+		velocity.x = move_toward(velocity.x, 0, current_speed)
+		velocity.z = move_toward(velocity.z, 0, current_speed)
+
+	# Audio de pasos
+	if direction and is_on_floor():
+		if not audio_steps.playing:
+			audio_steps.play()
+	else:
 		audio_steps.stop()
 
 	# Detener pasos si estamos saltando o cayendo

@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://dh63i107ffpd0"]
+
+[ext_resource type="ArrayMesh" uid="uid://crxvtc8wcqpx0" path="res://resources/oxxo/dispenser_croquets.res" id="1_d3cup"]
+[ext_resource type="ArrayMesh" uid="uid://wv48yduhgf0x" path="res://resources/oxxo/door_dispenser.res" id="2_pa2ex"]
+[ext_resource type="ArrayMesh" uid="uid://c50c2kt02eicf" path="res://resources/oxxo/croquets.res" id="3_8wwqr"]
+[ext_resource type="ArrayMesh" uid="uid://rxuvk17klb3d" path="res://resources/oxxo/pull_dispenser.res" id="4_pa2ex"]
+[ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="5_4eql7"]
+[ext_resource type="Script" uid="uid://dab6v003c0thr" path="res://core/interactables/move_component.gd" id="6_4eql7"]
+[ext_resource type="Script" uid="uid://baclylwsfja1g" path="res://core/interactables/sound_component.gd" id="7_arpdg"]
+[ext_resource type="AudioStream" uid="uid://bvo36m3r61m7l" path="res://assets/audio/croquets.wav" id="8_1lsfx"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_arpdg"]
+size = Vector3(1.4159403, 4.601902, 2.003382)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1lsfx"]
+size = Vector3(1.8864746, 2.5, 1.3104248)
+
+[node name="DispenserFood" type="StaticBody3D" unique_id=1631298328]
+
+[node name="DispenserCroquets" type="MeshInstance3D" parent="." unique_id=56251752]
+transform = Transform3D(0.235, 0, 0, 0, 0.235, 0, 0, 0, 0.235, 0, 0.4041514, 0)
+mesh = ExtResource("1_d3cup")
+
+[node name="DispenserCroquetsCollision" type="CollisionShape3D" parent="." unique_id=1723247370]
+transform = Transform3D(0.235, 0, 0, 0, 0.235, 0, 0, 0, 0.235, -0.00012942552, 0.5414705, 0.12264929)
+shape = SubResource("BoxShape3D_arpdg")
+
+[node name="DoorDispenser" type="MeshInstance3D" parent="." unique_id=1423706729]
+transform = Transform3D(0.235, 0, 0, 0, 0.235, 0, 0, 0, 0.235, 0, 0.25963867, 0.018440068)
+mesh = ExtResource("2_pa2ex")
+
+[node name="Croquets" type="MeshInstance3D" parent="." unique_id=1806080744]
+transform = Transform3D(0.235, 0, 0, 0, 0.235, 0, 0, 0, 0.235, 0, 0.54200816, 0.12272191)
+mesh = ExtResource("3_8wwqr")
+
+[node name="PullDispenser" type="MeshInstance3D" parent="." unique_id=2028696569]
+transform = Transform3D(0.235, 0, 0, 0, 0.235, 0, 0, 0, 0.235, 0, 0.34837535, -0.11930491)
+mesh = ExtResource("4_pa2ex")
+
+[node name="PressedE" type="Label3D" parent="." unique_id=601784937]
+transform = Transform3D(-0.235, 0, -2.0544352e-08, 0, 0.235, 0, 2.0544352e-08, 0, -0.235, 0, 0.35642803, -0.16629374)
+no_depth_test = true
+text = "E"
+
+[node name="Interactable" type="Area3D" parent="." unique_id=1545622780 node_paths=PackedStringArray("prompt_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5495297, 1.0803194, 0)
+script = ExtResource("5_4eql7")
+prompt_label = NodePath("../PressedE")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1332331653]
+transform = Transform3D(0.91, 0, 0, 0, 0.91, 0, 0, 0, 0.91, 0.5590894, -0.47439027, -1.24964)
+shape = SubResource("BoxShape3D_1lsfx")
+
+[node name="RotateComponent" type="Node" parent="Interactable" unique_id=646412539]
+script = ExtResource("6_4eql7")
+position_offset = Vector3(0, 0, -0.04)
+duration = 0.6
+target_node = NodePath("../../PullDispenser")
+auto_return = true
+easing = 1
+
+[node name="SoundComponent" type="Node" parent="Interactable" unique_id=1522016689]
+script = ExtResource("7_arpdg")
+sound = ExtResource("8_1lsfx")
+volume_db = -2.0
+target_node = NodePath("../../PullDispenser")

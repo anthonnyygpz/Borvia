@@ -1,20 +1,17 @@
 [gd_scene format=3 uid="uid://ph5rttbuncjl"]
 
-[ext_resource type="ArrayMesh" uid="uid://bc6c380i2djsy" path="res://resources/oxxo/frame_door_fridge.res" id="1_361w7"]
-[ext_resource type="Script" uid="uid://bwrvmuenoksa1" path="res://scenes/props/door_fridge/door_fridge.gd" id="1_eeiee"]
-[ext_resource type="ArrayMesh" uid="uid://dmndy2bs0ou8h" path="res://resources/oxxo/door_fridge.res" id="2_t1y7e"]
+[ext_resource type="ArrayMesh" uid="uid://d1pbpw5vbvet8" path="res://resources/oxxo/frame_door_fridge.res" id="1_361w7"]
+[ext_resource type="ArrayMesh" uid="uid://bngvt727ja31t" path="res://resources/oxxo/door_fridge.res" id="2_t1y7e"]
+[ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="4_nydyk"]
+[ext_resource type="Script" uid="uid://cfa3s5rwmkfp2" path="res://core/interactables/rotate_component.gd" id="5_ww28j"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_361w7"]
 size = Vector3(1.098, 2, 0.033)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_tdiwn"]
-size = Vector3(0.32876587, 0.5, 0.2)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_1xr4p"]
-size = Vector3(4.987461, 2.083, 3)
+size = Vector3(1.5, 2.5, 1.5)
 
 [node name="DoorFridge" type="Node3D" unique_id=1397950443]
-script = ExtResource("1_eeiee")
 
 [node name="FrameDoorFridge" type="MeshInstance3D" parent="." unique_id=2019148244]
 mesh = ExtResource("1_361w7")
@@ -28,10 +25,8 @@ mesh = ExtResource("2_t1y7e")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.545, 0.999, -0.027)
 shape = SubResource("BoxShape3D_361w7")
 
-[node name="InteractMaker" type="Marker3D" parent="DoorFridge" unique_id=1864838079]
+[node name="Pressed E" type="Label3D" parent="DoorFridge" unique_id=632964523]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.0539942, 1.1178383, -0.033707038)
-
-[node name="Label3D" type="Label3D" parent="DoorFridge/InteractMaker" unique_id=632964523]
 pixel_size = 0.0003
 billboard = 2
 no_depth_test = true
@@ -39,18 +34,16 @@ text = "E"
 font_size = 256
 outline_size = 24
 
-[node name="StaticBody3D" type="StaticBody3D" parent="DoorFridge/InteractMaker" unique_id=2140492145 groups=["interactable"]]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorFridge/InteractMaker/StaticBody3D" unique_id=1548154266]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.10484314, 0, -1.8626451e-08)
-shape = SubResource("BoxShape3D_tdiwn")
-
-[node name="Area3D" type="Area3D" parent="." unique_id=1674992206]
+[node name="Interactable" type="Area3D" parent="." unique_id=1674992206 node_paths=PackedStringArray("prompt_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5495297, 1.0803194, 0)
+script = ExtResource("4_nydyk")
+prompt_label = NodePath("../DoorFridge/Pressed E")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1556698766]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1556698766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.036589026, -0.044128418, -1.4932861)
 shape = SubResource("BoxShape3D_1xr4p")
 
-[connection signal="body_entered" from="Area3D" to="." method="_on_area_3d_body_entered"]
-[connection signal="body_exited" from="Area3D" to="." method="_on_area_3d_body_exited"]
+[node name="RotateComponent" type="Node" parent="Interactable" unique_id=963171393]
+script = ExtResource("5_ww28j")
+duration = 0.3
+target_node = NodePath("../../DoorFridge")
