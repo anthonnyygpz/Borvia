@@ -39,6 +39,9 @@ func _set_lights_energy(energy: float) -> void:
 	_recursively_set_lights(self, energy)
 
 func _recursively_set_lights(node: Node, energy: float) -> void:
+	if node.is_in_group("flashlight"):
+		return
+
 	if node is OmniLight3D or node is SpotLight3D:
 		node.light_energy = energy
 	

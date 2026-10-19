@@ -7,6 +7,7 @@ const MOUSE_SENSITIVITY = 0.002
 const MAX_PITCH_DEGREES = 80.0
 
 @onready var camera: Camera3D = $Camera3D
+@onready var flashlight: SpotLight3D = $Camera3D/Flashlight
 @onready var audio_steps: AudioStreamPlayer3D = $AudioPlayerSteps
 @onready var interact_ray: RayCast3D = $Camera3D/RayCast3D
 @onready var crosshair: ColorRect = $HUD/Crosshair
@@ -90,6 +91,9 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("flashlight"):
+		flashlight.visible = not flashlight.visible
+
 	if event.is_action_pressed("interact") and current_interactable:
 		current_interactable.interact(self)
 

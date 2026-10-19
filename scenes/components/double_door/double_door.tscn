@@ -263,4 +263,5 @@ transition = 11
 [node name="SounComponent" type="Node" parent="Interactable" unique_id=398824242]
 script = ExtResource("4_stw1j")
 sound = ExtResource("5_7ga6g")
-volume_db = -6.6850000000000005
+toggle = null
+volume_db = -23.535

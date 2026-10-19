@@ -63,7 +63,7 @@ easing = 1
 [node name="SoundComponent" type="Node" parent="Interactable" unique_id=1522016689]
 script = ExtResource("7_arpdg")
 sound = ExtResource("8_1lsfx")
-volume_db = -2.0
+volume_db = -23.085
 target_node = NodePath("../../PullDispenser")
 play_while_visible = NodePath("../../Croquets")
 
