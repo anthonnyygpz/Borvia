@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://dab6v003c0thr" path="res://core/interactables/move_component.gd" id="6_4eql7"]
 [ext_resource type="Script" uid="uid://baclylwsfja1g" path="res://core/interactables/sound_component.gd" id="7_arpdg"]
 [ext_resource type="AudioStream" uid="uid://bvo36m3r61m7l" path="res://assets/audio/croquets.wav" id="8_1lsfx"]
+[ext_resource type="Script" uid="uid://do15syestrexc" path="res://core/interactables/shrink_component.gd" id="9_shrink"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_arpdg"]
 size = Vector3(1.4159403, 4.601902, 2.003382)
@@ -64,3 +65,8 @@ script = ExtResource("7_arpdg")
 sound = ExtResource("8_1lsfx")
 volume_db = -2.0
 target_node = NodePath("../../PullDispenser")
+play_while_visible = NodePath("../../Croquets")
+
+[node name="ShrinkComponent" type="Node" parent="Interactable" unique_id=1199818747]
+script = ExtResource("9_shrink")
+target_node = NodePath("../../Croquets")

@@ -4,6 +4,9 @@
 [ext_resource type="ArrayMesh" uid="uid://bngvt727ja31t" path="res://resources/oxxo/door_fridge.res" id="2_t1y7e"]
 [ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="4_nydyk"]
 [ext_resource type="Script" uid="uid://cfa3s5rwmkfp2" path="res://core/interactables/rotate_component.gd" id="5_ww28j"]
+[ext_resource type="Script" uid="uid://baclylwsfja1g" path="res://core/interactables/sound_component.gd" id="6_sound"]
+[ext_resource type="AudioStream" uid="uid://dybkcraxdahms" path="res://assets/audio/door_fridge_open.wav" id="7_open"]
+[ext_resource type="AudioStream" uid="uid://xm0ygm7i21qm" path="res://assets/audio/door_fridge_close.wav" id="8_close"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_361w7"]
 size = Vector3(1.098, 2, 0.033)
@@ -45,5 +48,13 @@ shape = SubResource("BoxShape3D_1xr4p")
 
 [node name="RotateComponent" type="Node" parent="Interactable" unique_id=963171393]
 script = ExtResource("5_ww28j")
-duration = 0.3
+rotation_target = Vector3(0, -90, 0)
+duration = 0.5
+target_node = NodePath("../../DoorFridge")
+
+[node name="SoundComponent" type="Node" parent="Interactable" unique_id=2051730960]
+script = ExtResource("6_sound")
+sound = ExtResource("7_open")
+sound_return = ExtResource("8_close")
+toggle = true
 target_node = NodePath("../../DoorFridge")

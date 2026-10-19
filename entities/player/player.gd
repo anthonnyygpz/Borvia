@@ -104,8 +104,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	rotate_y(-relative.x * MOUSE_SENSITIVITY)
 	camera.rotation.x = clampf(
 		camera.rotation.x - relative.y * MOUSE_SENSITIVITY,
-		-MAX_PITCH_DEGREES,
-		MAX_PITCH_DEGREES
+		deg_to_rad(-MAX_PITCH_DEGREES),
+		deg_to_rad(MAX_PITCH_DEGREES)
 	)
 
 

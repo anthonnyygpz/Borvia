@@ -21,6 +21,12 @@ func execute(_target: Node, _player: Node3D) -> void:
 	pass
 
 
+func resolve_node(path: NodePath, fallback: Node) -> Node:
+	if path.is_empty():
+		return fallback
+	return get_node_or_null(path)
+
+
 func make_tween(node: Node) -> Tween:
 	if _tween and is_instance_valid(_tween):
 		_tween.kill()
