@@ -50,14 +50,31 @@ func _detect_interactable() -> void:
 
 
 func _find_interactable(node: Node) -> Interactable:
+	if node is InteractMaker and (node as InteractMaker).interactable:
+		var maker_interactable: Interactable = (node as InteractMaker).interactable
+		if maker_interactable.can_interact_with(node):
+			return maker_interactable
+
 	var on_collider := _find_interactable_down(node)
-	if on_collider:
+	if on_collider and on_collider.can_interact_with(node):
 		return on_collider
 
 	var scope := _instanced_root(node)
 	if scope == node:
 		return null
-	return _find_interactable_down(scope)
+	return _find_matching_interactable(scope, node)
+
+
+func _find_matching_interactable(scope: Node, collider: Node) -> Interactable:
+	if scope is Interactable and (scope as Interactable).can_interact_with(collider):
+		return scope as Interactable
+
+	for child in scope.get_children():
+		var found := _find_matching_interactable(child, collider)
+		if found:
+			return found
+
+	return null
 
 
 func _instanced_root(node: Node) -> Node:

@@ -43,10 +43,11 @@ transform = Transform3D(-0.235, 0, -2.0544352e-08, 0, 0.235, 0, 2.0544352e-08, 0
 no_depth_test = true
 text = "E"
 
-[node name="Interactable" type="Area3D" parent="." unique_id=1545622780 node_paths=PackedStringArray("prompt_label")]
+[node name="Interactable" type="Area3D" parent="." unique_id=1545622780 node_paths=PackedStringArray("prompt_label", "interact_body")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5495297, 1.0803194, 0)
 script = ExtResource("5_4eql7")
 prompt_label = NodePath("../PressedE")
+interact_body = NodePath("..")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1332331653]
 transform = Transform3D(0.91, 0, 0, 0, 0.91, 0, 0, 0, 0.91, 0.5590894, -0.47439027, -1.24964)

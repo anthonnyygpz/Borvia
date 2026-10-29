@@ -4,6 +4,7 @@ extends Area3D
 signal interaction_executed(player: Node3D)
 
 @export var prompt_label: Label3D ## Label para mostrar [E] u O
+@export var interact_body: CollisionObject3D ## Collider específico que activa este interactuable al apuntarlo
 
 var player_in_range: bool = false
 var player_looking: bool = false
@@ -37,6 +38,14 @@ func set_looking(looking: bool) -> void:
 	else:
 		player_looking = false
 	_update_prompt()
+
+
+func can_interact_with(collider: Node) -> bool:
+	if interact_body:
+		return interact_body == collider
+	if collider is InteractMaker:
+		return (collider as InteractMaker).interactable == self
+	return get_parent() == collider
 
 
 func _update_prompt() -> void:
