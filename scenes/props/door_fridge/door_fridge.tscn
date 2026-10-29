@@ -7,12 +7,30 @@
 [ext_resource type="Script" uid="uid://baclylwsfja1g" path="res://core/interactables/sound_component.gd" id="6_sound"]
 [ext_resource type="AudioStream" uid="uid://dybkcraxdahms" path="res://assets/audio/door_fridge_open.wav" id="7_open"]
 [ext_resource type="AudioStream" uid="uid://xm0ygm7i21qm" path="res://assets/audio/door_fridge_close.wav" id="8_close"]
+[ext_resource type="ArrayMesh" uid="uid://2l64xwb7eoaj" path="res://resources/RefrigeratorShelf.res" id="8_ps3do"]
+[ext_resource type="Script" uid="uid://cabr6xg4y6udw" path="res://core/props/shelf_filler.gd" id="9_shelf"]
+[ext_resource type="ArrayMesh" uid="uid://ccojj0jjh2owy" path="res://resources/Coke.res" id="10_coke"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_361w7"]
 size = Vector3(1.098, 2, 0.033)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1xr4p"]
-size = Vector3(1.5, 2.5, 1.5)
+size = Vector3(1.6, 2.5, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ps3do"]
+size = Vector3(0.9324484, 0.21101168, 1.23228)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fu60r"]
+size = Vector3(0.9324484, 0.21101168, 1.23228)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w1gmf"]
+size = Vector3(0.9324484, 0.21101168, 1.23228)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_24irj"]
+size = Vector3(0.9324484, 0.21101168, 1.23228)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mhtf1"]
+size = Vector3(0.9324484, 0.21101168, 1.23228)
 
 [node name="DoorFridge" type="Node3D" unique_id=1397950443]
 
@@ -37,13 +55,14 @@ text = "E"
 font_size = 256
 outline_size = 24
 
-[node name="Interactable" type="Area3D" parent="." unique_id=1674992206 node_paths=PackedStringArray("prompt_label")]
+[node name="Interactable" type="Area3D" parent="." unique_id=1674992206 node_paths=PackedStringArray("prompt_label", "interact_body")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5495297, 1.0803194, 0)
 script = ExtResource("4_nydyk")
 prompt_label = NodePath("../DoorFridge/Pressed E")
+interact_body = NodePath("../DoorFridge")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1556698766]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.036589026, -0.044128418, -1.4932861)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.036589026, -0.044128418, -1)
 shape = SubResource("BoxShape3D_1xr4p")
 
 [node name="RotateComponent" type="Node" parent="Interactable" unique_id=963171393]
@@ -58,3 +77,51 @@ sound = ExtResource("7_open")
 sound_return = ExtResource("8_close")
 toggle = true
 target_node = NodePath("../../DoorFridge")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=197215554]
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="StaticBody3D" unique_id=88971309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5372126, 0.16668303, 0.61740005)
+shape = SubResource("BoxShape3D_ps3do")
+
+[node name="RefrigeratorShelf2" type="MeshInstance3D" parent="StaticBody3D" unique_id=258285333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5372126, 0.5721432, 0.62465537)
+mesh = ExtResource("8_ps3do")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="StaticBody3D" unique_id=1900760897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5372126, 0.62366474, 0.61740005)
+shape = SubResource("BoxShape3D_fu60r")
+
+[node name="RefrigeratorShelf3" type="MeshInstance3D" parent="StaticBody3D" unique_id=1455697588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5372126, 1.0763812, 0.62465537)
+mesh = ExtResource("8_ps3do")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="StaticBody3D" unique_id=825666755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5372126, 1.1279027, 0.61740005)
+shape = SubResource("BoxShape3D_w1gmf")
+
+[node name="RefrigeratorShelf4" type="MeshInstance3D" parent="StaticBody3D" unique_id=1010289693]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5372126, 1.5664678, 0.62465537)
+mesh = ExtResource("8_ps3do")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=922534657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5372126, 1.6179893, 0.61740005)
+shape = SubResource("BoxShape3D_24irj")
+
+[node name="RefrigeratorShelf" type="MeshInstance3D" parent="StaticBody3D" unique_id=221306437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5372126, 0.11516148, 0.62465537)
+mesh = ExtResource("8_ps3do")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="StaticBody3D" unique_id=151443128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5372126, 0.16668303, 0.61740005)
+shape = SubResource("BoxShape3D_mhtf1")
+
+[node name="ShelfFillerCoke" type="Node3D" parent="." unique_id=1498302115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5372126, -0.18772453, 0.22)
+script = ExtResource("9_shelf")
+product_mesh = ExtResource("10_coke")
+product_scale = 0.047
+area_size = Vector2(0.85, 0.28)
+level_heights = PackedFloat32Array(0.272, 0.729, 1.233, 1.723)
+gap = 0.015
+max_rows = 2

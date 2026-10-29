@@ -4,6 +4,9 @@
 [ext_resource type="ArrayMesh" uid="uid://0b8mlfkm7flv" path="res://resources/oxxo/border_gondola.res" id="2_pk0na"]
 [ext_resource type="ArrayMesh" uid="uid://b261he3pyaj0e" path="res://resources/oxxo/mid_wall_gondola.res" id="3_c068e"]
 [ext_resource type="ArrayMesh" uid="uid://cgojv61bsgw2j" path="res://resources/oxxo/shelves_gondola.res" id="4_iwx5v"]
+[ext_resource type="Script" uid="uid://cabr6xg4y6udw" path="res://core/props/shelf_filler.gd" id="5_shelf"]
+[ext_resource type="ArrayMesh" uid="uid://ccojj0jjh2owy" path="res://resources/Coke.res" id="6_coke"]
+[ext_resource type="ArrayMesh" uid="uid://brscbphxrwnnv" path="res://resources/Crisps.res" id="7_crisps"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1xr4p"]
 size = Vector3(8.439224, 1.6450806, 1.0308838)
@@ -173,3 +176,25 @@ mesh = ExtResource("1_b0jpd")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2011248094]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6774979, 0.82391053, -0.0016479492)
 shape = SubResource("BoxShape3D_1xr4p")
+
+[node name="ShelfFillerCoke" type="Node3D" parent="." unique_id=1843920117]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -3.6755, 0, -0.51540303)
+script = ExtResource("5_shelf")
+product_mesh = ExtResource("6_coke")
+product_scale = 0.047
+area_size = Vector2(8.35, 0.42)
+level_heights = PackedFloat32Array(0.413, 0.768, 1.118, 1.468)
+bays = 8
+bay_gap = 0.04
+max_rows = 2
+
+[node name="ShelfFillerCrisps" type="Node3D" parent="." unique_id=902716453]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, -3.6755, 0, 0.5459535)
+script = ExtResource("5_shelf")
+product_mesh = ExtResource("7_crisps")
+product_scale = 0.12
+area_size = Vector2(8.35, 0.42)
+level_heights = PackedFloat32Array(0.413, 0.768, 1.118, 1.468)
+bays = 8
+bay_gap = 0.04
+max_rows = 2
