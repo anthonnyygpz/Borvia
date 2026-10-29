@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://nxt1q2yqtv1v"]
+
+[ext_resource type="Script" uid="uid://obmg6bhi7ydp" path="res://entities/buyer/buyer.gd" id="1_buyer"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_tdiwn"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1xr4p"]
+
+[node name="Buyer" type="CharacterBody3D" unique_id=883299892]
+script = ExtResource("1_buyer")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=510605603]
+mesh = SubResource("CapsuleMesh_tdiwn")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2080080991]
+shape = SubResource("CapsuleShape3D_1xr4p")
