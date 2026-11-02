@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/horror_hud/rule_card.gd" id="1_rule_card"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.11, 0.09, 0.09, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.14, 0.14, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="RuleCard" type="PanelContainer"]
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+script = ExtResource("1_rule_card")
+
+[node name="MarginCard" type="MarginContainer" parent="."]
+layout_mode = 2
+
+[node name="VBoxCard" type="VBoxContainer" parent="MarginCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LabelTitle" type="Label" parent="MarginCard/VBoxCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.32, 0.28, 1)
+theme_override_font_sizes/font_size = 16
+text = "REGLA"
+
+[node name="LabelDescription" type="Label" parent="MarginCard/VBoxCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.9, 0.86, 1)
+theme_override_font_sizes/font_size = 14
+text = "Descripción"
+autowrap_mode = 3

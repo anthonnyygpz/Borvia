@@ -88,7 +88,8 @@ static func apply_video_settings() -> void:
 				var res: Vector2i = RESOLUTIONS[resolution_index]
 				DisplayServer.window_set_size(res)
 				var screen_size: Vector2i = DisplayServer.screen_get_size()
-				var win_pos: Vector2i = (screen_size - res) / 2
+				var diff: Vector2i = screen_size - res
+				var win_pos: Vector2i = Vector2i(int(diff.x * 0.5), int(diff.y * 0.5))
 				DisplayServer.window_set_position(win_pos)
 
 	var vsync_mode: DisplayServer.VSyncMode = (

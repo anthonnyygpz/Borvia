@@ -10,11 +10,7 @@ extends Control
 func _ready() -> void:
 	GameSettings.ensure_initialized()
 
-	for button in btn_container.get_children():
-		if button is Button:
-			button.focus_entered.connect(_play_navigation)
-			button.mouse_entered.connect(_play_navigation)
-			button.pressed.connect(_play_click)
+	UISoundHelper.bind_buttons(btn_container, sfx_navigation, sfx_click)
 
 	if btn_settings:
 		btn_settings.pressed.connect(_on_btn_settings_pressed)
@@ -22,18 +18,10 @@ func _ready() -> void:
 	if settings_menu:
 		settings_menu.back_requested.connect(_on_settings_back)
 
-	for node in btn_container.get_children():
+	for node: Node in btn_container.get_children():
 		if node is Button:
-			node.grab_focus()
+			(node as Button).grab_focus()
 			break
-
-
-func _play_navigation() -> void:
-	sfx_navigation.play()
-
-
-func _play_click() -> void:
-	sfx_click.play()
 
 
 func _on_btn_settings_pressed() -> void:
@@ -47,10 +35,7 @@ func _on_settings_back() -> void:
 
 
 func _on_btn_play_pressed() -> void:
-	# Iniciamos el bucle de sonido ambiente del Oxxo
 	AudioManager.enter_store()
-	
-	# La animación del iris cambiará la escena al terminar su primer ciclo.
 	SceneManager.transition_to_scene("res://scenes/levels/oxxo_level/oxxo_level.tscn")
 
 
