@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/horror/paranormal_manager.gd" id="1_pm_script"]
+[ext_resource type="AudioStream" path="res://assets/audio/glass_knock.wav" id="2_knock"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps_back.wav" id="3_steps"]
+[ext_resource type="AudioStream" uid="uid://bvo36m3r61m7l" path="res://assets/audio/croquets.wav" id="4_croquets"]
+[ext_resource type="AudioStream" path="res://assets/audio/rule_failure.wav" id="5_rule_failure"]
+
+[node name="ParanormalManager" type="Node3D"]
+script = ExtResource("1_pm_script")
+
+[node name="AudioKnocks" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("2_knock")
+volume_db = 16.0
+unit_size = 25.0
+max_db = 6.0
+max_distance = 50.0
+bus = &"SFX"
+
+[node name="AudioPhantomSteps" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_steps")
+volume_db = 7.0
+max_distance = 20.0
+bus = &"SFX"
+
+[node name="AudioDispenserGhost" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("4_croquets")
+volume_db = 5.0
+max_distance = 25.0
+bus = &"SFX"
+
+[node name="AudioHorrorSting" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_rule_failure")
+volume_db = 1.0
+bus = &"SFX"
+
+[node name="TimerAnomaly" type="Timer" parent="."]
+wait_time = 20.0
+one_shot = true
+
+[node name="TimerDispenserForbidden" type="Timer" parent="."]
+wait_time = 10.0
+one_shot = true
+
+[node name="TimerAnomalousDismiss" type="Timer" parent="."]
+wait_time = 1.8
+one_shot = true
+
+[node name="TimerBehindApparition" type="Timer" parent="."]
+wait_time = 85.0
+one_shot = true

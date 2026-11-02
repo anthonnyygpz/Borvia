@@ -28,8 +28,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu/pause_menu.tscn" id="27_pause_menu"]
 [ext_resource type="PackedScene" path="res://entities/shadow_entity/shadow_entity.tscn" id="28_shadow_entity"]
 [ext_resource type="PackedScene" path="res://scenes/ui/horror_hud/horror_hud.tscn" id="29_horror_hud"]
-[ext_resource type="Script" uid="uid://bh86wvgortsws" path="res://core/horror/paranormal_manager.gd" id="30_paranormal_mgr"]
+[ext_resource type="PackedScene" path="res://core/horror/paranormal_manager.tscn" id="30_paranormal_mgr"]
 [ext_resource type="PackedScene" path="res://scenes/props/rules_note/rules_note.tscn" id="31_rules_note"]
+[ext_resource type="AudioStream" uid="uid://buefnyuxhauje" path="res://assets/audio/lights_flicker.wav" id="32_lights_flicker"]
+[ext_resource type="PackedScene" path="res://scenes/props/open_sign/open_sign.tscn" id="33_open_sign"]
 [ext_resource type="Script" uid="uid://d2m7u2mwe70v5" path="res://scenes/levels/oxxo_level/oxxo_level.gd" id="99_oxxo_script"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_brfkh"]
@@ -655,6 +657,9 @@ transform = Transform3D(-0.99999994, 0, 5.9604645e-08, 0, 1, 0, -5.9604645e-08, 
 [node name="RulesNote" parent="Props" unique_id=1862991852 instance=ExtResource("31_rules_note")]
 transform = Transform3D(0.86602545, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86602545, -1.02, 1.154334, 8.45)
 
+[node name="OpenSign" parent="Props" unique_id=1862991853 instance=ExtResource("33_open_sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.52, 1.52, 10.02)
+
 [node name="Exterior" type="Node3D" parent="." unique_id=1907345121]
 
 [node name="Sidewalks" type="Node3D" parent="Exterior" unique_id=1907345122]
@@ -718,8 +723,15 @@ target_door = NodePath("../../Architecture/Entrance/Doors/DoubleDoor")
 [node name="ShadowEntity" parent="Entities" unique_id=1907345131 instance=ExtResource("28_shadow_entity")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.02654, 0, 2.6)
 
-[node name="ParanormalManager" type="Node3D" parent="." unique_id=1907345132]
-script = ExtResource("30_paranormal_mgr")
+[node name="ParanormalManager" parent="." unique_id=1907345132 instance=ExtResource("30_paranormal_mgr")]
+
+[node name="TimerBlackout" type="Timer" parent="." unique_id=1907345134]
+one_shot = true
+
+[node name="AudioLightsFlicker" type="AudioStreamPlayer" parent="." unique_id=1907345135]
+stream = ExtResource("32_lights_flicker")
+volume_db = -3.0
+bus = &"SFX"
 
 [node name="OrderManager" type="Node" parent="." unique_id=1907345126]
 script = ExtResource("24_order_mgr")

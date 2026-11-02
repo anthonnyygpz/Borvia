@@ -1,11 +1,13 @@
 class_name HorrorHUD
 extends CanvasLayer
 
+@export var rule_card_scene: PackedScene
+
 @onready var color_rect_vignette: ColorRect = $ColorRectVignette
 @onready var label_clock: Label = $MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/LabelClock
 @onready var label_sanity: Label = $MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/HBoxSanity/LabelSanity
 @onready var progress_sanity: ProgressBar = $MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/HBoxSanity/ProgressBarSanity
-@onready var label_rules_hint: Label = $MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/LabelRulesHint
+@onready var label_store_status: Label = get_node_or_null("MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/LabelStoreStatus")
 @onready var panel_warning: PanelContainer = $PanelWarning
 @onready var label_warning: Label = $PanelWarning/MarginWarning/LabelWarning
 @onready var panel_rules_modal: PanelContainer = $PanelRulesModal
@@ -15,11 +17,11 @@ extends CanvasLayer
 @onready var label_death_reason: Label = $PanelGameOver/CenterGameOver/VBoxGameOver/LabelDeathReason
 @onready var button_retry: Button = $PanelGameOver/CenterGameOver/VBoxGameOver/HBoxButtons/ButtonRetry
 @onready var button_main_menu: Button = $PanelGameOver/CenterGameOver/VBoxGameOver/HBoxButtons/ButtonMainMenu
+@onready var timer_warning: Timer = $TimerWarning
 @onready var audio_ui_click: AudioStreamPlayer = $AudioUIClick
 
 var is_rules_open: bool = false
 var is_game_over: bool = false
-var _warning_timer: float = 0.0
 var _pulse_time: float = 0.0
 var _current_sanity: float = 100.0
 var _fill_style: StyleBoxFlat = null
@@ -28,78 +30,49 @@ var _fill_style: StyleBoxFlat = null
 func _ready() -> void:
 	add_to_group("horror_hud")
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_setup_sanity_bar_style()
+	if progress_sanity:
+		_fill_style = progress_sanity.get_theme_stylebox("fill") as StyleBoxFlat
 	_populate_rules()
-	if panel_warning:
-		panel_warning.visible = false
-	if panel_rules_modal:
-		panel_rules_modal.visible = false
-	if panel_game_over:
-		panel_game_over.visible = false
+	if timer_warning:
+		timer_warning.timeout.connect(_on_timer_warning_timeout)
 	if button_close_rules:
 		button_close_rules.pressed.connect(close_rules_modal)
 	if button_retry:
 		button_retry.pressed.connect(_on_button_retry_pressed)
 	if button_main_menu:
 		button_main_menu.pressed.connect(_on_button_main_menu_pressed)
+	UISoundHelper.bind_buttons(self, null, audio_ui_click)
 	update_sanity(100.0)
+	set_store_open_status(false)
 
 
-func _setup_sanity_bar_style() -> void:
-	if not progress_sanity:
+func set_store_open_status(is_open: bool) -> void:
+	if not label_store_status:
 		return
-	_fill_style = StyleBoxFlat.new()
-	_fill_style.bg_color = Color(0.2, 0.85, 0.55, 0.95)
-	_fill_style.set_corner_radius_all(4)
-	progress_sanity.add_theme_stylebox_override("fill", _fill_style)
+	if is_open:
+		label_store_status.text = "🟢 TIENDA ABIERTA — Clientes en camino"
+		label_store_status.add_theme_color_override("font_color", Color(0.35, 0.95, 0.55))
+	else:
+		label_store_status.text = "🔴 CERRADO: Activa el cartel en la puerta [E]"
+		label_store_status.add_theme_color_override("font_color", Color(1.0, 0.78, 0.22))
 
 
 func _populate_rules() -> void:
-	if not vbox_rules_list:
+	if not vbox_rules_list or not rule_card_scene:
 		return
 	for child: Node in vbox_rules_list.get_children():
 		child.queue_free()
 
-	var rules: Array[Dictionary] = HorrorRulesData.get_rules()
-	for rule: Dictionary in rules:
-		var card: PanelContainer = PanelContainer.new()
-		var card_style: StyleBoxFlat = StyleBoxFlat.new()
-		card_style.bg_color = Color(0.11, 0.09, 0.09, 0.92)
-		card_style.border_color = Color(0.55, 0.14, 0.14, 0.8)
-		card_style.set_border_width_all(1)
-		card_style.set_corner_radius_all(6)
-		card_style.content_margin_left = 14.0
-		card_style.content_margin_right = 14.0
-		card_style.content_margin_top = 10.0
-		card_style.content_margin_bottom = 10.0
-		card.add_theme_stylebox_override("panel", card_style)
-
-		var vbox: VBoxContainer = VBoxContainer.new()
-		vbox.add_theme_constant_override("separation", 4)
-
-		var title_lbl: Label = Label.new()
-		title_lbl.text = String(rule.get("title", "REGLA"))
-		title_lbl.add_theme_color_override("font_color", Color(1.0, 0.32, 0.28))
-		title_lbl.add_theme_font_size_override("font_size", 16)
-
-		var desc_lbl: Label = Label.new()
-		desc_lbl.text = String(rule.get("description", ""))
-		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc_lbl.add_theme_color_override("font_color", Color(0.92, 0.9, 0.86))
-		desc_lbl.add_theme_font_size_override("font_size", 14)
-
-		vbox.add_child(title_lbl)
-		vbox.add_child(desc_lbl)
-		card.add_child(vbox)
-		vbox_rules_list.add_child(card)
+	for rule: Dictionary in HorrorRulesData.get_rules():
+		var card: RuleCard = rule_card_scene.instantiate() as RuleCard
+		if card:
+			vbox_rules_list.add_child(card)
+			card.setup(String(rule.get("title", "REGLA")), String(rule.get("description", "")))
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_game_over:
+	if is_game_over or get_tree().paused:
 		return
-	if get_tree().paused:
-		return
-
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key_event: InputEventKey = event as InputEventKey
 		if key_event.keycode == KEY_TAB or key_event.physical_keycode == KEY_TAB:
@@ -111,13 +84,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_pulse_time += delta
-
-	if _warning_timer > 0.0:
-		_warning_timer -= delta
-		if _warning_timer <= 0.0 and panel_warning:
-			panel_warning.visible = false
-
 	_update_vignette()
+
+
+func _on_timer_warning_timeout() -> void:
+	if panel_warning:
+		panel_warning.visible = false
 
 
 func _update_vignette() -> void:
@@ -132,7 +104,7 @@ func _update_vignette() -> void:
 		color_rect_vignette.color = Color(0.15, 0.0, 0.0, 0.0)
 		return
 
-	var pulse: float = (sin(_pulse_time * (2.5 + deficit * 5.0)) * 0.5 + 0.5)
+	var pulse: float = sin(_pulse_time * (2.5 + deficit * 5.0)) * 0.5 + 0.5
 	var alpha: float = clampf((deficit - 0.15) * 0.55 + pulse * deficit * 0.18, 0.0, 0.68)
 	color_rect_vignette.color = Color(0.28, 0.0, 0.02, alpha)
 
@@ -175,7 +147,8 @@ func show_warning(message: String, is_danger: bool = false, duration: float = 5.
 		)
 	if panel_warning:
 		panel_warning.visible = true
-	_warning_timer = duration
+	if timer_warning:
+		timer_warning.start(duration)
 
 
 func toggle_rules_modal() -> void:
@@ -225,16 +198,12 @@ func show_game_over(reason: String) -> void:
 
 
 func _on_button_retry_pressed() -> void:
-	if audio_ui_click:
-		audio_ui_click.play()
 	get_tree().paused = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	get_tree().reload_current_scene()
 
 
 func _on_button_main_menu_pressed() -> void:
-	if audio_ui_click:
-		audio_ui_click.play()
 	get_tree().paused = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	var scene_mgr: Node = get_node_or_null("/root/SceneManager")

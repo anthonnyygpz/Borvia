@@ -10,23 +10,29 @@ signal power_restored_event(by_player: Node3D)
 @export var normal_light_specular: float = 0.8
 @export var power_lever: PowerLever
 
-var timer: Timer
+@onready var timer: Timer = get_node_or_null("TimerBlackout")
+@onready var audio_lights_flicker: AudioStreamPlayer = get_node_or_null("AudioLightsFlicker")
+@onready var open_sign: OpenSign = get_node_or_null("Props/OpenSign")
+@onready var world_environment: WorldEnvironment = get_node_or_null("Environment/Sky/WorldEnvironment")
+@onready var reflection_probe: ReflectionProbe = get_node_or_null("Environment/ReflectionProbeStore")
+
 var is_blackout: bool = false
-var world_environment: WorldEnvironment
-var reflection_probe: ReflectionProbe
 
 
 func _ready() -> void:
 	randomize()
 	_setup_power_lever()
 	_setup_environment()
-	_setup_timer()
-	_start_random_timer()
+	if timer and not timer.timeout.is_connected(_on_blackout_start):
+		timer.timeout.connect(_on_blackout_start)
+	if open_sign and not open_sign.is_open:
+		if not open_sign.store_opened.is_connected(_start_random_timer):
+			open_sign.store_opened.connect(_start_random_timer)
+	else:
+		_start_random_timer()
 
 
 func _setup_environment() -> void:
-	world_environment = get_node_or_null("Environment/Sky/WorldEnvironment") as WorldEnvironment
-	reflection_probe = get_node_or_null("Environment/ReflectionProbeStore") as ReflectionProbe
 	_set_ambient_energy(normal_ambient_energy)
 	_set_reflections_enabled(true)
 	_set_lights_energy(1.0, 1.0)
@@ -35,20 +41,13 @@ func _setup_environment() -> void:
 func _setup_power_lever() -> void:
 	if not power_lever:
 		power_lever = get_node_or_null("Props/PowerLever") as PowerLever
-	if power_lever:
+	if power_lever and not power_lever.power_restored.is_connected(_on_power_restored):
 		power_lever.power_restored.connect(_on_power_restored)
 
 
-func _setup_timer() -> void:
-	timer = Timer.new()
-	timer.one_shot = true
-	timer.timeout.connect(_on_blackout_start)
-	add_child(timer)
-
-
 func _start_random_timer() -> void:
-	var time: float = randf_range(min_blackout_time, max_blackout_time)
-	timer.start(time)
+	if timer:
+		timer.start(randf_range(min_blackout_time, max_blackout_time))
 
 
 func trigger_blackout() -> void:
@@ -67,6 +66,8 @@ func auto_restore_power() -> void:
 func trigger_paranormal_flicker() -> void:
 	if is_blackout:
 		return
+	if audio_lights_flicker:
+		audio_lights_flicker.play()
 	var tween: Tween = create_tween()
 	tween.tween_callback(func() -> void: _set_lights_energy(0.15, 0.2))
 	tween.tween_interval(0.09)
