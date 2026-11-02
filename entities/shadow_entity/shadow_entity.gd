@@ -1,0 +1,325 @@
+class_name ShadowEntity
+extends CharacterBody3D
+
+signal sanity_drain_requested(amount: float, reason: String)
+signal stalk_ended
+signal behind_peek_vanished(was_seen: bool)
+signal player_killed
+
+enum State {
+	HIDDEN,
+	STALKING,
+	BEHIND_PEEK,
+	HUNTING,
+	JUMPSCARE,
+}
+
+@export var stalk_speed: float = 0.0
+@export var hunt_speed: float = 8.4
+@export var catch_distance: float = 1.65
+@export var vanish_distance: float = 2.8
+
+@onready var visual_root: Node3D = $VisualRoot
+@onready var head_node: Node3D = $VisualRoot/Head
+@onready var eye_left: MeshInstance3D = $VisualRoot/Head/EyeLeft
+@onready var eye_right: MeshInstance3D = $VisualRoot/Head/EyeRight
+@onready var aura_light: OmniLight3D = $VisualRoot/AuraLight
+@onready var audio_drone: AudioStreamPlayer3D = $AudioDrone
+@onready var audio_steps: AudioStreamPlayer3D = $AudioSteps
+@onready var audio_scare: AudioStreamPlayer3D = $AudioScare
+
+var current_state: State = State.HIDDEN
+var target_player: CharacterBody3D = null
+var _state_timer: float = 0.0
+var _bob_time: float = 0.0
+var _stare_warning_sent: bool = false
+var _seen_by_player: bool = false
+var _vanish_delay_timer: float = 0.0
+var _behind_distance: float = 1.95
+
+
+func _ready() -> void:
+	add_to_group("shadow_entity")
+	add_to_group("exclude_blackout")
+	if aura_light:
+		aura_light.add_to_group("exclude_blackout")
+	hide_entity()
+
+
+func hide_entity() -> void:
+	current_state = State.HIDDEN
+	visible = false
+	_state_timer = 0.0
+	_stare_warning_sent = false
+	_seen_by_player = false
+	_vanish_delay_timer = 0.0
+	if audio_drone:
+		audio_drone.stop()
+	if audio_steps:
+		audio_steps.stop()
+
+
+func spawn_behind_player(player: CharacterBody3D, distance: float = 1.95, duration: float = 7.5) -> void:
+	if not player or current_state == State.JUMPSCARE or current_state == State.HUNTING:
+		return
+	target_player = player
+	_behind_distance = distance
+	_state_timer = duration
+	_seen_by_player = false
+	_vanish_delay_timer = 0.0
+	current_state = State.BEHIND_PEEK
+
+	global_position = _compute_behind_player_position(player, distance)
+	visible = true
+	_face_player(1.0)
+	_set_eyes_intensity(3.4)
+	if aura_light:
+		aura_light.light_energy = 0.35
+	if audio_drone:
+		audio_drone.pitch_scale = 0.42
+		audio_drone.play()
+
+
+func _compute_behind_player_position(player: CharacterBody3D, distance: float) -> Vector3:
+	var back_dir: Vector3 = player.global_transform.basis.z
+	back_dir.y = 0.0
+	if back_dir.length_squared() < 0.001:
+		back_dir = Vector3(0.0, 0.0, 1.0)
+	else:
+		back_dir = back_dir.normalized()
+
+	var pos: Vector3 = player.global_position + back_dir * distance
+	pos.x = clampf(pos.x, -15.1, 9.6)
+	pos.z = clampf(pos.z, 0.75, 17.3)
+	pos.y = 0.0
+	return pos
+
+
+func spawn_stalking(spawn_pos: Vector3, player: CharacterBody3D, duration: float = 11.0) -> void:
+	target_player = player
+	global_position = spawn_pos
+	current_state = State.STALKING
+	_state_timer = duration
+	_stare_warning_sent = false
+	visible = true
+	_face_player(1.0)
+	_set_eyes_intensity(1.8)
+	if aura_light:
+		aura_light.light_energy = 0.25
+	if audio_drone:
+		audio_drone.pitch_scale = 0.34
+		audio_drone.play()
+
+
+func start_hunt(spawn_pos: Vector3, player: CharacterBody3D) -> void:
+	if current_state == State.JUMPSCARE:
+		return
+	target_player = player
+	global_position = spawn_pos
+	current_state = State.HUNTING
+	_state_timer = 6.5
+	visible = true
+	_face_player(1.0)
+	_set_eyes_intensity(5.0)
+	if aura_light:
+		aura_light.light_energy = 1.2
+	if audio_drone:
+		audio_drone.pitch_scale = 0.26
+		audio_drone.play()
+	if audio_steps:
+		audio_steps.pitch_scale = 1.45
+		audio_steps.play()
+
+
+func trigger_jumpscare(player: CharacterBody3D) -> void:
+	if current_state == State.JUMPSCARE:
+		return
+	target_player = player
+	current_state = State.JUMPSCARE
+	_state_timer = 1.4
+	visible = true
+	_set_eyes_intensity(8.0)
+	if aura_light:
+		aura_light.light_energy = 2.6
+
+	if audio_steps:
+		audio_steps.stop()
+	if audio_drone:
+		audio_drone.pitch_scale = 0.22
+		audio_drone.play()
+	if audio_scare:
+		audio_scare.pitch_scale = 0.42
+		audio_scare.play()
+
+	if target_player:
+		target_player.set_physics_process(false)
+		var cam: Camera3D = target_player.get_node_or_null("Camera3D") as Camera3D
+		var forward: Vector3 = -target_player.global_transform.basis.z.normalized()
+		if forward.length_squared() < 0.01:
+			forward = Vector3(0, 0, -1)
+		global_position = target_player.global_position + forward * 0.95
+		_face_player(1.0)
+		if cam:
+			cam.look_at(head_node.global_position, Vector3.UP)
+
+
+func _physics_process(delta: float) -> void:
+	if current_state == State.HIDDEN:
+		return
+
+	_bob_time += delta
+	if visual_root:
+		visual_root.position.y = sin(_bob_time * 4.5) * 0.04
+
+	match current_state:
+		State.STALKING:
+			_process_stalking(delta)
+		State.BEHIND_PEEK:
+			_process_behind_peek(delta)
+		State.HUNTING:
+			_process_hunting(delta)
+		State.JUMPSCARE:
+			_process_jumpscare(delta)
+
+
+func _process_behind_peek(delta: float) -> void:
+	if not target_player:
+		hide_entity()
+		behind_peek_vanished.emit(false)
+		return
+
+	_face_player(delta * 14.0)
+
+	if _seen_by_player:
+		_vanish_delay_timer -= delta
+		if _vanish_delay_timer <= 0.0:
+			hide_entity()
+			behind_peek_vanished.emit(true)
+		return
+
+	_state_timer -= delta
+	if _state_timer <= 0.0:
+		hide_entity()
+		behind_peek_vanished.emit(false)
+		return
+
+	if _is_player_looking_at_me(0.58):
+		_seen_by_player = true
+		_vanish_delay_timer = 0.16
+		_set_eyes_intensity(7.0)
+		if aura_light:
+			aura_light.light_energy = 1.1
+		if audio_scare:
+			audio_scare.pitch_scale = 0.65
+			audio_scare.play()
+		return
+
+	var desired_pos: Vector3 = _compute_behind_player_position(target_player, _behind_distance)
+	global_position = global_position.lerp(desired_pos, clampf(delta * 5.5, 0.0, 1.0))
+
+
+func _process_stalking(delta: float) -> void:
+	_state_timer -= delta
+	if not target_player or _state_timer <= 0.0:
+		hide_entity()
+		stalk_ended.emit()
+		return
+
+	_face_player(delta * 6.0)
+
+	var dist: float = global_position.distance_to(target_player.global_position)
+	if dist <= vanish_distance:
+		if audio_scare:
+			audio_scare.pitch_scale = 0.55
+			audio_scare.play()
+		hide_entity()
+		stalk_ended.emit()
+		return
+
+	if _is_player_looking_at_me():
+		var flashlight_on: bool = _is_player_flashlight_on()
+		if flashlight_on:
+			var reason: String = "Regla #5: ¡Apaga la linterna y no mires al Ente Oscuro!" if not _stare_warning_sent else ""
+			_stare_warning_sent = true
+			sanity_drain_requested.emit(11.0 * delta, reason)
+		else:
+			sanity_drain_requested.emit(4.0 * delta, "")
+
+
+func _process_hunting(delta: float) -> void:
+	_state_timer -= delta
+	if not target_player:
+		hide_entity()
+		return
+
+	_face_player(delta * 12.0)
+	var to_player: Vector3 = target_player.global_position - global_position
+	to_player.y = 0.0
+	var dist: float = to_player.length()
+
+	if dist <= catch_distance or _state_timer <= 0.0:
+		trigger_jumpscare(target_player)
+		return
+
+	var dir: Vector3 = to_player.normalized()
+	global_position += dir * hunt_speed * delta
+
+
+func _process_jumpscare(delta: float) -> void:
+	_state_timer -= delta
+	if target_player:
+		var cam: Camera3D = target_player.get_node_or_null("Camera3D") as Camera3D
+		if cam and head_node:
+			var jitter: Vector3 = Vector3(
+				randf_range(-0.09, 0.09),
+				randf_range(-0.09, 0.09),
+				randf_range(-0.09, 0.09)
+			)
+			cam.look_at(head_node.global_position + jitter, Vector3.UP)
+
+	if _state_timer <= 0.0:
+		hide_entity()
+		player_killed.emit()
+
+
+func _face_player(weight: float) -> void:
+	if not target_player:
+		return
+	var diff: Vector3 = target_player.global_position - global_position
+	diff.y = 0.0
+	if diff.length_squared() < 0.001:
+		return
+	var target_basis: Basis = Basis.looking_at(diff.normalized(), Vector3.UP)
+	transform.basis = transform.basis.slerp(target_basis, clampf(weight, 0.0, 1.0))
+
+
+func _is_player_looking_at_me(dot_threshold: float = 0.72) -> bool:
+	if not target_player:
+		return false
+	var cam: Camera3D = target_player.get_node_or_null("Camera3D") as Camera3D
+	var basis_node: Node3D = cam if cam else target_player
+	var to_entity: Vector3 = global_position - basis_node.global_position
+	to_entity.y = 0.0
+	var dist: float = to_entity.length()
+	if dist < 0.05 or dist > 16.0:
+		return false
+	var forward: Vector3 = -basis_node.global_transform.basis.z
+	forward.y = 0.0
+	if forward.length_squared() < 0.001:
+		return false
+	var dot: float = forward.normalized().dot(to_entity.normalized())
+	return dot > dot_threshold
+
+
+func _is_player_flashlight_on() -> bool:
+	if not target_player:
+		return false
+	var flash: SpotLight3D = target_player.get_node_or_null("Camera3D/Flashlight") as SpotLight3D
+	return flash != null and flash.visible
+
+
+func _set_eyes_intensity(energy: float) -> void:
+	for eye: MeshInstance3D in [eye_left, eye_right]:
+		if eye and eye.material_override is StandardMaterial3D:
+			var mat: StandardMaterial3D = eye.material_override as StandardMaterial3D
+			mat.emission_energy_multiplier = energy

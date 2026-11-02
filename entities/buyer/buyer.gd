@@ -3,6 +3,7 @@ extends CharacterBody3D
 
 signal order_requested(order: Dictionary[String, int])
 signal order_completed
+signal anomalous_order_delivered
 
 const BUYER_COLORS: Array[Color] = [
 	Color(0.2, 0.45, 0.85),
@@ -36,6 +37,8 @@ var is_waiting_order: bool = false
 var is_at_door: bool = false
 var has_requested_order: bool = false
 var wait_timer: float = 0.0
+var is_anomalous: bool = false
+var _eyes_node: Node3D = null
 
 @onready var interactable: Interactable = get_node_or_null("Interactable")
 @onready var mesh_instance: MeshInstance3D = get_node_or_null("MeshInstance3D")
@@ -192,10 +195,12 @@ func _request_order() -> void:
 func complete_order() -> void:
 	if not is_waiting_order:
 		return
+	var was_anomalous: bool = is_anomalous
 	is_waiting_order = false
 	is_at_door = false
 	has_requested_order = false
 	is_waiting = false
+	set_anomalous(false)
 
 	if OrderManager.instance:
 		OrderManager.instance.clear_order()
@@ -203,11 +208,69 @@ func complete_order() -> void:
 	if target_door and target_door.has_method("close_window"):
 		target_door.close_window()
 
+	if was_anomalous:
+		anomalous_order_delivered.emit()
 	order_completed.emit()
 	_advance_waypoint()
 
 
+func set_anomalous(enabled: bool) -> void:
+	is_anomalous = enabled
+	if not mesh_instance:
+		mesh_instance = get_node_or_null("MeshInstance3D") as MeshInstance3D
+	if not mesh_instance:
+		return
+
+	if enabled:
+		var dark_mat: StandardMaterial3D = StandardMaterial3D.new()
+		dark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		dark_mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
+		mesh_instance.material_override = dark_mat
+		_ensure_anomalous_eyes(true)
+	else:
+		_ensure_anomalous_eyes(false)
+		_randomize_buyer_appearance()
+
+
+func dismiss_anomalous_buyer() -> void:
+	if not is_at_door:
+		return
+	is_waiting_order = false
+	is_at_door = false
+	has_requested_order = false
+	is_waiting = false
+	set_anomalous(false)
+	if OrderManager.instance:
+		OrderManager.instance.clear_order()
+	_advance_waypoint()
+
+
+func _ensure_anomalous_eyes(show_eyes: bool) -> void:
+	if not _eyes_node and show_eyes:
+		_eyes_node = Node3D.new()
+		_eyes_node.name = "AnomalousEyes"
+		add_child(_eyes_node)
+		var eye_mat: StandardMaterial3D = StandardMaterial3D.new()
+		eye_mat.albedo_color = Color(1.0, 0.05, 0.05, 1.0)
+		eye_mat.emission_enabled = true
+		eye_mat.emission = Color(1.0, 0.05, 0.05, 1.0)
+		eye_mat.emission_energy_multiplier = 3.5
+		var eye_mesh: SphereMesh = SphereMesh.new()
+		eye_mesh.radius = 0.03
+		eye_mesh.height = 0.06
+		for side: float in [-0.08, 0.08]:
+			var eye: MeshInstance3D = MeshInstance3D.new()
+			eye.mesh = eye_mesh
+			eye.material_override = eye_mat
+			eye.position = Vector3(side, 1.55, -0.26)
+			_eyes_node.add_child(eye)
+	if _eyes_node:
+		_eyes_node.visible = show_eyes
+
+
 func _randomize_buyer_appearance() -> void:
+	if is_anomalous:
+		return
 	if not mesh_instance:
 		mesh_instance = get_node_or_null("MeshInstance3D") as MeshInstance3D
 	if not mesh_instance:
