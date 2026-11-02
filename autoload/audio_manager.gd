@@ -17,6 +17,7 @@ func _ready() -> void:
 		stream_loop.loop = true
 	
 	ambient_player.volume_db = -10.0
+	ambient_player.bus = "Music"
 	ambient_player.finished.connect(_on_ambient_finished)
 	add_child(ambient_player)
 

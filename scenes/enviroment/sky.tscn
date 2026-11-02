@@ -1,19 +1,40 @@
-[gd_scene format=3 uid="uid://x844l3f0pai"]
+[gd_scene format=3]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_dmoi6"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_eei3k"]
+sky_top_color = Color(0.02, 0.04, 0.1, 1)
+sky_horizon_color = Color(0.08, 0.11, 0.18, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.015, 0.02, 0.035, 1)
+ground_horizon_color = Color(0.05, 0.07, 0.12, 1)
+ground_curve = 0.05
 
-[sub_resource type="Sky" id="Sky_tdiwn"]
-sky_material = SubResource("ProceduralSkyMaterial_dmoi6")
+[sub_resource type="Sky" id="Sky_vibvw"]
+sky_material = SubResource("ProceduralSkyMaterial_eei3k")
 
-[sub_resource type="Environment" id="Environment_1xr4p"]
-background_mode = 1
-background_color = Color(0.029506553, 0.029506562, 0.029506536, 1)
-sky = SubResource("Sky_tdiwn")
-ambient_light_color = Color(0.28485027, 0.28485027, 0.28485027, 1)
-ambient_light_energy = 0.1
+[sub_resource type="Environment" id="Environment_cjqvr"]
+background_mode = 2
+sky = SubResource("Sky_vibvw")
+ambient_light_source = 2
+ambient_light_color = Color(0.12, 0.13, 0.16, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.08
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 1.0
+ssr_enabled = true
+ssr_max_steps = 64
+ssr_fade_in = 0.15
+ssr_fade_out = 2.0
+ssr_depth_tolerance = 0.2
+glow_enabled = true
+glow_bloom = 0.05
+glow_hdr_threshold = 1.5
 fog_enabled = true
+fog_light_color = Color(0.04, 0.06, 0.1, 1)
+fog_density = 0.005
+fog_sky_affect = 0.2
 
-[node name="Sky" type="Node3D" unique_id=640066351]
+[node name="Sky" type="Node3D" unique_id=1550944775]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1621983057]
-environment = SubResource("Environment_1xr4p")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1720203847]
+environment = SubResource("Environment_cjqvr")

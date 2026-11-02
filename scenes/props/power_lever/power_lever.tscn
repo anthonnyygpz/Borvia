@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/power_lever/power_lever.gd" id="1_e1r4v"]
+[ext_resource type="AudioStream" path="res://assets/audio/door_fridge_close.wav" id="2_0d70w"]
+[ext_resource type="Script" path="res://scenes/props/power_lever/power_lever_interactable.gd" id="3_20niv"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j7ymq"]
+size = Vector3(0.42, 0.62, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7t2rk"]
+albedo_color = Color(0.18, 0.2, 0.22, 1)
+metallic = 0.85
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_abm63"]
+size = Vector3(0.4, 0.58, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ycivb"]
+albedo_color = Color(0.1, 0.11, 0.12, 1)
+metallic = 0.5
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_go7sj"]
+size = Vector3(0.34, 0.5, 0.015)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mrosq"]
+albedo_color = Color(0.03, 0.03, 0.03, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_d3it4"]
+size = Vector3(0.045, 0.22, 0.01)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4np63"]
+albedo_color = Color(0.15, 0.95, 0.25, 1)
+emission_enabled = true
+emission = Color(0.15, 0.95, 0.25, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ffvgk"]
+top_radius = 0.02
+bottom_radius = 0.02
+height = 0.015
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_de27k"]
+albedo_color = Color(0.75, 0.75, 0.75, 1)
+metallic = 0.95
+roughness = 0.2
+
+[sub_resource type="BoxMesh" id="BoxMesh_iowgf"]
+size = Vector3(0.016, 0.16, 0.016)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4o4df"]
+albedo_color = Color(0.85, 0.12, 0.12, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_j4kn1"]
+top_radius = 0.02
+bottom_radius = 0.02
+height = 0.05
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_38q12"]
+size = Vector3(1.4, 1.4, 1.4)
+
+[node name="PowerLever" type="StaticBody3D" unique_id=1732900524]
+script = ExtResource("1_e1r4v")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=649002024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.08)
+shape = SubResource("BoxShape3D_j7ymq")
+
+[node name="PanelBase" type="MeshInstance3D" parent="." unique_id=1379744934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+material_override = SubResource("StandardMaterial3D_7t2rk")
+mesh = SubResource("BoxMesh_abm63")
+
+[node name="PanelFace" type="MeshInstance3D" parent="." unique_id=1534430757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.125)
+material_override = SubResource("StandardMaterial3D_ycivb")
+mesh = SubResource("BoxMesh_go7sj")
+
+[node name="LeverSlot" type="MeshInstance3D" parent="." unique_id=1010276960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, -0.06, 0.134)
+material_override = SubResource("StandardMaterial3D_mrosq")
+mesh = SubResource("BoxMesh_d3it4")
+
+[node name="WarningLabel" type="Label3D" parent="." unique_id=1498659041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.138)
+pixel_size = 0.0018
+modulate = Color(1, 0.85, 0.1, 1)
+outline_modulate = Color(0, 0, 0, 0.95)
+text = "⚡ PANEL DE CONTROL ⚡
+120V / 240V"
+font_size = 28
+outline_size = 8
+
+[node name="StatusLabel" type="Label3D" parent="." unique_id=48325135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.138)
+pixel_size = 0.0018
+modulate = Color(0.2, 0.95, 0.3, 1)
+outline_modulate = Color(0, 0, 0, 0.95)
+text = "ENERGÍA ACTIVA"
+font_size = 24
+outline_size = 6
+
+[node name="StatusLed" type="MeshInstance3D" parent="." unique_id=1999954877]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.08, -0.06, 0.138)
+material_override = SubResource("StandardMaterial3D_4np63")
+mesh = SubResource("CylinderMesh_ffvgk")
+
+[node name="LedLight" type="OmniLight3D" parent="." unique_id=1701829085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, -0.06, 0.22)
+light_color = Color(0.15, 0.95, 0.25, 1)
+light_energy = 0.4
+omni_range = 1.6
+
+[node name="LeverPivot" type="Node3D" parent="." unique_id=530952500]
+transform = Transform3D(1, 0, 0, 0, 0.7880108, -0.6156615, 0, 0.6156615, 0.7880108, 0.04, -0.06, 0.135)
+
+[node name="LeverArm" type="MeshInstance3D" parent="LeverPivot" unique_id=1030798698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.008)
+material_override = SubResource("StandardMaterial3D_de27k")
+mesh = SubResource("BoxMesh_iowgf")
+
+[node name="LeverGrip" type="MeshInstance3D" parent="LeverPivot" unique_id=1985324159]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.155, 0.008)
+material_override = SubResource("StandardMaterial3D_4o4df")
+mesh = SubResource("CylinderMesh_j4kn1")
+
+[node name="AudioPlayer" type="AudioStreamPlayer3D" parent="." unique_id=393626450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.14)
+stream = ExtResource("2_0d70w")
+max_distance = 25.0
+
+[node name="PowerLeverInteractable" type="Area3D" parent="." unique_id=1862991850 node_paths=PackedStringArray("interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
+script = ExtResource("3_20niv")
+interact_body = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PowerLeverInteractable" unique_id=1032219742]
+shape = SubResource("BoxShape3D_38q12")
