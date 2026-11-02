@@ -6,6 +6,7 @@
 [ext_resource type="FontFile" uid="uid://dno3qqoywvc2q" path="res://assets/fonts/CrimsonText-Regular.ttf" id="4_tk7lu"]
 [ext_resource type="AudioStream" uid="uid://cb6wg8rgwuxp4" path="res://assets/audio/btn_ui_hover.wav" id="5_chxti"]
 [ext_resource type="AudioStream" uid="uid://c6cd8yp21134g" path="res://assets/audio/btn_ui_click.wav" id="6_2pxis"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu/settings_menu.tscn" id="7_settings"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_yafr4"]
 font = ExtResource("3_5mqxt")
@@ -64,7 +65,7 @@ size_flags_horizontal = 0
 size_flags_vertical = 4
 theme_override_fonts/font = ExtResource("4_tk7lu")
 theme_override_font_sizes/font_size = 48
-text = "Opciones	"
+text = "Opciones"
 
 [node name="BtnExit" type="Button" parent="MarginContainer/VBoxContainer" unique_id=413759205]
 layout_mode = 2
@@ -82,6 +83,8 @@ pitch_scale = 0.48
 [node name="SfxClick" type="AudioStreamPlayer" parent="." unique_id=156192458]
 stream = ExtResource("6_2pxis")
 volume_db = -10.0
+
+[node name="SettingsMenu" parent="." unique_id=987654322 instance=ExtResource("7_settings")]
 
 [connection signal="pressed" from="MarginContainer/VBoxContainer/BtnPlay" to="." method="_on_btn_play_pressed"]
 [connection signal="pressed" from="MarginContainer/VBoxContainer/BtnExit" to="." method="_on_btn_exit_pressed"]

@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/pause_menu/pause_menu.gd" id="1_xtvdp"]
+[ext_resource type="Shader" path="res://scenes/ui/pause_menu/diagonal_blur.gdshader" id="2_qko8k"]
+[ext_resource type="FontFile" path="res://assets/fonts/Cinzel-Regular.ttf" id="3_shcq0"]
+[ext_resource type="FontFile" path="res://assets/fonts/CrimsonText-Regular.ttf" id="4_8mx0f"]
+[ext_resource type="AudioStream" path="res://assets/audio/btn_ui_hover.wav" id="5_ugqbi"]
+[ext_resource type="AudioStream" path="res://assets/audio/btn_ui_click.wav" id="6_h2y1u"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu/settings_menu.tscn" id="7_settings"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ba5iv"]
+shader = ExtResource("2_qko8k")
+shader_parameter/blur_amount = 3.5
+shader_parameter/split_position = 0.0
+shader_parameter/diagonal_slope = -0.22
+shader_parameter/side_color = Color(0.03, 0.03, 0.04, 0.98)
+shader_parameter/border_color = Color(0.85, 0.15, 0.15, 0.9)
+shader_parameter/border_width = 0.003
+shader_parameter/blur_tint = Color(0.02, 0.02, 0.04, 0.35)
+
+[node name="PauseMenu" type="CanvasLayer" unique_id=932644720]
+process_mode = 3
+layer = 15
+visible = false
+script = ExtResource("1_xtvdp")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1062801139]
+material = SubResource("ShaderMaterial_ba5iv")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=191400981]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 120
+theme_override_constants/margin_top = 100
+
+[node name="VBoxContainerMenu" type="VBoxContainer" parent="MarginContainer" unique_id=431424108]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+theme_override_constants/separation = 28
+
+[node name="VBoxHeader" type="VBoxContainer" parent="MarginContainer/VBoxContainerMenu" unique_id=1353052536]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LabelTitle" type="Label" parent="MarginContainer/VBoxContainerMenu/VBoxHeader" unique_id=1078149485]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_shcq0")
+theme_override_font_sizes/font_size = 58
+theme_override_colors/font_color = Color(0.96, 0.96, 0.96, 1)
+text = "PAUSA"
+
+[node name="AccentLine" type="ColorRect" parent="MarginContainer/VBoxContainerMenu/VBoxHeader" unique_id=434011073]
+custom_minimum_size = Vector2(220, 2)
+layout_mode = 2
+color = Color(0.85, 0.15, 0.15, 0.85)
+
+[node name="VBoxButtons" type="VBoxContainer" parent="MarginContainer/VBoxContainerMenu" unique_id=1186560638]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="ButtonResume" type="Button" parent="MarginContainer/VBoxContainerMenu/VBoxButtons" unique_id=1163571277]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.88, 1)
+theme_override_colors/font_focus_color = Color(1, 0.35, 0.35, 1)
+theme_override_colors/font_pressed_color = Color(0.7, 0.15, 0.15, 1)
+theme_override_colors/font_hover_color = Color(1, 0.35, 0.35, 1)
+theme_override_fonts/font = ExtResource("4_8mx0f")
+theme_override_font_sizes/font_size = 38
+text = "Reanudar"
+flat = true
+alignment = 0
+
+[node name="ButtonSettings" type="Button" parent="MarginContainer/VBoxContainerMenu/VBoxButtons" unique_id=1412098765]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.88, 1)
+theme_override_colors/font_focus_color = Color(1, 0.35, 0.35, 1)
+theme_override_colors/font_pressed_color = Color(0.7, 0.15, 0.15, 1)
+theme_override_colors/font_hover_color = Color(1, 0.35, 0.35, 1)
+theme_override_fonts/font = ExtResource("4_8mx0f")
+theme_override_font_sizes/font_size = 38
+text = "Opciones"
+flat = true
+alignment = 0
+
+[node name="ButtonRestart" type="Button" parent="MarginContainer/VBoxContainerMenu/VBoxButtons" unique_id=1766701149]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.88, 1)
+theme_override_colors/font_focus_color = Color(1, 0.35, 0.35, 1)
+theme_override_colors/font_pressed_color = Color(0.7, 0.15, 0.15, 1)
+theme_override_colors/font_hover_color = Color(1, 0.35, 0.35, 1)
+theme_override_fonts/font = ExtResource("4_8mx0f")
+theme_override_font_sizes/font_size = 38
+text = "Reiniciar"
+flat = true
+alignment = 0
+
+[node name="ButtonMainMenu" type="Button" parent="MarginContainer/VBoxContainerMenu/VBoxButtons" unique_id=1999543552]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.88, 1)
+theme_override_colors/font_focus_color = Color(1, 0.35, 0.35, 1)
+theme_override_colors/font_pressed_color = Color(0.7, 0.15, 0.15, 1)
+theme_override_colors/font_hover_color = Color(1, 0.35, 0.35, 1)
+theme_override_fonts/font = ExtResource("4_8mx0f")
+theme_override_font_sizes/font_size = 38
+text = "Menú Principal"
+flat = true
+alignment = 0
+
+[node name="ButtonExit" type="Button" parent="MarginContainer/VBoxContainerMenu/VBoxButtons" unique_id=428842136]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.88, 1)
+theme_override_colors/font_focus_color = Color(1, 0.35, 0.35, 1)
+theme_override_colors/font_pressed_color = Color(0.7, 0.15, 0.15, 1)
+theme_override_colors/font_hover_color = Color(1, 0.35, 0.35, 1)
+theme_override_fonts/font = ExtResource("4_8mx0f")
+theme_override_font_sizes/font_size = 38
+text = "Salir"
+flat = true
+alignment = 0
+
+[node name="AudioPlayerHover" type="AudioStreamPlayer" parent="." unique_id=1263138386]
+stream = ExtResource("5_ugqbi")
+volume_db = -18.0
+pitch_scale = 0.5
+
+[node name="AudioPlayerClick" type="AudioStreamPlayer" parent="." unique_id=109407781]
+stream = ExtResource("6_h2y1u")
+volume_db = -10.0
+
+[node name="SettingsMenu" parent="." unique_id=987654321 instance=ExtResource("7_settings")]
