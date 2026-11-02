@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/open_sign/open_sign.gd" id="1_open_sign_script"]
+[ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="2_interactable"]
+[ext_resource type="AudioStream" path="res://assets/audio/flashlight_clicking_on.wav" id="3_switch_sfx"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(0.06, 0.36, 0.58)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_frame"]
+albedo_color = Color(0.12, 0.13, 0.15, 1)
+metallic = 0.75
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame"]
+size = Vector3(0.04, 0.34, 0.56)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_board"]
+albedo_color = Color(0.24, 0.04, 0.04, 1)
+emission_enabled = true
+emission = Color(0.98, 0.18, 0.18, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_board"]
+size = Vector3(0.048, 0.28, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_interact"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[node name="OpenSign" type="StaticBody3D"]
+script = ExtResource("1_open_sign_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_body")
+
+[node name="SignPivot" type="Node3D" parent="."]
+
+[node name="FrameMesh" type="MeshInstance3D" parent="SignPivot"]
+material_override = SubResource("StandardMaterial3D_frame")
+mesh = SubResource("BoxMesh_frame")
+
+[node name="BoardMesh" type="MeshInstance3D" parent="SignPivot"]
+material_override = SubResource("StandardMaterial3D_board")
+mesh = SubResource("BoxMesh_board")
+
+[node name="LabelStatus3D" type="Label3D" parent="SignPivot"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.028, 0.035, 0)
+pixel_size = 0.0018
+modulate = Color(0.98, 0.18, 0.18, 1)
+outline_modulate = Color(0, 0, 0, 0.95)
+text = "CERRADO"
+font_size = 42
+outline_size = 10
+
+[node name="LabelSub3D" type="Label3D" parent="SignPivot"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.028, -0.065, 0)
+pixel_size = 0.0013
+modulate = Color(1, 0.85, 0.45, 1)
+outline_modulate = Color(0, 0, 0, 0.95)
+text = "ACTIVA CON [E] PARA ABRIR"
+font_size = 22
+outline_size = 6
+
+[node name="LabelHint3D" type="Label3D" parent="."]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.04, 0.34, 0)
+pixel_size = 0.0016
+billboard = 2
+modulate = Color(1, 0.88, 0.25, 1)
+outline_modulate = Color(0, 0, 0, 0.95)
+text = "▼ CARTEL DE TIENDA [E] ▼
+(Actívalo para que vengan clientes)"
+font_size = 24
+outline_size = 8
+
+[node name="SignLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0, 0)
+light_color = Color(0.98, 0.18, 0.18, 1)
+light_energy = 0.65
+omni_range = 2.4
+
+[node name="AudioSwitch" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_switch_sfx")
+volume_db = 2.0
+max_distance = 18.0
+bus = &"SFX"
+
+[node name="Interactable" type="Area3D" parent="." node_paths=PackedStringArray("interact_body")]
+script = ExtResource("2_interactable")
+interact_body = NodePath("..")
+prompt_message = "Cambiar cartel a ABIERTO (Recibir clientes)"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("BoxShape3D_interact")

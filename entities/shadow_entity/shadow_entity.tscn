@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/shadow_entity/shadow_entity.gd" id="1_shadow_script"]
-[ext_resource type="AudioStream" path="res://assets/audio/enviroment/ambient-sounds.ogg" id="2_ambient"]
-[ext_resource type="AudioStream" path="res://assets/audio/player/footsteps-sound.wav" id="3_steps"]
-[ext_resource type="AudioStream" path="res://assets/audio/door_fridge_close.wav" id="4_scare"]
+[ext_resource type="AudioStream" path="res://assets/audio/whisper_exalation.wav" id="2_ambient"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps_back.wav" id="3_steps"]
+[ext_resource type="AudioStream" path="res://assets/audio/jumpscare.wav" id="4_scare"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.34

@@ -76,7 +76,7 @@ func spawn_behind_player(player: CharacterBody3D, distance: float = 1.95, durati
 	if aura_light:
 		aura_light.light_energy = 0.35
 	if audio_drone:
-		audio_drone.pitch_scale = 0.42
+		audio_drone.pitch_scale = 1.0
 		audio_drone.play()
 
 
@@ -107,7 +107,7 @@ func spawn_stalking(spawn_pos: Vector3, player: CharacterBody3D, duration: float
 	if aura_light:
 		aura_light.light_energy = 0.25
 	if audio_drone:
-		audio_drone.pitch_scale = 0.34
+		audio_drone.pitch_scale = 0.95
 		audio_drone.play()
 
 
@@ -124,10 +124,10 @@ func start_hunt(spawn_pos: Vector3, player: CharacterBody3D) -> void:
 	if aura_light:
 		aura_light.light_energy = 1.2
 	if audio_drone:
-		audio_drone.pitch_scale = 0.26
+		audio_drone.pitch_scale = 0.85
 		audio_drone.play()
 	if audio_steps:
-		audio_steps.pitch_scale = 1.45
+		audio_steps.pitch_scale = 1.35
 		audio_steps.play()
 
 
@@ -145,10 +145,10 @@ func trigger_jumpscare(player: CharacterBody3D) -> void:
 	if audio_steps:
 		audio_steps.stop()
 	if audio_drone:
-		audio_drone.pitch_scale = 0.22
+		audio_drone.pitch_scale = 0.9
 		audio_drone.play()
 	if audio_scare:
-		audio_scare.pitch_scale = 0.42
+		audio_scare.pitch_scale = 1.0
 		audio_scare.play()
 
 	if target_player:
@@ -296,8 +296,8 @@ func _face_player(weight: float) -> void:
 func _is_player_looking_at_me(dot_threshold: float = 0.72) -> bool:
 	if not target_player:
 		return false
-	var cam: Camera3D = target_player.get_node_or_null("Camera3D") as Camera3D
-	var basis_node: Node3D = cam if cam else target_player
+	var cam: Node3D = target_player.get_node_or_null("Camera3D") as Node3D
+	var basis_node: Node3D = cam if cam else (target_player as Node3D)
 	var to_entity: Vector3 = global_position - basis_node.global_position
 	to_entity.y = 0.0
 	var dist: float = to_entity.length()
