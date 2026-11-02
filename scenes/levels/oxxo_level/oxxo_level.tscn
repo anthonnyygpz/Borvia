@@ -716,7 +716,7 @@ catalog = ExtResource("22_catalog")
 target_door = NodePath("../../Architecture/Entrance/Doors/DoubleDoor")
 
 [node name="ShadowEntity" parent="Entities" unique_id=1907345131 instance=ExtResource("28_shadow_entity")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 2.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.02654, 0, 2.6)
 
 [node name="ParanormalManager" type="Node3D" parent="." unique_id=1907345132]
 script = ExtResource("30_paranormal_mgr")
