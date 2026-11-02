@@ -1,0 +1,372 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/settings_menu/settings_menu.gd" id="1_ying2"]
+[ext_resource type="FontFile" path="res://assets/fonts/Cinzel-Regular.ttf" id="2_ijx8i"]
+[ext_resource type="FontFile" path="res://assets/fonts/CrimsonText-Regular.ttf" id="3_i64by"]
+[ext_resource type="AudioStream" path="res://assets/audio/btn_ui_hover.wav" id="4_qvwqq"]
+[ext_resource type="AudioStream" path="res://assets/audio/btn_ui_click.wav" id="5_730ct"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jycsc"]
+bg_color = Color(0.06, 0.06, 0.08, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.15, 0.15, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_size = 18
+
+[node name="SettingsMenu" type="CanvasLayer" unique_id=1585736147]
+process_mode = 3
+layer = 20
+visible = false
+script = ExtResource("1_ying2")
+
+[node name="Background" type="ColorRect" parent="." unique_id=989175325]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.02, 0.03, 0.88)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1768811066]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="PanelMain" type="PanelContainer" parent="CenterContainer" unique_id=653710369]
+custom_minimum_size = Vector2(820, 620)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_jycsc")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelMain" unique_id=1673680723]
+layout_mode = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxMain" type="VBoxContainer" parent="CenterContainer/PanelMain/MarginContainer" unique_id=563186515]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="VBoxHeader" type="VBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain" unique_id=607676512]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LabelTitle" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/VBoxHeader" unique_id=1522087679]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ijx8i")
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(0.96, 0.96, 0.96, 1)
+text = "OPCIONES"
+horizontal_alignment = 1
+
+[node name="AccentLine" type="ColorRect" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/VBoxHeader" unique_id=523372234]
+custom_minimum_size = Vector2(220, 2)
+layout_mode = 2
+size_flags_horizontal = 4
+color = Color(0.85, 0.15, 0.15, 0.85)
+
+[node name="HBoxTabs" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain" unique_id=1192112139]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="ButtonTabVideo" type="Button" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/HBoxTabs" unique_id=951778182]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 28
+text = "PANTALLA"
+flat = true
+
+[node name="ButtonTabAudio" type="Button" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/HBoxTabs" unique_id=755326847]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 28
+text = "SONIDO"
+flat = true
+
+[node name="ButtonTabControls" type="Button" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/HBoxTabs" unique_id=1455578257]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 28
+text = "CONTROLES"
+flat = true
+
+[node name="SeparatorTabs" type="HSeparator" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain" unique_id=682755797]
+layout_mode = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain" unique_id=1365583159]
+custom_minimum_size = Vector2(740, 320)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MarginContent" type="MarginContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer" unique_id=319847023]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="PanelVideo" type="VBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent" unique_id=708263079]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
+
+[node name="RowResolution" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelVideo" unique_id=1924475555]
+layout_mode = 2
+
+[node name="@Label@4" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelVideo/RowResolution" unique_id=1493943140]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Resolución"
+
+[node name="OptionButtonResolution" type="OptionButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelVideo/RowResolution" unique_id=1716314555]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+
+[node name="RowWindowMode" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelVideo" unique_id=1830838038]
+layout_mode = 2
+
+[node name="@Label@15" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelVideo/RowWindowMode" unique_id=41177904]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Modo de Ventana"
+
+[node name="OptionButtonWindowMode" type="OptionButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelVideo/RowWindowMode" unique_id=183223930]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+
+[node name="RowVSync" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelVideo" unique_id=330369265]
+layout_mode = 2
+
+[node name="@Label@26" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelVideo/RowVSync" unique_id=421697681]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Sincronización Vertical (VSync)"
+
+[node name="CheckButtonVsync" type="CheckButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelVideo/RowVSync" unique_id=1447100627]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+text = "Activado"
+
+[node name="PanelAudio" type="VBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent" unique_id=955780521]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 22
+
+[node name="RowMaster" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelAudio" unique_id=571154388]
+layout_mode = 2
+
+[node name="@Label@27" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelAudio/RowMaster" unique_id=37165579]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Volumen General"
+
+[node name="SliderMaster" type="HSlider" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelAudio/RowMaster" unique_id=816178905]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 80.0
+
+[node name="LabelMasterVal" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelAudio/RowMaster" unique_id=1609487737]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 22
+text = "80%"
+horizontal_alignment = 2
+
+[node name="RowMusic" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelAudio" unique_id=1693813720]
+layout_mode = 2
+
+[node name="@Label@28" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelAudio/RowMusic" unique_id=1022845147]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Música / Sonido Ambiente"
+
+[node name="SliderMusic" type="HSlider" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelAudio/RowMusic" unique_id=1058399924]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 80.0
+
+[node name="LabelMusicVal" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelAudio/RowMusic" unique_id=1558090416]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 22
+text = "80%"
+horizontal_alignment = 2
+
+[node name="RowSfx" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelAudio" unique_id=1280799888]
+layout_mode = 2
+
+[node name="@Label@29" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelAudio/RowSfx" unique_id=1819724791]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Efectos de Sonido (SFX)"
+
+[node name="SliderSfx" type="HSlider" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelAudio/RowSfx" unique_id=1694101180]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 80.0
+
+[node name="LabelSfxVal" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelAudio/RowSfx" unique_id=1316397049]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 22
+text = "80%"
+horizontal_alignment = 2
+
+[node name="PanelControls" type="VBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent" unique_id=290643736]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="RowSensitivity" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls" unique_id=649193397]
+layout_mode = 2
+
+[node name="@Label@30" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls/RowSensitivity" unique_id=997128437]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Sensibilidad del Ratón"
+
+[node name="SliderSensitivity" type="HSlider" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls/RowSensitivity" unique_id=1083143111]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 20.0
+max_value = 250.0
+step = 5.0
+value = 100.0
+
+[node name="LabelSensitivityVal" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls/RowSensitivity" unique_id=1289556076]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 22
+text = "1.0x"
+horizontal_alignment = 2
+
+[node name="RowInvertY" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls" unique_id=455322658]
+layout_mode = 2
+
+[node name="@Label@31" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls/RowInvertY" unique_id=1571857725]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Invertir Eje Y"
+
+[node name="CheckButtonInvertY" type="CheckButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls/RowInvertY" unique_id=214926830]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+text = "Invertido"
+
+[node name="SeparatorKeys" type="HSeparator" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls" unique_id=512859145]
+layout_mode = 2
+
+[node name="LabelKeybindingsHeader" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls" unique_id=12437162]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ijx8i")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.85, 0.25, 0.25, 1)
+text = "ASIGNACIÓN DE TECLAS"
+
+[node name="VBoxKeybindings" type="VBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls" unique_id=79435419]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SeparatorBottom" type="HSeparator" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain" unique_id=559496247]
+layout_mode = 2
+
+[node name="HBoxBottom" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain" unique_id=1008669690]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ButtonDefaults" type="Button" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/HBoxBottom" unique_id=162044030]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Restablecer"
+flat = true
+
+[node name="Spacer" type="Control" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/HBoxBottom" unique_id=815120696]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ButtonApply" type="Button" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/HBoxBottom" unique_id=1615957731]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Aplicar"
+flat = true
+
+[node name="ButtonBack" type="Button" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/HBoxBottom" unique_id=1475462616]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Volver"
+flat = true
+
+[node name="AudioPlayerHover" type="AudioStreamPlayer" parent="." unique_id=1945804635]
+stream = ExtResource("4_qvwqq")
+volume_db = -18.0
+pitch_scale = 0.5
+bus = &"SFX"
+
+[node name="AudioPlayerClick" type="AudioStreamPlayer" parent="." unique_id=1447118116]
+stream = ExtResource("5_730ct")
+volume_db = -10.0
+bus = &"SFX"
