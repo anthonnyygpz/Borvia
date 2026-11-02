@@ -46,7 +46,7 @@ mesh = ExtResource("2_t1y7e")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.545, 0.999, -0.027)
 shape = SubResource("BoxShape3D_door")
 
-[node name="Pressed E" type="Label3D" parent="DoorFridge" unique_id=632964523]
+[node name="PressedE" type="Label3D" parent="DoorFridge" unique_id=632964523]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.0539942, 1.1178383, -0.033707038)
 pixel_size = 0.0003
 billboard = 2
@@ -58,7 +58,7 @@ outline_size = 24
 [node name="Interactable" type="Area3D" parent="." unique_id=1674992206 node_paths=PackedStringArray("prompt_label", "interact_body")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5495297, 1.0803194, 0)
 script = ExtResource("4_nydyk")
-prompt_label = NodePath("../DoorFridge/Pressed E")
+prompt_label = NodePath("../DoorFridge/PressedE")
 interact_body = NodePath("../DoorFridge")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1556698766]
