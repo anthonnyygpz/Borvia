@@ -40,6 +40,9 @@ var _storage_wait_timer: float = 0.0
 var _outside_storage_timer: float = 0.0
 var _fridge_anomaly_timer: float = 0.0
 var _phantom_steps_timer: float = 0.0
+var _phantom_steps_grace_timer: float = 0.0
+var _phantom_steps_run_accum: float = 0.0
+var _phantom_steps_calm_accum: float = 0.0
 var _phantom_steps_violated: bool = false
 var _dispenser_forbidden_timer: float = 0.0
 var _anomalous_buyer_dismiss_timer: float = 0.0
@@ -394,20 +397,38 @@ func _process_active_anomalies(delta: float) -> void:
 
 	if _phantom_steps_timer > 0.0:
 		_phantom_steps_timer -= delta
+		if _phantom_steps_grace_timer > 0.0:
+			_phantom_steps_grace_timer -= delta
+
 		if player and _audio_phantom_steps:
 			var back_dir: Vector3 = player.global_transform.basis.z.normalized()
 			_audio_phantom_steps.global_position = player.global_position + back_dir * 1.4 + Vector3(0, 0.3, 0)
-			if not _phantom_steps_violated and Input.is_action_pressed("run") and player.velocity.length() > 5.5:
-				_phantom_steps_violated = true
-				_phantom_steps_timer = 0.0
-				_audio_phantom_steps.stop()
-				_last_death_reason = "Corriste al escuchar los pasos fantasma detrás de ti (Regla #4)."
-				reduce_sanity(
-					18.0,
-					"¡ROMPISTE LA REGLA #4! Corriste cuando había pasos detrás de ti (-18% Cordura)",
-					true
-				)
-				rule_violated.emit("rule_phantom_steps", 18.0)
+			var is_sprinting: bool = Input.is_action_pressed("run") and Vector2(player.velocity.x, player.velocity.z).length() > 5.5
+
+			if is_sprinting:
+				_phantom_steps_calm_accum = 0.0
+				if _phantom_steps_grace_timer <= 0.0:
+					_phantom_steps_run_accum += delta
+					if not _phantom_steps_violated and _phantom_steps_run_accum >= 1.1:
+						_phantom_steps_violated = true
+						_phantom_steps_timer = 0.0
+						_audio_phantom_steps.stop()
+						_last_death_reason = "Seguiste corriendo sin parar al escuchar los pasos fantasma detrás de ti (Regla #4)."
+						reduce_sanity(
+							10.0,
+							"¡ROMPISTE LA REGLA #4! Seguiste corriendo cuando había pasos detrás de ti (-10% Cordura)",
+							true
+						)
+						rule_violated.emit("rule_phantom_steps", 10.0)
+			else:
+				_phantom_steps_run_accum = maxf(0.0, _phantom_steps_run_accum - delta * 2.0)
+				_phantom_steps_calm_accum += delta
+				if _phantom_steps_calm_accum >= 1.6:
+					_phantom_steps_timer = 0.0
+					_audio_phantom_steps.stop()
+					if horror_hud:
+						horror_hud.show_warning("Dejaste de correr a tiempo. Los pasos detrás de ti desaparecieron.", false, 3.0)
+
 		if _phantom_steps_timer <= 0.0 and _audio_phantom_steps:
 			_audio_phantom_steps.stop()
 
@@ -501,12 +522,15 @@ func _anomaly_open_fridge_doors() -> void:
 func _anomaly_phantom_footsteps() -> void:
 	if not player or not _audio_phantom_steps:
 		return
-	_phantom_steps_timer = 4.2
+	_phantom_steps_timer = 5.5
+	_phantom_steps_grace_timer = 2.2
+	_phantom_steps_run_accum = 0.0
+	_phantom_steps_calm_accum = 0.0
 	_phantom_steps_violated = false
 	_audio_phantom_steps.pitch_scale = 0.6
 	_audio_phantom_steps.play()
 	if horror_hud:
-		horror_hud.show_warning("Escuchas pasos pesados justo detrás de ti... ¡NO CORRAS! (Regla #4)", false, 4.5)
+		horror_hud.show_warning("Escuchas pasos pesados detrás de ti... Suelta [Shift] y camina normal (Regla #4)", false, 4.5)
 
 
 func _anomaly_shadow_stalker() -> void:

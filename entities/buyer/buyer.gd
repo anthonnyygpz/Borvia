@@ -16,6 +16,30 @@ const BUYER_COLORS: Array[Color] = [
 	Color(0.35, 0.35, 0.4),
 ]
 
+const SKIN_COLORS: Array[Color] = [
+	Color(0.92, 0.76, 0.63),
+	Color(0.85, 0.66, 0.52),
+	Color(0.74, 0.54, 0.40),
+	Color(0.58, 0.40, 0.28),
+	Color(0.42, 0.28, 0.20),
+]
+
+const PANTS_COLORS: Array[Color] = [
+	Color(0.15, 0.22, 0.36),
+	Color(0.14, 0.15, 0.18),
+	Color(0.28, 0.26, 0.22),
+	Color(0.22, 0.28, 0.22),
+	Color(0.45, 0.38, 0.28),
+]
+
+const HAIR_COLORS: Array[Color] = [
+	Color(0.10, 0.08, 0.07),
+	Color(0.22, 0.14, 0.09),
+	Color(0.38, 0.22, 0.12),
+	Color(0.65, 0.50, 0.25),
+	Color(0.32, 0.32, 0.35),
+]
+
 @export var catalog: OrderCatalog
 @export var speed: float = 2.0
 @export var rotation_speed: float = 8.0
@@ -38,10 +62,17 @@ var is_at_door: bool = false
 var has_requested_order: bool = false
 var wait_timer: float = 0.0
 var is_anomalous: bool = false
-var _eyes_node: Node3D = null
+var _walk_cycle: float = 0.0
+var _idle_cycle: float = 0.0
 
 @onready var interactable: Interactable = get_node_or_null("Interactable")
-@onready var mesh_instance: MeshInstance3D = get_node_or_null("MeshInstance3D")
+@onready var humanoid_root: Node3D = get_node_or_null("HumanoidRoot")
+@onready var mesh_instance: MeshInstance3D = get_node_or_null("HumanoidRoot/MeshInstance3D")
+@onready var head_pivot: Node3D = get_node_or_null("HumanoidRoot/HeadPivot")
+@onready var arm_left_pivot: Node3D = get_node_or_null("HumanoidRoot/ArmLeftPivot")
+@onready var arm_right_pivot: Node3D = get_node_or_null("HumanoidRoot/ArmRightPivot")
+@onready var leg_left_pivot: Node3D = get_node_or_null("HumanoidRoot/LegLeftPivot")
+@onready var leg_right_pivot: Node3D = get_node_or_null("HumanoidRoot/LegRightPivot")
 
 
 func _ready() -> void:
@@ -125,20 +156,23 @@ func _physics_process(delta: float) -> void:
 
 	if waypoints.is_empty():
 		move_and_slide()
+		_update_humanoid_animation(delta)
 		return
 
 	if is_waiting:
 		wait_timer -= delta
 		if current_waypoint_index == door_waypoint_index:
 			_rotate_towards(Vector3(1.0, 0.0, 0.0), delta)
-		if wait_timer <= 0.0 and not is_waiting_order and not is_at_door:
+		if wait_timer <= 0.0 and current_waypoint_index == start_waypoint_index:
 			is_waiting = false
-			visible = true
+			is_anomalous = false
 			_randomize_buyer_appearance()
+			visible = true
 			_advance_waypoint()
 		velocity.x = move_toward(velocity.x, 0.0, speed * 2.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, speed * 2.0 * delta)
 		move_and_slide()
+		_update_humanoid_animation(delta)
 		return
 
 	var target: Vector3 = waypoints[current_waypoint_index]
@@ -154,6 +188,44 @@ func _physics_process(delta: float) -> void:
 		_rotate_towards(move_dir, delta)
 
 	move_and_slide()
+	_update_humanoid_animation(delta)
+
+
+func _update_humanoid_animation(delta: float) -> void:
+	if not humanoid_root:
+		return
+
+	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
+	if horiz_speed > 0.15 and not is_waiting:
+		_walk_cycle += delta * horiz_speed * 3.6
+		var swing: float = sin(_walk_cycle) * 0.55
+		var bob: float = absf(sin(_walk_cycle)) * 0.032
+
+		humanoid_root.position.y = lerpf(humanoid_root.position.y, bob, delta * 12.0)
+		if arm_left_pivot:
+			arm_left_pivot.rotation.x = lerpf(arm_left_pivot.rotation.x, swing, delta * 14.0)
+		if arm_right_pivot:
+			arm_right_pivot.rotation.x = lerpf(arm_right_pivot.rotation.x, -swing, delta * 14.0)
+		if leg_left_pivot:
+			leg_left_pivot.rotation.x = lerpf(leg_left_pivot.rotation.x, -swing * 0.85, delta * 14.0)
+		if leg_right_pivot:
+			leg_right_pivot.rotation.x = lerpf(leg_right_pivot.rotation.x, swing * 0.85, delta * 14.0)
+		if head_pivot:
+			head_pivot.rotation.x = lerpf(head_pivot.rotation.x, 0.0, delta * 8.0)
+	else:
+		_idle_cycle += delta * 2.2
+		var breath: float = sin(_idle_cycle) * 0.012
+		humanoid_root.position.y = lerpf(humanoid_root.position.y, breath, delta * 6.0)
+		if arm_left_pivot:
+			arm_left_pivot.rotation.x = lerpf(arm_left_pivot.rotation.x, 0.0, delta * 8.0)
+		if arm_right_pivot:
+			arm_right_pivot.rotation.x = lerpf(arm_right_pivot.rotation.x, 0.0, delta * 8.0)
+		if leg_left_pivot:
+			leg_left_pivot.rotation.x = lerpf(leg_left_pivot.rotation.x, 0.0, delta * 8.0)
+		if leg_right_pivot:
+			leg_right_pivot.rotation.x = lerpf(leg_right_pivot.rotation.x, 0.0, delta * 8.0)
+		if head_pivot:
+			head_pivot.rotation.x = lerpf(head_pivot.rotation.x, sin(_idle_cycle * 0.7) * 0.03, delta * 6.0)
 
 
 func _rotate_towards(move_dir: Vector3, delta: float) -> void:
@@ -200,7 +272,7 @@ func complete_order() -> void:
 	is_at_door = false
 	has_requested_order = false
 	is_waiting = false
-	set_anomalous(false)
+	is_anomalous = false
 
 	if OrderManager.instance:
 		OrderManager.instance.clear_order()
@@ -216,19 +288,40 @@ func complete_order() -> void:
 
 func set_anomalous(enabled: bool) -> void:
 	is_anomalous = enabled
-	if not mesh_instance:
-		mesh_instance = get_node_or_null("MeshInstance3D") as MeshInstance3D
-	if not mesh_instance:
-		return
-
 	if enabled:
 		var dark_mat: StandardMaterial3D = StandardMaterial3D.new()
 		dark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		dark_mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
-		mesh_instance.material_override = dark_mat
-		_ensure_anomalous_eyes(true)
+		_apply_material_to_paths([
+			"HumanoidRoot/MeshInstance3D",
+			"HumanoidRoot/PelvisMesh",
+			"HumanoidRoot/HeadPivot/NeckMesh",
+			"HumanoidRoot/HeadPivot/HeadMesh",
+			"HumanoidRoot/HeadPivot/HairTopMesh",
+			"HumanoidRoot/HeadPivot/HairBackMesh",
+			"HumanoidRoot/HeadPivot/NoseMesh",
+			"HumanoidRoot/ArmLeftPivot/UpperArmLeft",
+			"HumanoidRoot/ArmLeftPivot/ForearmLeft",
+			"HumanoidRoot/ArmLeftPivot/HandLeft",
+			"HumanoidRoot/ArmRightPivot/UpperArmRight",
+			"HumanoidRoot/ArmRightPivot/ForearmRight",
+			"HumanoidRoot/ArmRightPivot/HandRight",
+			"HumanoidRoot/LegLeftPivot/LegLeftMesh",
+			"HumanoidRoot/LegLeftPivot/ShoeLeftMesh",
+			"HumanoidRoot/LegRightPivot/LegRightMesh",
+			"HumanoidRoot/LegRightPivot/ShoeRightMesh",
+		], dark_mat)
+
+		var red_eye_mat: StandardMaterial3D = StandardMaterial3D.new()
+		red_eye_mat.albedo_color = Color(1.0, 0.05, 0.05, 1.0)
+		red_eye_mat.emission_enabled = true
+		red_eye_mat.emission = Color(1.0, 0.05, 0.05, 1.0)
+		red_eye_mat.emission_energy_multiplier = 3.8
+		_apply_material_to_paths([
+			"HumanoidRoot/HeadPivot/EyeLeft",
+			"HumanoidRoot/HeadPivot/EyeRight",
+		], red_eye_mat)
 	else:
-		_ensure_anomalous_eyes(false)
 		_randomize_buyer_appearance()
 
 
@@ -239,43 +332,80 @@ func dismiss_anomalous_buyer() -> void:
 	is_at_door = false
 	has_requested_order = false
 	is_waiting = false
-	set_anomalous(false)
+	is_anomalous = false
 	if OrderManager.instance:
 		OrderManager.instance.clear_order()
 	_advance_waypoint()
 
 
-func _ensure_anomalous_eyes(show_eyes: bool) -> void:
-	if not _eyes_node and show_eyes:
-		_eyes_node = Node3D.new()
-		_eyes_node.name = "AnomalousEyes"
-		add_child(_eyes_node)
-		var eye_mat: StandardMaterial3D = StandardMaterial3D.new()
-		eye_mat.albedo_color = Color(1.0, 0.05, 0.05, 1.0)
-		eye_mat.emission_enabled = true
-		eye_mat.emission = Color(1.0, 0.05, 0.05, 1.0)
-		eye_mat.emission_energy_multiplier = 3.5
-		var eye_mesh: SphereMesh = SphereMesh.new()
-		eye_mesh.radius = 0.03
-		eye_mesh.height = 0.06
-		for side: float in [-0.08, 0.08]:
-			var eye: MeshInstance3D = MeshInstance3D.new()
-			eye.mesh = eye_mesh
-			eye.material_override = eye_mat
-			eye.position = Vector3(side, 1.55, -0.26)
-			_eyes_node.add_child(eye)
-	if _eyes_node:
-		_eyes_node.visible = show_eyes
-
-
 func _randomize_buyer_appearance() -> void:
 	if is_anomalous:
 		return
-	if not mesh_instance:
-		mesh_instance = get_node_or_null("MeshInstance3D") as MeshInstance3D
-	if not mesh_instance:
-		return
 
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = BUYER_COLORS.pick_random()
-	mesh_instance.material_override = mat
+	var shirt_mat: StandardMaterial3D = StandardMaterial3D.new()
+	shirt_mat.albedo_color = BUYER_COLORS.pick_random()
+	shirt_mat.roughness = 0.85
+
+	var skin_mat: StandardMaterial3D = StandardMaterial3D.new()
+	skin_mat.albedo_color = SKIN_COLORS.pick_random()
+	skin_mat.roughness = 0.75
+
+	var pants_mat: StandardMaterial3D = StandardMaterial3D.new()
+	pants_mat.albedo_color = PANTS_COLORS.pick_random()
+	pants_mat.roughness = 0.88
+
+	var hair_mat: StandardMaterial3D = StandardMaterial3D.new()
+	hair_mat.albedo_color = HAIR_COLORS.pick_random()
+	hair_mat.roughness = 0.9
+
+	var shoe_mat: StandardMaterial3D = StandardMaterial3D.new()
+	shoe_mat.albedo_color = Color(0.12, 0.12, 0.14)
+	shoe_mat.roughness = 0.7
+
+	var eye_mat: StandardMaterial3D = StandardMaterial3D.new()
+	eye_mat.albedo_color = Color(0.08, 0.08, 0.1)
+	eye_mat.roughness = 0.3
+
+	_apply_material_to_paths([
+		"HumanoidRoot/MeshInstance3D",
+		"HumanoidRoot/ArmLeftPivot/UpperArmLeft",
+		"HumanoidRoot/ArmRightPivot/UpperArmRight",
+	], shirt_mat)
+
+	_apply_material_to_paths([
+		"HumanoidRoot/HeadPivot/NeckMesh",
+		"HumanoidRoot/HeadPivot/HeadMesh",
+		"HumanoidRoot/HeadPivot/NoseMesh",
+		"HumanoidRoot/ArmLeftPivot/ForearmLeft",
+		"HumanoidRoot/ArmLeftPivot/HandLeft",
+		"HumanoidRoot/ArmRightPivot/ForearmRight",
+		"HumanoidRoot/ArmRightPivot/HandRight",
+	], skin_mat)
+
+	_apply_material_to_paths([
+		"HumanoidRoot/PelvisMesh",
+		"HumanoidRoot/LegLeftPivot/LegLeftMesh",
+		"HumanoidRoot/LegRightPivot/LegRightMesh",
+	], pants_mat)
+
+	_apply_material_to_paths([
+		"HumanoidRoot/HeadPivot/HairTopMesh",
+		"HumanoidRoot/HeadPivot/HairBackMesh",
+	], hair_mat)
+
+	_apply_material_to_paths([
+		"HumanoidRoot/LegLeftPivot/ShoeLeftMesh",
+		"HumanoidRoot/LegRightPivot/ShoeRightMesh",
+	], shoe_mat)
+
+	_apply_material_to_paths([
+		"HumanoidRoot/HeadPivot/EyeLeft",
+		"HumanoidRoot/HeadPivot/EyeRight",
+	], eye_mat)
+
+
+func _apply_material_to_paths(paths: Array[String], mat: StandardMaterial3D) -> void:
+	for p: String in paths:
+		var m: MeshInstance3D = get_node_or_null(p) as MeshInstance3D
+		if m:
+			m.material_override = mat

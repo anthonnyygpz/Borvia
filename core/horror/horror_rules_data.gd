@@ -29,8 +29,8 @@ static func get_rules() -> Array[Dictionary]:
 			"id": "rule_phantom_steps",
 			"number": 4,
 			"title": "REGLA #4 — PASOS DETRÁS DE TI",
-			"description": "Si escuchas pasos pesados justo detrás de tu espalda dentro de los pasillos vacíos, NO corras (no presiones Shift). Camina normal o quédate quieto hasta que el eco desaparezca.",
-			"penalty": 18.0,
+			"description": "Si escuchas pasos pesados detrás de tu espalda, tienes unos segundos para soltar [Shift] y caminar normal (o detenerte) hasta que el eco se calme. Solo te hará daño si sigues corriendo sin parar durante varios segundos.",
+			"penalty": 10.0,
 		},
 		{
 			"id": "rule_shadow_stalker",

@@ -3,19 +3,199 @@
 [ext_resource type="Script" uid="uid://obmg6bhi7ydp" path="res://entities/buyer/buyer.gd" id="1_buyer"]
 [ext_resource type="Script" path="res://core/interactables/interactable.gd" id="2_interactable"]
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_tdiwn"]
-
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1xr4p"]
+radius = 0.38
+height = 2.0
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_buyer"]
 height = 2.0
 radius = 1.8
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shirt"]
+albedo_color = Color(0.2, 0.45, 0.85, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_skin"]
+albedo_color = Color(0.87, 0.68, 0.54, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hair"]
+albedo_color = Color(0.14, 0.1, 0.08, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pants"]
+albedo_color = Color(0.16, 0.22, 0.34, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shoes"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eyes"]
+albedo_color = Color(0.08, 0.08, 0.1, 1)
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_torso"]
+size = Vector3(0.46, 0.62, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pelvis"]
+size = Vector3(0.44, 0.16, 0.25)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_neck"]
+top_radius = 0.075
+bottom_radius = 0.085
+height = 0.12
+
+[sub_resource type="SphereMesh" id="SphereMesh_head"]
+radius = 0.18
+height = 0.38
+
+[sub_resource type="BoxMesh" id="BoxMesh_hair_top"]
+size = Vector3(0.37, 0.12, 0.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hair_back"]
+size = Vector3(0.36, 0.24, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nose"]
+size = Vector3(0.04, 0.055, 0.05)
+
+[sub_resource type="SphereMesh" id="SphereMesh_eye"]
+radius = 0.024
+height = 0.048
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_upper_arm"]
+radius = 0.075
+height = 0.38
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_forearm"]
+radius = 0.062
+height = 0.34
+
+[sub_resource type="SphereMesh" id="SphereMesh_hand"]
+radius = 0.065
+height = 0.13
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_leg"]
+radius = 0.095
+height = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_shoe"]
+size = Vector3(0.16, 0.11, 0.28)
+
 [node name="Buyer" type="CharacterBody3D" unique_id=883299892 groups=["buyer"]]
 script = ExtResource("1_buyer")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=510605603]
-mesh = SubResource("CapsuleMesh_tdiwn")
+[node name="HumanoidRoot" type="Node3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="HumanoidRoot" unique_id=510605603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+material_override = SubResource("StandardMaterial3D_shirt")
+mesh = SubResource("BoxMesh_torso")
+
+[node name="PelvisMesh" type="MeshInstance3D" parent="HumanoidRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+material_override = SubResource("StandardMaterial3D_pants")
+mesh = SubResource("BoxMesh_pelvis")
+
+[node name="HeadPivot" type="Node3D" parent="HumanoidRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="NeckMesh" type="MeshInstance3D" parent="HumanoidRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = SubResource("StandardMaterial3D_skin")
+mesh = SubResource("CylinderMesh_neck")
+
+[node name="HeadMesh" type="MeshInstance3D" parent="HumanoidRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+material_override = SubResource("StandardMaterial3D_skin")
+mesh = SubResource("SphereMesh_head")
+
+[node name="HairTopMesh" type="MeshInstance3D" parent="HumanoidRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0.01)
+material_override = SubResource("StandardMaterial3D_hair")
+mesh = SubResource("BoxMesh_hair_top")
+
+[node name="HairBackMesh" type="MeshInstance3D" parent="HumanoidRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.14)
+material_override = SubResource("StandardMaterial3D_hair")
+mesh = SubResource("BoxMesh_hair_back")
+
+[node name="NoseMesh" type="MeshInstance3D" parent="HumanoidRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -0.18)
+material_override = SubResource("StandardMaterial3D_skin")
+mesh = SubResource("BoxMesh_nose")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="HumanoidRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, 0.24, -0.162)
+material_override = SubResource("StandardMaterial3D_eyes")
+mesh = SubResource("SphereMesh_eye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="HumanoidRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, 0.24, -0.162)
+material_override = SubResource("StandardMaterial3D_eyes")
+mesh = SubResource("SphereMesh_eye")
+
+[node name="ArmLeftPivot" type="Node3D" parent="HumanoidRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.31, 0.48, 0)
+
+[node name="UpperArmLeft" type="MeshInstance3D" parent="HumanoidRoot/ArmLeftPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+material_override = SubResource("StandardMaterial3D_shirt")
+mesh = SubResource("CapsuleMesh_upper_arm")
+
+[node name="ForearmLeft" type="MeshInstance3D" parent="HumanoidRoot/ArmLeftPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, 0)
+material_override = SubResource("StandardMaterial3D_skin")
+mesh = SubResource("CapsuleMesh_forearm")
+
+[node name="HandLeft" type="MeshInstance3D" parent="HumanoidRoot/ArmLeftPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 0)
+material_override = SubResource("StandardMaterial3D_skin")
+mesh = SubResource("SphereMesh_hand")
+
+[node name="ArmRightPivot" type="Node3D" parent="HumanoidRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31, 0.48, 0)
+
+[node name="UpperArmRight" type="MeshInstance3D" parent="HumanoidRoot/ArmRightPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+material_override = SubResource("StandardMaterial3D_shirt")
+mesh = SubResource("CapsuleMesh_upper_arm")
+
+[node name="ForearmRight" type="MeshInstance3D" parent="HumanoidRoot/ArmRightPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, 0)
+material_override = SubResource("StandardMaterial3D_skin")
+mesh = SubResource("CapsuleMesh_forearm")
+
+[node name="HandRight" type="MeshInstance3D" parent="HumanoidRoot/ArmRightPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 0)
+material_override = SubResource("StandardMaterial3D_skin")
+mesh = SubResource("SphereMesh_hand")
+
+[node name="LegLeftPivot" type="Node3D" parent="HumanoidRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, -0.2, 0)
+
+[node name="LegLeftMesh" type="MeshInstance3D" parent="HumanoidRoot/LegLeftPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
+material_override = SubResource("StandardMaterial3D_pants")
+mesh = SubResource("CapsuleMesh_leg")
+
+[node name="ShoeLeftMesh" type="MeshInstance3D" parent="HumanoidRoot/LegLeftPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.74, -0.04)
+material_override = SubResource("StandardMaterial3D_shoes")
+mesh = SubResource("BoxMesh_shoe")
+
+[node name="LegRightPivot" type="Node3D" parent="HumanoidRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.2, 0)
+
+[node name="LegRightMesh" type="MeshInstance3D" parent="HumanoidRoot/LegRightPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
+material_override = SubResource("StandardMaterial3D_pants")
+mesh = SubResource("CapsuleMesh_leg")
+
+[node name="ShoeRightMesh" type="MeshInstance3D" parent="HumanoidRoot/LegRightPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.74, -0.04)
+material_override = SubResource("StandardMaterial3D_shoes")
+mesh = SubResource("BoxMesh_shoe")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2080080991]
 shape = SubResource("CapsuleShape3D_1xr4p")
