@@ -1,0 +1,265 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/horror_hud/horror_hud.gd" id="1_hud_script"]
+[ext_resource type="AudioStream" path="res://assets/audio/btn_ui_click.wav" id="2_click_sfx"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status_panel"]
+bg_color = Color(0.05, 0.05, 0.06, 0.84)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.12, 0.12, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.14, 0.14, 0.16, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_warning"]
+bg_color = Color(0.08, 0.03, 0.03, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.18, 0.18, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rules_modal"]
+bg_color = Color(0.07, 0.06, 0.06, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.2, 0.18, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="HorrorHUD" type="CanvasLayer"]
+layer = 12
+script = ExtResource("1_hud_script")
+
+[node name="ColorRectVignette" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.2, 0, 0, 0)
+
+[node name="MarginContainerTop" type="MarginContainer" parent="."]
+anchors_preset = 0
+offset_right = 350.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+
+[node name="HBoxTop" type="HBoxContainer" parent="MarginContainerTop"]
+layout_mode = 2
+alignment = 0
+
+[node name="PanelClockSanity" type="PanelContainer" parent="MarginContainerTop/HBoxTop"]
+custom_minimum_size = Vector2(315, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_status_panel")
+
+[node name="MarginInternal" type="MarginContainer" parent="MarginContainerTop/HBoxTop/PanelClockSanity"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxStatus" type="VBoxContainer" parent="MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LabelClock" type="Label" parent="MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "🕒 TURNO: 12:00 AM"
+
+[node name="HBoxSanity" type="HBoxContainer" parent="MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LabelSanity" type="Label" parent="MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/HBoxSanity"]
+custom_minimum_size = Vector2(125, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 14
+text = "CORDURA: 100%"
+
+[node name="ProgressBarSanity" type="ProgressBar" parent="MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/HBoxSanity"]
+custom_minimum_size = Vector2(140, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+value = 100.0
+show_percentage = false
+
+[node name="LabelRulesHint" type="Label" parent="MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.72, 0.45, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "[TAB] Ver Reglas del Turno Nocturno"
+
+[node name="PanelWarning" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -310.0
+offset_top = 22.0
+offset_right = 310.0
+offset_bottom = 84.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_warning")
+
+[node name="MarginWarning" type="MarginContainer" parent="PanelWarning"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
+
+[node name="LabelWarning" type="Label" parent="PanelWarning/MarginWarning"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+theme_override_font_sizes/font_size = 16
+text = "¡ADVERTENCIA PARANORMAL!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="PanelRulesModal" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -250.0
+offset_right = 360.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rules_modal")
+
+[node name="MarginRules" type="MarginContainer" parent="PanelRulesModal"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxRules" type="VBoxContainer" parent="PanelRulesModal/MarginRules"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HBoxHeader" type="HBoxContainer" parent="PanelRulesModal/MarginRules/VBoxRules"]
+layout_mode = 2
+
+[node name="VBoxTitle" type="VBoxContainer" parent="PanelRulesModal/MarginRules/VBoxRules/HBoxHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LabelModalTitle" type="Label" parent="PanelRulesModal/MarginRules/VBoxRules/HBoxHeader/VBoxTitle"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.28, 0.25, 1)
+theme_override_font_sizes/font_size = 22
+text = "⚠️ REGLAS OBLIGATORIAS DEL TURNO DE MADRUGADA"
+
+[node name="LabelModalSubtitle" type="Label" parent="PanelRulesModal/MarginRules/VBoxRules/HBoxHeader/VBoxTitle"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.72, 0.68, 1)
+theme_override_font_sizes/font_size = 13
+text = "El incumplimiento de estas reglas provocará pérdida severa de cordura y atraerá al Ente Oscuro."
+
+[node name="ButtonCloseRules" type="Button" parent="PanelRulesModal/MarginRules/VBoxRules/HBoxHeader"]
+custom_minimum_size = Vector2(110, 36)
+layout_mode = 2
+text = "Cerrar [TAB]"
+
+[node name="ScrollRules" type="ScrollContainer" parent="PanelRulesModal/MarginRules/VBoxRules"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxRulesList" type="VBoxContainer" parent="PanelRulesModal/MarginRules/VBoxRules/ScrollRules"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="PanelGameOver" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.0, 0.0, 0.95)
+
+[node name="CenterGameOver" type="CenterContainer" parent="PanelGameOver"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxGameOver" type="VBoxContainer" parent="PanelGameOver/CenterGameOver"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="LabelGameOverTitle" type="Label" parent="PanelGameOver/CenterGameOver/VBoxGameOver"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.12, 0.12, 1)
+theme_override_font_sizes/font_size = 42
+text = "EL ENTE OSCURO TE ALCANZÓ"
+horizontal_alignment = 1
+
+[node name="LabelDeathReason" type="Label" parent="PanelGameOver/CenterGameOver/VBoxGameOver"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.82, 0.82, 1)
+theme_override_font_sizes/font_size = 18
+text = "Tu cordura llegó al límite tras ignorar las reglas del turno nocturno."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="HBoxButtons" type="HBoxContainer" parent="PanelGameOver/CenterGameOver/VBoxGameOver"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="ButtonRetry" type="Button" parent="PanelGameOver/CenterGameOver/VBoxGameOver/HBoxButtons"]
+custom_minimum_size = Vector2(200, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Reintentar Turno"
+
+[node name="ButtonMainMenu" type="Button" parent="PanelGameOver/CenterGameOver/VBoxGameOver/HBoxButtons"]
+custom_minimum_size = Vector2(200, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Menú Principal"
+
+[node name="AudioUIClick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_click_sfx")
+bus = &"SFX"
