@@ -17,6 +17,8 @@ const MAX_PITCH_DEGREES = 80.0
 @onready var held_box_label_top: Label3D = get_node_or_null("Camera3D/HeldBox/BoxMesh/LabelTop")
 @onready var held_box_label_back: Label3D = get_node_or_null("Camera3D/HeldBox/BoxMesh/LabelBack")
 @onready var audio_interact: AudioStreamPlayer3D = get_node_or_null("AudioPlayerInteract")
+@onready var audio_box: AudioStreamPlayer3D = get_node_or_null("AudioPlayerBox")
+@onready var audio_flashlight: AudioStreamPlayer3D = get_node_or_null("AudioPlayerFlashlight")
 
 var current_interactable: Interactable = null
 var held_box_product: String = ""
@@ -50,10 +52,14 @@ func set_held_box(p_name: String, units: int = 24, capacity: int = 24) -> void:
 	held_box_capacity = capacity
 	_update_held_box_ui()
 	if not held_box_product.is_empty():
-		play_interact_sound(1.1)
+		if audio_box:
+			audio_box.pitch_scale = 1.05
+			audio_box.play()
 		play_held_box_feedback()
 	elif was_holding:
-		play_interact_sound(0.85)
+		if audio_box:
+			audio_box.pitch_scale = 0.92
+			audio_box.play()
 
 
 func use_held_box_units(amount: int) -> int:
@@ -191,6 +197,9 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
+		if audio_flashlight:
+			audio_flashlight.pitch_scale = 1.05 if flashlight.visible else 0.92
+			audio_flashlight.play()
 
 	if event.is_action_pressed("interact") and current_interactable:
 		current_interactable.interact(self)

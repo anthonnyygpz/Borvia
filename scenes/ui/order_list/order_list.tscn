@@ -1,7 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/order_list/order_list.gd" id="1_order_list"]
-[ext_resource type="AudioStream" uid="uid://c6cd8yp21134g" path="res://assets/audio/btn_ui_click.wav" id="2_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/pickup_object.wav" id="2_audio_pickup"]
+[ext_resource type="AudioStream" path="res://assets/audio/order_notification.wav" id="3_audio_notify"]
+[ext_resource type="AudioStream" path="res://assets/audio/money_pickup.wav" id="4_audio_money"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_order"]
 bg_color = Color(0.08, 0.09, 0.12, 0.92)
@@ -56,5 +58,16 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="AudioPickup" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("2_audio")
-volume_db = -6.0
+stream = ExtResource("2_audio_pickup")
+volume_db = -3.0
+bus = &"SFX"
+
+[node name="AudioOrderNotification" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_audio_notify")
+volume_db = -2.0
+bus = &"SFX"
+
+[node name="AudioOrderDelivered" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_audio_money")
+volume_db = -1.0
+bus = &"SFX"

@@ -2,7 +2,9 @@ class_name OrderList
 extends PanelContainer
 
 @onready var container_products: VBoxContainer = %VBoxContainerProducts
-@onready var audio_pickup: AudioStreamPlayer = $AudioPickup
+@onready var audio_pickup: AudioStreamPlayer = get_node_or_null("AudioPickup")
+@onready var audio_order_notification: AudioStreamPlayer = get_node_or_null("AudioOrderNotification")
+@onready var audio_order_delivered: AudioStreamPlayer = get_node_or_null("AudioOrderDelivered")
 
 var _labels: Dictionary[String, RichTextLabel] = {}
 
@@ -35,9 +37,13 @@ func show_order(order: Dictionary[String, int]) -> void:
 		_labels[product] = label
 		container_products.add_child(label)
 	show()
+	if audio_order_notification:
+		audio_order_notification.play()
 
 
 func hide_order() -> void:
+	if visible and audio_order_delivered:
+		audio_order_delivered.play()
 	hide()
 	_clear_products()
 

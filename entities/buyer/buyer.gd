@@ -40,6 +40,38 @@ const HAIR_COLORS: Array[Color] = [
 	Color(0.32, 0.32, 0.35),
 ]
 
+const SHIRT_PATHS: Array[String] = [
+	"HumanoidRoot/MeshInstance3D",
+	"HumanoidRoot/ArmLeftPivot/UpperArmLeft",
+	"HumanoidRoot/ArmRightPivot/UpperArmRight",
+]
+const SKIN_PATHS: Array[String] = [
+	"HumanoidRoot/HeadPivot/NeckMesh",
+	"HumanoidRoot/HeadPivot/HeadMesh",
+	"HumanoidRoot/HeadPivot/NoseMesh",
+	"HumanoidRoot/ArmLeftPivot/ForearmLeft",
+	"HumanoidRoot/ArmLeftPivot/HandLeft",
+	"HumanoidRoot/ArmRightPivot/ForearmRight",
+	"HumanoidRoot/ArmRightPivot/HandRight",
+]
+const PANTS_PATHS: Array[String] = [
+	"HumanoidRoot/PelvisMesh",
+	"HumanoidRoot/LegLeftPivot/LegLeftMesh",
+	"HumanoidRoot/LegRightPivot/LegRightMesh",
+]
+const HAIR_PATHS: Array[String] = [
+	"HumanoidRoot/HeadPivot/HairTopMesh",
+	"HumanoidRoot/HeadPivot/HairBackMesh",
+]
+const SHOE_PATHS: Array[String] = [
+	"HumanoidRoot/LegLeftPivot/ShoeLeftMesh",
+	"HumanoidRoot/LegRightPivot/ShoeRightMesh",
+]
+const EYE_PATHS: Array[String] = [
+	"HumanoidRoot/HeadPivot/EyeLeft",
+	"HumanoidRoot/HeadPivot/EyeRight",
+]
+
 @export var catalog: OrderCatalog
 @export var speed: float = 2.0
 @export var rotation_speed: float = 8.0
@@ -62,8 +94,18 @@ var is_at_door: bool = false
 var has_requested_order: bool = false
 var wait_timer: float = 0.0
 var is_anomalous: bool = false
+var is_store_open: bool = true
 var _walk_cycle: float = 0.0
 var _idle_cycle: float = 0.0
+
+var _shirt_mat: StandardMaterial3D
+var _skin_mat: StandardMaterial3D
+var _pants_mat: StandardMaterial3D
+var _hair_mat: StandardMaterial3D
+var _shoe_mat: StandardMaterial3D
+var _eye_mat: StandardMaterial3D
+var _anomalous_body_mat: StandardMaterial3D
+var _anomalous_eye_mat: StandardMaterial3D
 
 @onready var interactable: Interactable = get_node_or_null("Interactable")
 @onready var humanoid_root: Node3D = get_node_or_null("HumanoidRoot")
@@ -78,12 +120,63 @@ var _idle_cycle: float = 0.0
 func _ready() -> void:
 	randomize()
 	add_to_group("buyer")
+	_init_materials()
 	_setup_waypoints()
 	_randomize_buyer_appearance()
 	if interactable:
 		interactable.interaction_executed.connect(_on_interact)
 	if target_door and target_door.has_signal("window_opened"):
 		target_door.connect("window_opened", _on_window_opened)
+	call_deferred("_bind_open_sign")
+
+
+func _bind_open_sign() -> void:
+	var sign_node: OpenSign = get_tree().get_first_node_in_group("open_sign") as OpenSign
+	if not sign_node:
+		return
+	if not sign_node.store_opened.is_connected(_on_store_opened):
+		sign_node.store_opened.connect(_on_store_opened)
+	if not sign_node.is_open:
+		is_store_open = false
+		visible = false
+		current_waypoint_index = 0
+		if not waypoints.is_empty():
+			global_position = waypoints[start_waypoint_index]
+
+
+func _on_store_opened() -> void:
+	is_store_open = true
+	is_waiting = false
+	visible = true
+	current_waypoint_index = 0
+
+
+func _init_materials() -> void:
+	_shirt_mat = _extract_or_create_material("HumanoidRoot/MeshInstance3D", 0.85)
+	_skin_mat = _extract_or_create_material("HumanoidRoot/HeadPivot/HeadMesh", 0.75)
+	_pants_mat = _extract_or_create_material("HumanoidRoot/PelvisMesh", 0.88)
+	_hair_mat = _extract_or_create_material("HumanoidRoot/HeadPivot/HairTopMesh", 0.90)
+	_shoe_mat = _extract_or_create_material("HumanoidRoot/LegLeftPivot/ShoeLeftMesh", 0.70)
+	_eye_mat = _extract_or_create_material("HumanoidRoot/HeadPivot/EyeLeft", 0.30)
+
+	_anomalous_body_mat = StandardMaterial3D.new()
+	_anomalous_body_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_anomalous_body_mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
+
+	_anomalous_eye_mat = StandardMaterial3D.new()
+	_anomalous_eye_mat.albedo_color = Color(1.0, 0.05, 0.05, 1.0)
+	_anomalous_eye_mat.emission_enabled = true
+	_anomalous_eye_mat.emission = Color(1.0, 0.05, 0.05, 1.0)
+	_anomalous_eye_mat.emission_energy_multiplier = 3.8
+
+
+func _extract_or_create_material(node_path: String, roughness_val: float) -> StandardMaterial3D:
+	var m: MeshInstance3D = get_node_or_null(node_path) as MeshInstance3D
+	if m and m.material_override is StandardMaterial3D:
+		return (m.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.roughness = roughness_val
+	return mat
 
 
 func _process(_delta: float) -> void:
@@ -154,7 +247,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 
-	if waypoints.is_empty():
+	if waypoints.is_empty() or not is_store_open:
+		velocity.x = 0.0
+		velocity.z = 0.0
 		move_and_slide()
 		_update_humanoid_animation(delta)
 		return
@@ -267,6 +362,7 @@ func _request_order() -> void:
 func complete_order() -> void:
 	if not is_waiting_order:
 		return
+	is_store_open = true
 	var was_anomalous: bool = is_anomalous
 	is_waiting_order = false
 	is_at_door = false
@@ -289,38 +385,10 @@ func complete_order() -> void:
 func set_anomalous(enabled: bool) -> void:
 	is_anomalous = enabled
 	if enabled:
-		var dark_mat: StandardMaterial3D = StandardMaterial3D.new()
-		dark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		dark_mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
-		_apply_material_to_paths([
-			"HumanoidRoot/MeshInstance3D",
-			"HumanoidRoot/PelvisMesh",
-			"HumanoidRoot/HeadPivot/NeckMesh",
-			"HumanoidRoot/HeadPivot/HeadMesh",
-			"HumanoidRoot/HeadPivot/HairTopMesh",
-			"HumanoidRoot/HeadPivot/HairBackMesh",
-			"HumanoidRoot/HeadPivot/NoseMesh",
-			"HumanoidRoot/ArmLeftPivot/UpperArmLeft",
-			"HumanoidRoot/ArmLeftPivot/ForearmLeft",
-			"HumanoidRoot/ArmLeftPivot/HandLeft",
-			"HumanoidRoot/ArmRightPivot/UpperArmRight",
-			"HumanoidRoot/ArmRightPivot/ForearmRight",
-			"HumanoidRoot/ArmRightPivot/HandRight",
-			"HumanoidRoot/LegLeftPivot/LegLeftMesh",
-			"HumanoidRoot/LegLeftPivot/ShoeLeftMesh",
-			"HumanoidRoot/LegRightPivot/LegRightMesh",
-			"HumanoidRoot/LegRightPivot/ShoeRightMesh",
-		], dark_mat)
-
-		var red_eye_mat: StandardMaterial3D = StandardMaterial3D.new()
-		red_eye_mat.albedo_color = Color(1.0, 0.05, 0.05, 1.0)
-		red_eye_mat.emission_enabled = true
-		red_eye_mat.emission = Color(1.0, 0.05, 0.05, 1.0)
-		red_eye_mat.emission_energy_multiplier = 3.8
-		_apply_material_to_paths([
-			"HumanoidRoot/HeadPivot/EyeLeft",
-			"HumanoidRoot/HeadPivot/EyeRight",
-		], red_eye_mat)
+		is_store_open = true
+		visible = true
+		_apply_material_to_paths(SHIRT_PATHS + SKIN_PATHS + PANTS_PATHS + HAIR_PATHS + SHOE_PATHS, _anomalous_body_mat)
+		_apply_material_to_paths(EYE_PATHS, _anomalous_eye_mat)
 	else:
 		_randomize_buyer_appearance()
 
@@ -342,66 +410,19 @@ func _randomize_buyer_appearance() -> void:
 	if is_anomalous:
 		return
 
-	var shirt_mat: StandardMaterial3D = StandardMaterial3D.new()
-	shirt_mat.albedo_color = BUYER_COLORS.pick_random()
-	shirt_mat.roughness = 0.85
+	_shirt_mat.albedo_color = BUYER_COLORS.pick_random()
+	_skin_mat.albedo_color = SKIN_COLORS.pick_random()
+	_pants_mat.albedo_color = PANTS_COLORS.pick_random()
+	_hair_mat.albedo_color = HAIR_COLORS.pick_random()
+	_shoe_mat.albedo_color = Color(0.12, 0.12, 0.14)
+	_eye_mat.albedo_color = Color(0.08, 0.08, 0.1)
 
-	var skin_mat: StandardMaterial3D = StandardMaterial3D.new()
-	skin_mat.albedo_color = SKIN_COLORS.pick_random()
-	skin_mat.roughness = 0.75
-
-	var pants_mat: StandardMaterial3D = StandardMaterial3D.new()
-	pants_mat.albedo_color = PANTS_COLORS.pick_random()
-	pants_mat.roughness = 0.88
-
-	var hair_mat: StandardMaterial3D = StandardMaterial3D.new()
-	hair_mat.albedo_color = HAIR_COLORS.pick_random()
-	hair_mat.roughness = 0.9
-
-	var shoe_mat: StandardMaterial3D = StandardMaterial3D.new()
-	shoe_mat.albedo_color = Color(0.12, 0.12, 0.14)
-	shoe_mat.roughness = 0.7
-
-	var eye_mat: StandardMaterial3D = StandardMaterial3D.new()
-	eye_mat.albedo_color = Color(0.08, 0.08, 0.1)
-	eye_mat.roughness = 0.3
-
-	_apply_material_to_paths([
-		"HumanoidRoot/MeshInstance3D",
-		"HumanoidRoot/ArmLeftPivot/UpperArmLeft",
-		"HumanoidRoot/ArmRightPivot/UpperArmRight",
-	], shirt_mat)
-
-	_apply_material_to_paths([
-		"HumanoidRoot/HeadPivot/NeckMesh",
-		"HumanoidRoot/HeadPivot/HeadMesh",
-		"HumanoidRoot/HeadPivot/NoseMesh",
-		"HumanoidRoot/ArmLeftPivot/ForearmLeft",
-		"HumanoidRoot/ArmLeftPivot/HandLeft",
-		"HumanoidRoot/ArmRightPivot/ForearmRight",
-		"HumanoidRoot/ArmRightPivot/HandRight",
-	], skin_mat)
-
-	_apply_material_to_paths([
-		"HumanoidRoot/PelvisMesh",
-		"HumanoidRoot/LegLeftPivot/LegLeftMesh",
-		"HumanoidRoot/LegRightPivot/LegRightMesh",
-	], pants_mat)
-
-	_apply_material_to_paths([
-		"HumanoidRoot/HeadPivot/HairTopMesh",
-		"HumanoidRoot/HeadPivot/HairBackMesh",
-	], hair_mat)
-
-	_apply_material_to_paths([
-		"HumanoidRoot/LegLeftPivot/ShoeLeftMesh",
-		"HumanoidRoot/LegRightPivot/ShoeRightMesh",
-	], shoe_mat)
-
-	_apply_material_to_paths([
-		"HumanoidRoot/HeadPivot/EyeLeft",
-		"HumanoidRoot/HeadPivot/EyeRight",
-	], eye_mat)
+	_apply_material_to_paths(SHIRT_PATHS, _shirt_mat)
+	_apply_material_to_paths(SKIN_PATHS, _skin_mat)
+	_apply_material_to_paths(PANTS_PATHS, _pants_mat)
+	_apply_material_to_paths(HAIR_PATHS, _hair_mat)
+	_apply_material_to_paths(SHOE_PATHS, _shoe_mat)
+	_apply_material_to_paths(EYE_PATHS, _eye_mat)
 
 
 func _apply_material_to_paths(paths: Array[String], mat: StandardMaterial3D) -> void:
