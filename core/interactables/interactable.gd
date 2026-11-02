@@ -70,7 +70,10 @@ func _update_prompt() -> void:
 func interact(player: Node3D) -> void:
 	if not player_in_range and not player_looking:
 		return
+	force_interact(player)
 
+
+func force_interact(player: Node3D = null) -> void:
 	var target: Node = get_parent()
 
 	for child: Node in get_children():

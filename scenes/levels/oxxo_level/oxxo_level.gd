@@ -1,5 +1,8 @@
 extends Node3D
 
+signal blackout_started
+signal power_restored_event(by_player: Node3D)
+
 @export var min_blackout_time: float = 35.0
 @export var max_blackout_time: float = 75.0
 @export var normal_ambient_energy: float = 0.08
@@ -48,6 +51,32 @@ func _start_random_timer() -> void:
 	timer.start(time)
 
 
+func trigger_blackout() -> void:
+	_on_blackout_start()
+
+
+func auto_restore_power() -> void:
+	if not is_blackout:
+		return
+	if power_lever and not power_lever.is_power_on:
+		power_lever.restore_power(null)
+	else:
+		_on_power_restored(null)
+
+
+func trigger_paranormal_flicker() -> void:
+	if is_blackout:
+		return
+	var tween: Tween = create_tween()
+	tween.tween_callback(func() -> void: _set_lights_energy(0.15, 0.2))
+	tween.tween_interval(0.09)
+	tween.tween_callback(func() -> void: _set_lights_energy(0.85, 0.8))
+	tween.tween_interval(0.07)
+	tween.tween_callback(func() -> void: _set_lights_energy(0.05, 0.0))
+	tween.tween_interval(0.11)
+	tween.tween_callback(func() -> void: _set_lights_energy(1.0, 1.0))
+
+
 func _on_blackout_start() -> void:
 	if is_blackout:
 		return
@@ -60,9 +89,10 @@ func _on_blackout_start() -> void:
 
 	if power_lever and power_lever.is_power_on:
 		power_lever.trip_power()
+	blackout_started.emit()
 
 
-func _on_power_restored(_player: Node3D = null) -> void:
+func _on_power_restored(player: Node3D = null) -> void:
 	if not is_blackout:
 		return
 	is_blackout = false
@@ -70,6 +100,7 @@ func _on_power_restored(_player: Node3D = null) -> void:
 	_flicker_restore_lights()
 	AudioManager.enter_store()
 	_start_random_timer()
+	power_restored_event.emit(player)
 
 
 func _flicker_restore_lights() -> void:

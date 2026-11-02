@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" uid="uid://cawilhys2diuf" path="res://resources/oxxo/floor.res" id="1_xfmv5"]
 [ext_resource type="PackedScene" uid="uid://cxmd781vjv6qb" path="res://entities/player/player.tscn" id="2_tg23x"]
-[ext_resource type="PackedScene" uid="uid://x844l3f0pai" path="res://scenes/enviroment/sky.tscn" id="3_wncer"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/sky.tscn" id="3_wncer"]
 [ext_resource type="PackedScene" uid="uid://2mvuoltamah2" path="res://scenes/props/line_gondola.tscn" id="4_pk44k"]
 [ext_resource type="PackedScene" uid="uid://b2qus6f1wa52f" path="res://scenes/components/light_panel.tscn" id="5_kq4a4"]
 [ext_resource type="PackedScene" uid="uid://dwvtgybhuika2" path="res://scenes/props/bar_counter.tscn" id="6_042af"]
@@ -26,6 +26,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/product_overlay/product_overlay.tscn" id="25_overlay"]
 [ext_resource type="PackedScene" path="res://scenes/props/power_lever/power_lever.tscn" id="26_power_lever"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu/pause_menu.tscn" id="27_pause_menu"]
+[ext_resource type="PackedScene" path="res://entities/shadow_entity/shadow_entity.tscn" id="28_shadow_entity"]
+[ext_resource type="PackedScene" path="res://scenes/ui/horror_hud/horror_hud.tscn" id="29_horror_hud"]
+[ext_resource type="Script" uid="uid://bh86wvgortsws" path="res://core/horror/paranormal_manager.gd" id="30_paranormal_mgr"]
+[ext_resource type="PackedScene" path="res://scenes/props/rules_note/rules_note.tscn" id="31_rules_note"]
 [ext_resource type="Script" uid="uid://d2m7u2mwe70v5" path="res://scenes/levels/oxxo_level/oxxo_level.gd" id="99_oxxo_script"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_brfkh"]
@@ -648,6 +652,9 @@ shape = SubResource("ConcavePolygonShape3D_njwnw")
 [node name="PowerLever" parent="Props" unique_id=1862991851 instance=ExtResource("26_power_lever")]
 transform = Transform3D(-0.99999994, 0, 5.9604645e-08, 0, 1, 0, -5.9604645e-08, 0, -0.99999994, 8.595463, 1.55, 12.042517)
 
+[node name="RulesNote" parent="Props" unique_id=1862991852 instance=ExtResource("31_rules_note")]
+transform = Transform3D(0.86602545, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86602545, -1.02, 1.154334, 8.45)
+
 [node name="Exterior" type="Node3D" parent="." unique_id=1907345121]
 
 [node name="Sidewalks" type="Node3D" parent="Exterior" unique_id=1907345122]
@@ -708,6 +715,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.209867, 1.0925279, 18.848
 catalog = ExtResource("22_catalog")
 target_door = NodePath("../../Architecture/Entrance/Doors/DoubleDoor")
 
+[node name="ShadowEntity" parent="Entities" unique_id=1907345131 instance=ExtResource("28_shadow_entity")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 2.6)
+
+[node name="ParanormalManager" type="Node3D" parent="." unique_id=1907345132]
+script = ExtResource("30_paranormal_mgr")
+
 [node name="OrderManager" type="Node" parent="." unique_id=1907345126]
 script = ExtResource("24_order_mgr")
 
@@ -716,6 +729,8 @@ script = ExtResource("24_order_mgr")
 [node name="ProductOverlay" parent="UI" unique_id=1907345127 instance=ExtResource("25_overlay")]
 
 [node name="OrderList" parent="UI" unique_id=1907345125 instance=ExtResource("23_order_list")]
+
+[node name="HorrorHUD" parent="." unique_id=1907345133 instance=ExtResource("29_horror_hud")]
 
 [node name="PauseMenu" parent="." unique_id=1907345128 instance=ExtResource("27_pause_menu")]
 
