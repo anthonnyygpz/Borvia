@@ -1,55 +1,122 @@
+class_name DoubleDoor
 extends Node3D
 
-@onready var small_slinding_window: Node3D = $SmallSlindingWindow
-@onready var interact_label: Label3D = $SmallSlindingWindow/InteractMaker/Label3D
+signal window_opened
+signal window_closed
+
+@export var window_node: Node3D
+@export var interactable: Interactable
+@export var audio_player: AudioStreamPlayer3D
+@export var closed_x: float = -0.127
+@export var open_x: float = -0.513
+@export var animation_duration: float = 0.5
 
 var is_open: bool = false
 var tween: Tween
-var player_in_range: bool = false
 
 
 func _ready() -> void:
-	interact_label.visible = false
+	if not window_node:
+		window_node = get_node_or_null("SmallSlindingWindow")
+	if not interactable:
+		interactable = get_node_or_null("Interactable")
+	if not audio_player:
+		audio_player = get_node_or_null("AudioStreamPlayer3D")
 
+	if window_node:
+		window_node.position.x = closed_x
 
-func show_prompt() -> void:
-	if player_in_range:
-		interact_label.text = "[E]"
+	if interactable:
+		interactable.interaction_executed.connect(_on_interaction_executed)
 
-
-func hide_prompt() -> void:
-	if player_in_range:
-		interact_label.text = "O"
-	else:
-		interact_label.visible = false
-
-
-func toggle_door() -> void:
-	hide_prompt()
-	if tween and tween.is_running():
-		tween.kill()
-
-	tween = create_tween()
-
-	if is_open:
-		tween.tween_property(small_slinding_window, "position:x", -0.12, 0.5).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
-	else:
-		tween.tween_property(small_slinding_window, "position:x", -0.513, 0.5).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
-	is_open = not is_open
+	_update_prompt()
 
 
 func _process(_delta: float) -> void:
-	pass
+	_update_prompt()
 
 
-func _on_area_3d_body_entered(body: Node3D) -> void:
-	if body.is_in_group("player"):
-		player_in_range = true
-		interact_label.text = "O"
-		interact_label.visible = true
+func _update_prompt() -> void:
+	if not interactable:
+		return
+
+	if not is_open:
+		interactable.prompt_message = "Abrir ventanilla"
+	elif _can_deliver():
+		interactable.prompt_message = "Entregar pedido"
+	else:
+		interactable.prompt_message = "Cerrar ventanilla"
 
 
-func _on_area_3d_body_exited(body: Node3D) -> void:
-	if body.is_in_group("player"):
-		player_in_range = false
-		interact_label.visible = false
+func _can_deliver() -> bool:
+	if not is_open:
+		return false
+	var buyer: Buyer = _find_waiting_buyer()
+	if not buyer or not buyer.is_waiting_order:
+		return false
+	if not OrderManager.instance or not OrderManager.instance.is_all_collected():
+		return false
+	return true
+
+
+func _find_waiting_buyer() -> Buyer:
+	for node: Node in get_tree().get_nodes_in_group("buyer"):
+		var buyer := node as Buyer
+		if buyer and buyer.is_waiting_order:
+			return buyer
+	return null
+
+
+func _on_interaction_executed(_player: Node3D) -> void:
+	if _can_deliver():
+		var buyer: Buyer = _find_waiting_buyer()
+		if buyer:
+			buyer.complete_order()
+			return
+
+	toggle_window()
+
+
+func toggle_window() -> void:
+	if tween and tween.is_running():
+		return
+	if not window_node:
+		return
+
+	is_open = not is_open
+
+	if audio_player:
+		audio_player.play()
+
+	var target_x: float = open_x if is_open else closed_x
+	tween = create_tween()
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(window_node, "position:x", target_x, animation_duration)
+
+	if is_open:
+		window_opened.emit()
+	else:
+		window_closed.emit()
+
+
+func open_window() -> void:
+	if is_open:
+		return
+	toggle_window()
+
+
+func close_window() -> void:
+	if not is_open:
+		return
+	if tween and tween.is_running():
+		tween.kill()
+	is_open = false
+	if audio_player:
+		audio_player.play()
+	var target_x: float = closed_x
+	tween = create_tween()
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(window_node, "position:x", target_x, animation_duration)
+	window_closed.emit()

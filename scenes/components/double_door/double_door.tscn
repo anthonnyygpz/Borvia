@@ -204,14 +204,29 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_7gape")
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_1xr4p"]
-size = Vector3(0.39868164, 0.30419922, 0.103393555)
+[sub_resource type="BoxShape3D" id="BoxShape3D_door_left"]
+size = Vector3(2, 2, 0.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door_lower"]
+size = Vector3(2, 1.05, 0.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door_upper"]
+size = Vector3(2, 0.55, 0.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door_edge"]
+size = Vector3(1.1, 0.4, 0.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_window_interact"]
+size = Vector3(0.42, 0.32, 0.15)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tdiwn"]
 size = Vector3(4.0061035, 2.0063477, 2.0161743)
 
-[node name="DoubleDoor" type="Node3D" unique_id=1035430058]
+[node name="DoubleDoor" type="Node3D" unique_id=1035430058 node_paths=PackedStringArray("window_node", "interactable", "audio_player")]
 script = ExtResource("1_yji3t")
+window_node = NodePath("SmallSlindingWindow")
+interactable = NodePath("Interactable")
+audio_player = NodePath("AudioStreamPlayer3D")
 
 [node name="DoubleDoorLeft" type="MeshInstance3D" parent="." unique_id=614029889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
@@ -227,10 +242,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.127, 1.218, 0.017)
 [node name="SmallSlindingWindow" type="MeshInstance3D" parent="SmallSlindingWindow" unique_id=2147145150]
 mesh = SubResource("ArrayMesh_qgasu")
 
-[node name="InteractMaker" type="Marker3D" parent="SmallSlindingWindow" unique_id=372924029]
+[node name="WindowInteractBody" type="StaticBody3D" parent="." unique_id=1730115656 groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.316, 1.218, 0.03)
 
-[node name="Label3D" type="Label3D" parent="SmallSlindingWindow/InteractMaker" unique_id=377471214]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19424412, 0, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WindowInteractBody" unique_id=588347692]
+shape = SubResource("BoxShape3D_window_interact")
+
+[node name="Label3D" type="Label3D" parent="WindowInteractBody" unique_id=377471214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
 pixel_size = 0.0003
 billboard = 2
 no_depth_test = true
@@ -238,31 +257,33 @@ text = "E"
 font_size = 256
 outline_size = 24
 
-[node name="StaticBody3D" type="StaticBody3D" parent="SmallSlindingWindow/InteractMaker" unique_id=1730115656 groups=["interactable"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18954057, 0, 0.03436026)
+[node name="DoorCollisions" type="StaticBody3D" parent="." unique_id=1928374650]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SmallSlindingWindow/InteractMaker/StaticBody3D" unique_id=588347692]
-shape = SubResource("BoxShape3D_1xr4p")
+[node name="CollisionLeft" type="CollisionShape3D" parent="DoorCollisions" unique_id=1928374651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0)
+shape = SubResource("BoxShape3D_door_left")
+
+[node name="CollisionRightLower" type="CollisionShape3D" parent="DoorCollisions" unique_id=1928374652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.525, 0)
+shape = SubResource("BoxShape3D_door_lower")
+
+[node name="CollisionRightUpper" type="CollisionShape3D" parent="DoorCollisions" unique_id=1928374653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.725, 0)
+shape = SubResource("BoxShape3D_door_upper")
+
+[node name="CollisionRightEdge" type="CollisionShape3D" parent="DoorCollisions" unique_id=1928374654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 1.25, 0)
+shape = SubResource("BoxShape3D_door_edge")
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=398824242]
+stream = ExtResource("5_7ga6g")
+volume_db = -15.0
 
 [node name="Interactable" type="Area3D" parent="." unique_id=701930663 node_paths=PackedStringArray("prompt_label", "interact_body")]
 script = ExtResource("2_scad4")
-prompt_label = NodePath("../SmallSlindingWindow/InteractMaker/Label3D")
-interact_body = NodePath("../SmallSlindingWindow/InteractMaker/StaticBody3D")
+prompt_label = NodePath("../WindowInteractBody/Label3D")
+interact_body = NodePath("../WindowInteractBody")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1540816072]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00061035156, 0.99891675, 0.995981)
 shape = SubResource("BoxShape3D_tdiwn")
-
-[node name="MoveComponent" type="Node" parent="Interactable" unique_id=1257821923]
-script = ExtResource("2_pq4pp")
-position_offset = Vector3(-0.382, 0, 0)
-duration = 0.9
-target_node = NodePath("../../SmallSlindingWindow")
-easing = 1
-transition = 11
-
-[node name="SounComponent" type="Node" parent="Interactable" unique_id=398824242]
-script = ExtResource("4_stw1j")
-sound = ExtResource("5_7ga6g")
-toggle = null
-volume_db = -23.535

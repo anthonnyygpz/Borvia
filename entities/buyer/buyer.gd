@@ -1,10 +1,27 @@
 class_name Buyer
 extends CharacterBody3D
 
+signal order_requested(order: Dictionary[String, int])
+signal order_completed
+
+const BUYER_COLORS: Array[Color] = [
+	Color(0.2, 0.45, 0.85),
+	Color(0.85, 0.25, 0.2),
+	Color(0.2, 0.75, 0.35),
+	Color(0.95, 0.6, 0.15),
+	Color(0.65, 0.25, 0.75),
+	Color(0.15, 0.75, 0.75),
+	Color(0.9, 0.85, 0.2),
+	Color(0.35, 0.35, 0.4),
+]
+
+@export var catalog: OrderCatalog
 @export var speed: float = 2.0
 @export var rotation_speed: float = 8.0
 @export var wait_time_at_door: float = 2.5
 @export var wait_time_at_start: float = 2.0
+@export var min_wait_time_at_start: float = 0.5
+@export var max_wait_time_at_start: float = 30.0
 @export var arrival_threshold: float = 0.25
 @export var target_door: Node3D
 @export var sidewalk_x: float = -16.60
@@ -15,11 +32,61 @@ var current_waypoint_index: int = 0
 var door_waypoint_index: int = 1
 var start_waypoint_index: int = 3
 var is_waiting: bool = false
+var is_waiting_order: bool = false
+var is_at_door: bool = false
+var has_requested_order: bool = false
 var wait_timer: float = 0.0
+
+@onready var interactable: Interactable = get_node_or_null("Interactable")
+@onready var mesh_instance: MeshInstance3D = get_node_or_null("MeshInstance3D")
 
 
 func _ready() -> void:
+	randomize()
+	add_to_group("buyer")
 	_setup_waypoints()
+	_randomize_buyer_appearance()
+	if interactable:
+		interactable.interaction_executed.connect(_on_interact)
+	if target_door and target_door.has_signal("window_opened"):
+		target_door.connect("window_opened", _on_window_opened)
+
+
+func _process(_delta: float) -> void:
+	if is_at_door and not has_requested_order and _is_window_open():
+		_request_order()
+
+	if interactable:
+		if can_deliver():
+			interactable.prompt_message = "Entregar pedido"
+		else:
+			interactable.prompt_message = ""
+
+
+func _on_window_opened() -> void:
+	if is_at_door and not has_requested_order:
+		_request_order()
+
+
+func _is_window_open() -> bool:
+	if target_door and "is_open" in target_door:
+		return target_door.is_open
+	return target_door == null
+
+
+func can_deliver() -> bool:
+	if not is_waiting_order:
+		return false
+	if not OrderManager.instance or not OrderManager.instance.is_all_collected():
+		return false
+	if target_door and "is_open" in target_door:
+		return target_door.is_open
+	return true
+
+
+func _on_interact(_player: Node3D) -> void:
+	if can_deliver():
+		complete_order()
 
 
 func _setup_waypoints() -> void:
@@ -61,8 +128,10 @@ func _physics_process(delta: float) -> void:
 		wait_timer -= delta
 		if current_waypoint_index == door_waypoint_index:
 			_rotate_towards(Vector3(1.0, 0.0, 0.0), delta)
-		if wait_timer <= 0.0:
+		if wait_timer <= 0.0 and not is_waiting_order and not is_at_door:
 			is_waiting = false
+			visible = true
+			_randomize_buyer_appearance()
 			_advance_waypoint()
 		velocity.x = move_toward(velocity.x, 0.0, speed * 2.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, speed * 2.0 * delta)
@@ -95,13 +164,55 @@ func _rotate_towards(move_dir: Vector3, delta: float) -> void:
 func _on_waypoint_reached(index: int) -> void:
 	if index == door_waypoint_index:
 		is_waiting = true
+		is_at_door = true
+		has_requested_order = false
 		wait_timer = wait_time_at_door
+		if _is_window_open():
+			_request_order()
 	elif index == start_waypoint_index:
 		is_waiting = true
-		wait_timer = wait_time_at_start
+		wait_timer = randf_range(min_wait_time_at_start, max_wait_time_at_start)
+		visible = false
 	else:
 		_advance_waypoint()
 
 
 func _advance_waypoint() -> void:
 	current_waypoint_index = (current_waypoint_index + 1) % waypoints.size()
+
+
+func _request_order() -> void:
+	if not catalog or has_requested_order:
+		return
+	has_requested_order = true
+	is_waiting_order = true
+	order_requested.emit(catalog.generate_order())
+
+
+func complete_order() -> void:
+	if not is_waiting_order:
+		return
+	is_waiting_order = false
+	is_at_door = false
+	has_requested_order = false
+	is_waiting = false
+
+	if OrderManager.instance:
+		OrderManager.instance.clear_order()
+
+	if target_door and target_door.has_method("close_window"):
+		target_door.close_window()
+
+	order_completed.emit()
+	_advance_waypoint()
+
+
+func _randomize_buyer_appearance() -> void:
+	if not mesh_instance:
+		mesh_instance = get_node_or_null("MeshInstance3D") as MeshInstance3D
+	if not mesh_instance:
+		return
+
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_color = BUYER_COLORS.pick_random()
+	mesh_instance.material_override = mat

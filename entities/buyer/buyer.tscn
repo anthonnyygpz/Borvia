@@ -1,12 +1,17 @@
 [gd_scene format=3 uid="uid://nxt1q2yqtv1v"]
 
 [ext_resource type="Script" uid="uid://obmg6bhi7ydp" path="res://entities/buyer/buyer.gd" id="1_buyer"]
+[ext_resource type="Script" path="res://core/interactables/interactable.gd" id="2_interactable"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_tdiwn"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1xr4p"]
 
-[node name="Buyer" type="CharacterBody3D" unique_id=883299892]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_buyer"]
+height = 2.0
+radius = 1.8
+
+[node name="Buyer" type="CharacterBody3D" unique_id=883299892 groups=["buyer"]]
 script = ExtResource("1_buyer")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=510605603]
@@ -14,3 +19,10 @@ mesh = SubResource("CapsuleMesh_tdiwn")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2080080991]
 shape = SubResource("CapsuleShape3D_1xr4p")
+
+[node name="Interactable" type="Area3D" parent="." unique_id=1985829101 node_paths=PackedStringArray("interact_body")]
+script = ExtResource("2_interactable")
+interact_body = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1985829102]
+shape = SubResource("CylinderShape3D_buyer")
