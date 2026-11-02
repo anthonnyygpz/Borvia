@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/props/power_lever/power_lever.gd" id="1_e1r4v"]
-[ext_resource type="AudioStream" path="res://assets/audio/door_fridge_close.wav" id="2_0d70w"]
+[ext_resource type="AudioStream" path="res://assets/audio/lights_flicker.wav" id="2_0d70w"]
 [ext_resource type="Script" path="res://scenes/props/power_lever/power_lever_interactable.gd" id="3_20niv"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_j7ymq"]

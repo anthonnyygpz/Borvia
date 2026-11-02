@@ -2,7 +2,10 @@
 
 [ext_resource type="Script" uid="uid://dwa7guxo6nlq6" path="res://entities/player/player.gd" id="1_symyc"]
 [ext_resource type="ArrayMesh" uid="uid://7mebvcacp4o3" path="res://resources/oxxo/box.res" id="2_box"]
-[ext_resource type="AudioStream" uid="uid://c6cd8yp21134g" path="res://assets/audio/btn_ui_click.wav" id="3_sound"]
+[ext_resource type="AudioStream" path="res://assets/audio/pickup_object.wav" id="3_sound"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/footsteps-sound.wav" id="4_steps"]
+[ext_resource type="AudioStream" path="res://assets/audio/drop_cardboard.wav" id="5_cardboard"]
+[ext_resource type="AudioStream" path="res://assets/audio/flashlight_clicking_on.wav" id="6_flashlight"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_1xr4p"]
 
@@ -67,12 +70,27 @@ shape = SubResource("CapsuleShape3D_1xr4p")
 
 [node name="AudioPlayerSteps" type="AudioStreamPlayer3D" parent="." unique_id=1003944698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+stream = ExtResource("4_steps")
 volume_db = 10.0
+bus = &"SFX"
 
 [node name="AudioPlayerInteract" type="AudioStreamPlayer3D" parent="." unique_id=995502273]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 stream = ExtResource("3_sound")
-volume_db = -5.0
+volume_db = -3.0
+bus = &"SFX"
+
+[node name="AudioPlayerBox" type="AudioStreamPlayer3D" parent="." unique_id=995502274]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+stream = ExtResource("5_cardboard")
+volume_db = -2.0
+bus = &"SFX"
+
+[node name="AudioPlayerFlashlight" type="AudioStreamPlayer3D" parent="." unique_id=995502275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+stream = ExtResource("6_flashlight")
+volume_db = -2.0
+bus = &"SFX"
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1634463882]
 
