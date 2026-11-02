@@ -7,9 +7,17 @@
 [ext_resource type="Script" uid="uid://cabr6xg4y6udw" path="res://core/props/shelf_filler.gd" id="5_shelf"]
 [ext_resource type="ArrayMesh" uid="uid://ccojj0jjh2owy" path="res://resources/Coke.res" id="6_coke"]
 [ext_resource type="ArrayMesh" uid="uid://brscbphxrwnnv" path="res://resources/Crisps.res" id="7_crisps"]
+[ext_resource type="Script" uid="uid://b1bhf82bqw860" path="res://core/interactables/interact_maker.gd" id="8_maker"]
+[ext_resource type="Script" path="res://core/props/shelf_section.gd" id="9_section"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1xr4p"]
 size = Vector3(8.439224, 1.6450806, 1.0308838)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_section_maker"]
+size = Vector3(1.04, 1.65, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_section_area"]
+size = Vector3(1.08, 1.8, 1.4)
 
 [node name="LineGondola" type="StaticBody3D" unique_id=326241119]
 
@@ -198,3 +206,311 @@ level_heights = PackedFloat32Array(0.413, 0.768, 1.118, 1.468)
 bays = 8
 bay_gap = 0.04
 max_rows = 2
+
+[node name="SectionsCrisps" type="Node3D" parent="." unique_id=2100000]
+
+[node name="SectionCrisps01" type="Area3D" parent="SectionsCrisps" unique_id=2100001 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.824, 0.8)
+script = ExtResource("9_section")
+product_name = "Sabritas"
+shelf_filler = NodePath("../../ShelfFillerCrisps")
+bay_index = 7
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps01" unique_id=2100002]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCrisps/SectionCrisps01" unique_id=2100003 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps01/InteractMaker" unique_id=2100004]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCrisps02" type="Area3D" parent="SectionsCrisps" unique_id=2100005 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.824, 0.8)
+script = ExtResource("9_section")
+product_name = "Sabritas"
+shelf_filler = NodePath("../../ShelfFillerCrisps")
+bay_index = 6
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps02" unique_id=2100006]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCrisps/SectionCrisps02" unique_id=2100007 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps02/InteractMaker" unique_id=2100008]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCrisps03" type="Area3D" parent="SectionsCrisps" unique_id=2100009 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.824, 0.8)
+script = ExtResource("9_section")
+product_name = "Sabritas"
+shelf_filler = NodePath("../../ShelfFillerCrisps")
+bay_index = 5
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps03" unique_id=2100010]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCrisps/SectionCrisps03" unique_id=2100011 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps03/InteractMaker" unique_id=2100012]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCrisps04" type="Area3D" parent="SectionsCrisps" unique_id=2100013 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 0.824, 0.8)
+script = ExtResource("9_section")
+product_name = "Sabritas"
+shelf_filler = NodePath("../../ShelfFillerCrisps")
+bay_index = 4
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps04" unique_id=2100014]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCrisps/SectionCrisps04" unique_id=2100015 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps04/InteractMaker" unique_id=2100016]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCrisps05" type="Area3D" parent="SectionsCrisps" unique_id=2100017 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.824, 0.8)
+script = ExtResource("9_section")
+product_name = "Sabritas"
+shelf_filler = NodePath("../../ShelfFillerCrisps")
+bay_index = 3
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps05" unique_id=2100018]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCrisps/SectionCrisps05" unique_id=2100019 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps05/InteractMaker" unique_id=2100020]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCrisps06" type="Area3D" parent="SectionsCrisps" unique_id=2100021 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 0.824, 0.8)
+script = ExtResource("9_section")
+product_name = "Sabritas"
+shelf_filler = NodePath("../../ShelfFillerCrisps")
+bay_index = 2
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps06" unique_id=2100022]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCrisps/SectionCrisps06" unique_id=2100023 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps06/InteractMaker" unique_id=2100024]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCrisps07" type="Area3D" parent="SectionsCrisps" unique_id=2100025 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.824, 0.8)
+script = ExtResource("9_section")
+product_name = "Sabritas"
+shelf_filler = NodePath("../../ShelfFillerCrisps")
+bay_index = 1
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps07" unique_id=2100026]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCrisps/SectionCrisps07" unique_id=2100027 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps07/InteractMaker" unique_id=2100028]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCrisps08" type="Area3D" parent="SectionsCrisps" unique_id=2100029 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.35, 0.824, 0.8)
+script = ExtResource("9_section")
+product_name = "Sabritas"
+shelf_filler = NodePath("../../ShelfFillerCrisps")
+bay_index = 0
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps08" unique_id=2100030]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCrisps/SectionCrisps08" unique_id=2100031 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCrisps/SectionCrisps08/InteractMaker" unique_id=2100032]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionsCoke" type="Node3D" parent="." unique_id=2200000]
+
+[node name="SectionCoke01" type="Area3D" parent="SectionsCoke" unique_id=2200001 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.824, -0.8)
+script = ExtResource("9_section")
+product_name = "Coca-Cola 600 ml"
+shelf_filler = NodePath("../../ShelfFillerCoke")
+bay_index = 0
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke01" unique_id=2200002]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCoke/SectionCoke01" unique_id=2200003 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke01/InteractMaker" unique_id=2200004]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCoke02" type="Area3D" parent="SectionsCoke" unique_id=2200005 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.824, -0.8)
+script = ExtResource("9_section")
+product_name = "Coca-Cola 600 ml"
+shelf_filler = NodePath("../../ShelfFillerCoke")
+bay_index = 1
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke02" unique_id=2200006]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCoke/SectionCoke02" unique_id=2200007 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke02/InteractMaker" unique_id=2200008]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCoke03" type="Area3D" parent="SectionsCoke" unique_id=2200009 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.824, -0.8)
+script = ExtResource("9_section")
+product_name = "Coca-Cola 600 ml"
+shelf_filler = NodePath("../../ShelfFillerCoke")
+bay_index = 2
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke03" unique_id=2200010]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCoke/SectionCoke03" unique_id=2200011 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke03/InteractMaker" unique_id=2200012]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCoke04" type="Area3D" parent="SectionsCoke" unique_id=2200013 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 0.824, -0.8)
+script = ExtResource("9_section")
+product_name = "Coca-Cola 600 ml"
+shelf_filler = NodePath("../../ShelfFillerCoke")
+bay_index = 3
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke04" unique_id=2200014]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCoke/SectionCoke04" unique_id=2200015 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke04/InteractMaker" unique_id=2200016]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCoke05" type="Area3D" parent="SectionsCoke" unique_id=2200017 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.824, -0.8)
+script = ExtResource("9_section")
+product_name = "Coca-Cola 600 ml"
+shelf_filler = NodePath("../../ShelfFillerCoke")
+bay_index = 4
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke05" unique_id=2200018]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCoke/SectionCoke05" unique_id=2200019 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke05/InteractMaker" unique_id=2200020]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCoke06" type="Area3D" parent="SectionsCoke" unique_id=2200021 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 0.824, -0.8)
+script = ExtResource("9_section")
+product_name = "Coca-Cola 600 ml"
+shelf_filler = NodePath("../../ShelfFillerCoke")
+bay_index = 5
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke06" unique_id=2200022]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCoke/SectionCoke06" unique_id=2200023 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke06/InteractMaker" unique_id=2200024]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCoke07" type="Area3D" parent="SectionsCoke" unique_id=2200025 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.824, -0.8)
+script = ExtResource("9_section")
+product_name = "Coca-Cola 600 ml"
+shelf_filler = NodePath("../../ShelfFillerCoke")
+bay_index = 6
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke07" unique_id=2200026]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCoke/SectionCoke07" unique_id=2200027 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke07/InteractMaker" unique_id=2200028]
+shape = SubResource("BoxShape3D_section_maker")
+
+[node name="SectionCoke08" type="Area3D" parent="SectionsCoke" unique_id=2200029 node_paths=PackedStringArray("shelf_filler", "interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.35, 0.824, -0.8)
+script = ExtResource("9_section")
+product_name = "Coca-Cola 600 ml"
+shelf_filler = NodePath("../../ShelfFillerCoke")
+bay_index = 7
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke08" unique_id=2200030]
+shape = SubResource("BoxShape3D_section_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="SectionsCoke/SectionCoke08" unique_id=2200031 node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.28)
+script = ExtResource("8_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SectionsCoke/SectionCoke08/InteractMaker" unique_id=2200032]
+shape = SubResource("BoxShape3D_section_maker")

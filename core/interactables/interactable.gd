@@ -3,11 +3,13 @@ extends Area3D
 
 signal interaction_executed(player: Node3D)
 
-@export var prompt_label: Label3D ## Label para mostrar [E] u O
-@export var interact_body: CollisionObject3D ## Collider específico que activa este interactuable al apuntarlo
+@export var prompt_label: Label3D
+@export var interact_body: CollisionObject3D
+@export var prompt_message: String = ""
 
 var player_in_range: bool = false
 var player_looking: bool = false
+var current_player: Node3D = null
 
 
 func _ready() -> void:
@@ -22,6 +24,7 @@ func _ready() -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		player_in_range = true
+		current_player = body
 		_update_prompt()
 
 
@@ -29,14 +32,16 @@ func _on_body_exited(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		player_in_range = false
 		player_looking = false
+		current_player = null
 		_update_prompt()
 
 
-func set_looking(looking: bool) -> void:
-	if looking:
-		player_looking = true
-	else:
-		player_looking = false
+func set_looking(looking: bool, player: Node3D = null) -> void:
+	player_looking = looking
+	if player != null:
+		current_player = player
+	elif not looking:
+		current_player = null
 	_update_prompt()
 
 
@@ -52,10 +57,10 @@ func _update_prompt() -> void:
 	if not prompt_label:
 		return
 
-	if not player_in_range:
+	if not player_in_range and not player_looking:
 		prompt_label.visible = false
 	elif player_looking:
-		prompt_label.text = "[E]"
+		prompt_label.text = "[E] " + prompt_message if not prompt_message.is_empty() else "[E]"
 		prompt_label.visible = true
 	else:
 		prompt_label.text = "O"
@@ -63,12 +68,12 @@ func _update_prompt() -> void:
 
 
 func interact(player: Node3D) -> void:
-	if not player_in_range:
+	if not player_in_range and not player_looking:
 		return
 
-	var target = get_parent()
+	var target: Node = get_parent()
 
-	for child in get_children():
+	for child: Node in get_children():
 		if child is InteractionComponent:
 			child.execute(target, player)
 

@@ -1,51 +1,29 @@
+class_name DoorFridge
 extends Node3D
 
-@onready var door_fridge: Node3D = $DoorFridge
-@onready var interact_label: Label3D = $DoorFridge/InteractMaker/Label3D
+@onready var interactable_door: Interactable = $Interactable
+@onready var rotate_component: RotateComponent = $Interactable/RotateComponent
+@onready var interact_maker_shape: CollisionShape3D = $InteractMakerDrinks/CollisionShape3D
 
-var is_open: bool = false
-var tween: Tween
-var player_in_range: bool = false
+var _was_open: bool = false
 
 
 func _ready() -> void:
-	interact_label.visible = false
+	_was_open = rotate_component.is_rotated if rotate_component else false
+	_apply_state(_was_open)
 
 
-func show_prompt() -> void:
-	if player_in_range:
-		interact_label.text = "[E]"
+func _process(_delta: float) -> void:
+	if not rotate_component:
+		return
+	var is_open: bool = rotate_component.is_rotated
+	if is_open != _was_open:
+		_was_open = is_open
+		_apply_state(is_open)
 
 
-func hide_prompt() -> void:
-	if player_in_range:
-		interact_label.text = "O"
-	else:
-		interact_label.visible = false
-
-
-func toggle_door() -> void:
-	hide_prompt()
-	if tween and tween.is_running():
-		tween.kill()
-
-	tween = create_tween()
-
-	if is_open:
-		tween.tween_property(door_fridge, "rotation_degrees:y", 0.0, 0.5).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
-	else:
-		tween.tween_property(door_fridge, "rotation_degrees:y", -90, 0.5).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
-	is_open = not is_open
-
-
-func _on_area_3d_body_entered(body: Node3D) -> void:
-	if body.is_in_group("player"):
-		player_in_range = true
-		interact_label.text = "O"
-		interact_label.visible = true
-
-
-func _on_area_3d_body_exited(body: Node3D) -> void:
-	if body.is_in_group("player"):
-		player_in_range = false
-		interact_label.visible = false
+func _apply_state(is_open: bool) -> void:
+	if interactable_door:
+		interactable_door.prompt_message = "Cerrar refrigerador" if is_open else "Abrir refrigerador"
+	if interact_maker_shape:
+		interact_maker_shape.set_deferred("disabled", not is_open)

@@ -4,11 +4,13 @@
 [ext_resource type="ArrayMesh" uid="uid://wv48yduhgf0x" path="res://resources/oxxo/door_dispenser.res" id="2_pa2ex"]
 [ext_resource type="ArrayMesh" uid="uid://c50c2kt02eicf" path="res://resources/oxxo/croquets.res" id="3_8wwqr"]
 [ext_resource type="ArrayMesh" uid="uid://rxuvk17klb3d" path="res://resources/oxxo/pull_dispenser.res" id="4_pa2ex"]
-[ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="5_4eql7"]
+[ext_resource type="Script" path="res://scenes/props/dispenser_food/dispenser_interactable.gd" id="5_dispenser"]
 [ext_resource type="Script" uid="uid://dab6v003c0thr" path="res://core/interactables/move_component.gd" id="6_4eql7"]
 [ext_resource type="Script" uid="uid://baclylwsfja1g" path="res://core/interactables/sound_component.gd" id="7_arpdg"]
 [ext_resource type="AudioStream" uid="uid://bvo36m3r61m7l" path="res://assets/audio/croquets.wav" id="8_1lsfx"]
 [ext_resource type="Script" uid="uid://do15syestrexc" path="res://core/interactables/shrink_component.gd" id="9_shrink"]
+[ext_resource type="Script" path="res://core/interactables/pickup_component.gd" id="10_pickup"]
+[ext_resource type="Script" path="res://core/props/product_source.gd" id="11_source"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_arpdg"]
 size = Vector3(1.4159403, 4.601902, 2.003382)
@@ -45,9 +47,10 @@ text = "E"
 
 [node name="Interactable" type="Area3D" parent="." unique_id=1545622780 node_paths=PackedStringArray("prompt_label", "interact_body")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5495297, 1.0803194, 0)
-script = ExtResource("5_4eql7")
+script = ExtResource("5_dispenser")
 prompt_label = NodePath("../PressedE")
 interact_body = NodePath("..")
+prompt_message = "Agarrar Croquetas"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1332331653]
 transform = Transform3D(0.91, 0, 0, 0, 0.91, 0, 0, 0, 0.91, 0.5590894, -0.47439027, -1.24964)
@@ -71,3 +74,12 @@ play_while_visible = NodePath("../../Croquets")
 [node name="ShrinkComponent" type="Node" parent="Interactable" unique_id=1199818747]
 script = ExtResource("9_shrink")
 target_node = NodePath("../../Croquets")
+
+[node name="PickupComponent" type="Node" parent="Interactable" unique_id=1984719201]
+script = ExtResource("10_pickup")
+product_name = "Croquetas"
+
+[node name="ProductSource" type="Node3D" parent="Interactable" unique_id=1984719202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, -0.5, -0.1)
+script = ExtResource("11_source")
+product_name = "Croquetas"

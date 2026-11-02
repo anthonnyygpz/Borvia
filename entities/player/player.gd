@@ -11,11 +11,82 @@ const MAX_PITCH_DEGREES = 80.0
 @onready var audio_steps: AudioStreamPlayer3D = $AudioPlayerSteps
 @onready var interact_ray: RayCast3D = $Camera3D/RayCast3D
 @onready var crosshair: ColorRect = $HUD/Crosshair
+@onready var prompt_label: Label = $HUD/PromptLabel
+@onready var held_box_label: Label = get_node_or_null("HUD/HeldBoxLabel")
+@onready var held_box_node: Node3D = get_node_or_null("Camera3D/HeldBox")
+@onready var held_box_label_top: Label3D = get_node_or_null("Camera3D/HeldBox/BoxMesh/LabelTop")
+@onready var held_box_label_back: Label3D = get_node_or_null("Camera3D/HeldBox/BoxMesh/LabelBack")
+@onready var audio_interact: AudioStreamPlayer3D = get_node_or_null("AudioPlayerInteract")
 
 var current_interactable: Interactable = null
+var held_box_product: String = ""
+var held_box_units: int = 0
+var held_box_capacity: int = 24
+var _held_box_default_pos: Vector3 = Vector3(0.26, -0.3, -0.52)
 
 var color_normal: Color = Color.WHITE
 var color_interact: Color = Color.RED
+
+
+func play_interact_sound(pitch: float = 1.0) -> void:
+	if audio_interact:
+		audio_interact.pitch_scale = pitch
+		audio_interact.play()
+
+
+func play_held_box_feedback() -> void:
+	if not held_box_node or not held_box_node.visible:
+		return
+	var dip_pos: Vector3 = _held_box_default_pos + Vector3(0.0, -0.04, 0.03)
+	var tween: Tween = create_tween()
+	tween.tween_property(held_box_node, "position", dip_pos, 0.07)
+	tween.tween_property(held_box_node, "position", _held_box_default_pos, 0.1)
+
+
+func set_held_box(p_name: String, units: int = 24, capacity: int = 24) -> void:
+	var was_holding: bool = not held_box_product.is_empty()
+	held_box_product = p_name
+	held_box_units = units
+	held_box_capacity = capacity
+	_update_held_box_ui()
+	if not held_box_product.is_empty():
+		play_interact_sound(1.1)
+		play_held_box_feedback()
+	elif was_holding:
+		play_interact_sound(0.85)
+
+
+func use_held_box_units(amount: int) -> int:
+	if held_box_product.is_empty() or held_box_units <= 0:
+		return 0
+	var used: int = mini(amount, held_box_units)
+	held_box_units -= used
+	_update_held_box_ui()
+	play_interact_sound(1.2)
+	play_held_box_feedback()
+	return used
+
+
+func _update_held_box_ui() -> void:
+	if held_box_label:
+		if held_box_product.is_empty():
+			held_box_label.visible = false
+		elif held_box_units > 0:
+			held_box_label.text = "Cargando: Caja de " + held_box_product + " (" + str(held_box_units) + "/" + str(held_box_capacity) + ")  [G: Soltar]"
+			held_box_label.visible = true
+		else:
+			held_box_label.text = "Cargando: Caja de " + held_box_product + " (VACÍA 0/" + str(held_box_capacity) + ")  [G: Soltar]"
+			held_box_label.visible = true
+
+	if held_box_node:
+		if held_box_product.is_empty():
+			held_box_node.visible = false
+		else:
+			held_box_node.visible = true
+			if held_box_label_top:
+				held_box_label_top.text = held_box_product + "\n(" + str(held_box_units) + "/" + str(held_box_capacity) + ")"
+			if held_box_label_back:
+				held_box_label_back.text = held_box_product
 
 
 func _process(_delta: float) -> void:
@@ -37,8 +108,15 @@ func _detect_interactable() -> void:
 				_clear_interactable()
 				current_interactable = interactable
 
-			current_interactable.set_looking(true)
+			current_interactable.set_looking(true, self)
 			crosshair.color = color_interact
+			if prompt_label:
+				var msg: String = current_interactable.prompt_message
+				if msg.begins_with("Agotado") or msg.ends_with("(Lleno)") or msg.begins_with("Caja vacía"):
+					prompt_label.text = msg
+				else:
+					prompt_label.text = "[E] " + msg if not msg.is_empty() else "[E]"
+				prompt_label.visible = true
 		else:
 			_clear_interactable()
 	else:
@@ -101,9 +179,12 @@ func _clear_interactable() -> void:
 		current_interactable.set_looking(false)
 		current_interactable = null
 	crosshair.color = color_normal
+	if prompt_label:
+		prompt_label.visible = false
 
 
 func _ready() -> void:
+	GameSettings.ensure_initialized()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
@@ -114,17 +195,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and current_interactable:
 		current_interactable.interact(self)
 
-	if event.is_action_pressed("ui_cancel"):
-		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-		return
+	if event.is_action_pressed("drop_box") or (event is InputEventKey and event.pressed and event.keycode == KEY_G):
+		if not held_box_product.is_empty():
+			set_held_box("", 0, 0)
 
 	if event is not InputEventMouseMotion or Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 		return
 
 	var relative := (event as InputEventMouseMotion).relative
-	rotate_y(-relative.x * MOUSE_SENSITIVITY)
+	var sens: float = GameSettings.mouse_sensitivity
+	var y_dir: float = -1.0 if GameSettings.invert_y else 1.0
+	rotate_y(-relative.x * sens)
 	camera.rotation.x = clampf(
-		camera.rotation.x - relative.y * MOUSE_SENSITIVITY,
+		camera.rotation.x - relative.y * sens * y_dir,
 		deg_to_rad(-MAX_PITCH_DEGREES),
 		deg_to_rad(MAX_PITCH_DEGREES)
 	)

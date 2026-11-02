@@ -57,9 +57,47 @@ func _rebuild() -> void:
 		_bay_instances.append(_create_bay(_bay_center(bay, bay_length), bay_length))
 
 
+func ensure_built() -> void:
+	if _bay_instances.is_empty() and product_mesh != null:
+		_rebuild()
+
+
+func get_bay_instance(bay_index: int) -> MultiMeshInstance3D:
+	ensure_built()
+	if bay_index >= 0 and bay_index < _bay_instances.size():
+		return _bay_instances[bay_index]
+	return null
+
+
+func get_bay_instance_count(bay_index: int) -> int:
+	var bay: MultiMeshInstance3D = get_bay_instance(bay_index)
+	if bay and bay.multimesh:
+		return bay.multimesh.instance_count
+	return 0
+
+
+func set_bay_stock_ratio(bay_index: int, ratio: float) -> void:
+	var bay: MultiMeshInstance3D = get_bay_instance(bay_index)
+	if not is_instance_valid(bay) or not bay.multimesh:
+		return
+	var total: int = bay.multimesh.instance_count
+	var visible_count: int = int(round(clampf(ratio, 0.0, 1.0) * float(total)))
+	bay.multimesh.visible_instance_count = visible_count
+
+
+func set_bay_visible_count(bay_index: int, count: int) -> void:
+	var bay: MultiMeshInstance3D = get_bay_instance(bay_index)
+	if not is_instance_valid(bay) or not bay.multimesh:
+		return
+	var total: int = bay.multimesh.instance_count
+	var visible_count: int = clampi(count, 0, total)
+	bay.multimesh.visible_instance_count = visible_count
+
+
 func _clear_bays() -> void:
 	for instance: MultiMeshInstance3D in _bay_instances:
-		instance.queue_free()
+		if is_instance_valid(instance):
+			instance.queue_free()
 	_bay_instances.clear()
 
 
@@ -94,8 +132,8 @@ func _bay_transforms(bay_length: float) -> Array[Transform3D]:
 	var basis_scaled: Basis = Basis.from_scale(Vector3.ONE * product_scale)
 	var result: Array[Transform3D] = []
 	for height: float in level_heights:
-		for column: int in columns:
-			for row: int in rows:
+		for row: int in rows:
+			for column: int in columns:
 				var x: float = (column - (columns - 1) * 0.5) * step.x
 				var z: float = front_z + row * step.y
 				result.append(Transform3D(basis_scaled, Vector3(x, height, z) + pivot_offset))

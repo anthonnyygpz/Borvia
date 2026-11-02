@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://cxmd781vjv6qb"]
 
 [ext_resource type="Script" uid="uid://dwa7guxo6nlq6" path="res://entities/player/player.gd" id="1_symyc"]
+[ext_resource type="ArrayMesh" uid="uid://7mebvcacp4o3" path="res://resources/oxxo/box.res" id="2_box"]
+[ext_resource type="AudioStream" uid="uid://c6cd8yp21134g" path="res://assets/audio/btn_ui_click.wav" id="3_sound"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_1xr4p"]
 
@@ -26,6 +28,35 @@ spot_range = 12.0
 spot_attenuation = 0.7
 spot_angle = 32.0
 
+[node name="HeldBox" type="Node3D" parent="Camera3D" unique_id=995502269]
+transform = Transform3D(0.330749, 0.024044, 0.111925, -0.041955, 0.343843, 0.050117, -0.106513, -0.060777, 0.327813, 0.26, -0.3, -0.52)
+visible = false
+
+[node name="BoxMesh" type="MeshInstance3D" parent="Camera3D/HeldBox" unique_id=995502270]
+mesh = ExtResource("2_box")
+
+[node name="LabelTop" type="Label3D" parent="Camera3D/HeldBox/BoxMesh" unique_id=995502271]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0.42, 0)
+pixel_size = 0.003
+double_sided = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+outline_modulate = Color(1, 1, 1, 0.95)
+font_size = 44
+outline_size = 12
+autowrap_mode = 2
+width = 240.0
+
+[node name="LabelBack" type="Label3D" parent="Camera3D/HeldBox/BoxMesh" unique_id=995502272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.42)
+pixel_size = 0.003
+double_sided = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+outline_modulate = Color(1, 1, 1, 0.95)
+font_size = 44
+outline_size = 12
+autowrap_mode = 2
+width = 240.0
+
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=413568058]
 transform = Transform3D(0.8, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, 1, 0)
 mesh = SubResource("CapsuleMesh_1xr4p")
@@ -37,6 +68,11 @@ shape = SubResource("CapsuleShape3D_1xr4p")
 [node name="AudioPlayerSteps" type="AudioStreamPlayer3D" parent="." unique_id=1003944698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 volume_db = 10.0
+
+[node name="AudioPlayerInteract" type="AudioStreamPlayer3D" parent="." unique_id=995502273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+stream = ExtResource("3_sound")
+volume_db = -5.0
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1634463882]
 
@@ -57,3 +93,42 @@ size_flags_horizontal = 6
 size_flags_vertical = 6
 mouse_filter = 2
 metadata/_edit_use_anchors_ = true
+
+[node name="PromptLabel" type="Label" parent="HUD" unique_id=184729103]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = 18.0
+offset_right = 200.0
+offset_bottom = 46.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HeldBoxLabel" type="Label" parent="HUD" unique_id=184729104]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -60.0
+offset_right = 250.0
+offset_bottom = -25.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "Cargando: Caja de Sabritas"

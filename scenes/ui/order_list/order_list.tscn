@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/order_list/order_list.gd" id="1_order_list"]
+[ext_resource type="AudioStream" uid="uid://c6cd8yp21134g" path="res://assets/audio/btn_ui_click.wav" id="2_audio"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_order"]
+bg_color = Color(0.08, 0.09, 0.12, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.28, 0.35, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 8
+
+[node name="OrderList" type="PanelContainer"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 24.0
+offset_right = -24.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_order")
+script = ExtResource("1_order_list")
+
+[node name="MarginContainerContent" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="VBoxContainerOrder" type="VBoxContainer" parent="MarginContainerContent"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LabelTitle" type="Label" parent="MarginContainerContent/VBoxContainerOrder"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Pedido"
+
+[node name="HSeparator" type="HSeparator" parent="MarginContainerContent/VBoxContainerOrder"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VBoxContainerProducts" type="VBoxContainer" parent="MarginContainerContent/VBoxContainerOrder"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="AudioPickup" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_audio")
+volume_db = -6.0

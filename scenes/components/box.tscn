@@ -1,11 +1,17 @@
 [gd_scene format=3 uid="uid://bkjy1n01go6xw"]
 
 [ext_resource type="ArrayMesh" uid="uid://7mebvcacp4o3" path="res://resources/oxxo/box.res" id="1_m8p8s"]
+[ext_resource type="Script" path="res://scenes/components/box.gd" id="2_box"]
+[ext_resource type="Script" path="res://scenes/components/box_interactable.gd" id="3_interactable"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_315le"]
 size = Vector3(0.8091934, 0.83195806, 0.8091934)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_area"]
+size = Vector3(1.6, 1.6, 1.6)
+
 [node name="Box" type="StaticBody3D" unique_id=1199107607]
+script = ExtResource("2_box")
 
 [node name="Box" type="MeshInstance3D" parent="." unique_id=1574646607]
 mesh = ExtResource("1_m8p8s")
@@ -13,3 +19,59 @@ mesh = ExtResource("1_m8p8s")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2050018939]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.011382341, 0)
 shape = SubResource("BoxShape3D_315le")
+
+[node name="LabelFront" type="Label3D" parent="." unique_id=1199107608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.011, 0.408)
+visible = false
+pixel_size = 0.003
+double_sided = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+outline_modulate = Color(1, 1, 1, 0.95)
+font_size = 48
+outline_size = 12
+autowrap_mode = 2
+width = 240.0
+
+[node name="LabelBack" type="Label3D" parent="." unique_id=1199107609]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.011, -0.408)
+visible = false
+pixel_size = 0.003
+double_sided = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+outline_modulate = Color(1, 1, 1, 0.95)
+font_size = 48
+outline_size = 12
+autowrap_mode = 2
+width = 240.0
+
+[node name="LabelRight" type="Label3D" parent="." unique_id=1199107610]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.408, 0.011, 0)
+visible = false
+pixel_size = 0.003
+double_sided = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+outline_modulate = Color(1, 1, 1, 0.95)
+font_size = 48
+outline_size = 12
+autowrap_mode = 2
+width = 240.0
+
+[node name="LabelLeft" type="Label3D" parent="." unique_id=1199107611]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.408, 0.011, 0)
+visible = false
+pixel_size = 0.003
+double_sided = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+outline_modulate = Color(1, 1, 1, 0.95)
+font_size = 48
+outline_size = 12
+autowrap_mode = 2
+width = 240.0
+
+[node name="BoxInteractable" type="Area3D" parent="." unique_id=1199107612 node_paths=PackedStringArray("interact_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.011, 0)
+script = ExtResource("3_interactable")
+interact_body = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoxInteractable" unique_id=1199107613]
+shape = SubResource("BoxShape3D_area")
