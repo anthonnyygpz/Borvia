@@ -23,7 +23,8 @@ ITCH_CHANNEL="${ITCH_CHANNEL:-windows-alpha}"
 
 BUILD_RAW_DIR="build/windows"
 BUILD_DIST_DIR="build/dist"
-ZIP_FILENAME="${PROJECT_NAME}_Windows_${BUILD_VERSION}.zip"
+SAFE_BUILD_VERSION="${BUILD_VERSION//\//-}"
+ZIP_FILENAME="${PROJECT_NAME}_Windows_${SAFE_BUILD_VERSION}.zip"
 
 # 1. Preparar directorios limpios de salida
 echo "[1/4] Preparando directorios de compilación..."
@@ -105,3 +106,4 @@ fi
 echo "=================================================================="
 echo "[DESPLIEGUE] Proceso de generación de despliegue finalizado."
 echo "=================================================================="
+
