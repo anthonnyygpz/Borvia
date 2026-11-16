@@ -1,0 +1,100 @@
+name: Borvia CI/CD - Liberación y Despliegue Continuo
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+    tags:
+      - 'v*.*.*'
+  pull_request:
+    branches:
+      - main
+      - develop
+
+env:
+  GODOT_VERSION: "4.3"
+  GODOT_RELEASE_TYPE: "stable"
+  PROJECT_NAME: "Borvia"
+  EXPORT_PRESET: "Windows Desktop"
+  ITCH_USER: "anthonnyygpz"
+  ITCH_GAME: "borvia"
+  ITCH_CHANNEL: "windows-alpha"
+
+jobs:
+  # =========================================================================
+  # FASE 1: ENTORNOS Y PRUEBAS AUTOMATIZADAS (Ramas feature/*, develop, main)
+  # =========================================================================
+  test-release-environment:
+    name: 1. Entorno de Liberación y Pruebas (Headless)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Clonar repositorio y descargar activos Git LFS (.glb, .gltf, .png, .ogg, .wav)
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Otorgar permisos de ejecución a los scripts CI/CD
+        run: |
+          sed -i 's/\r$//' ci/*.sh
+          chmod +x ci/*.sh
+
+      - name: Generar entorno de liberación (Script 2)
+        run: ./ci/setup_env.sh
+
+      - name: Ejecutar pruebas en el entorno de liberación (Script 3)
+        run: ./ci/run_tests.sh
+
+  # =========================================================================
+  # FASE 2: COMPILACIÓN Y DESPLIEGUE CONTINUO (Ramas estables y Tags de versión)
+  # =========================================================================
+  build-and-deploy:
+    name: 2. Empaquetado (.exe + .pck) y Despliegue Continuo
+    needs: test-release-environment
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/heads/feature/') || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Clonar repositorio estable con activos Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Otorgar permisos de ejecución a los scripts CI/CD
+        run: |
+          sed -i 's/\r$//' ci/*.sh
+          chmod +x ci/*.sh
+
+      - name: Generar entorno de liberación
+        run: ./ci/setup_env.sh
+
+      - name: Generar compilación, paquete .zip y despliegue a itch.io (Script 4)
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          BUILD_VERSION: ${{ github.ref_name }}-${{ github.run_number }}
+        run: ./ci/deploy.sh
+
+      - name: Subir artefacto compilado (.zip) a GitHub Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: Borvia-Windows-Build-${{ github.run_number }}
+          path: build/dist/*.zip
+          retention-days: 30
+
+      - name: Publicar versión en GitHub Releases (Cuando se sube un Tag v*.*.*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/dist/*.zip
+          generate_release_notes: true
+          body: |
+            ### Versión compilada de Borvia (Windows Desktop)
+            * Incluye ejecutable `Borvia.exe` y paquete de recursos `Borvia.pck`.
+            * Renderizador configurado: **Forward+**.
+            * Validado automáticamente mediante suite de pruebas CP-I01 a CP-I09.
