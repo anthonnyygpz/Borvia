@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://dw2vrbs8hhvje"]
+
+[ext_resource type="ArrayMesh" uid="uid://7re78v6devdh" path="res://resources/small_slinding_window.res" id="1_s3we6"]
+[ext_resource type="ArrayMesh" uid="uid://vggvedtaap7o" path="res://resources/double_door_left.res" id="2_vhoce"]
+[ext_resource type="ArrayMesh" uid="uid://v62nr3lxgi1f" path="res://resources/double_door_right.res" id="3_yv6kj"]
+
+[node name="MainDoor" type="Node3D" unique_id=1370100097]
+
+[node name="SmallSlindingWindow" type="MeshInstance3D" parent="." unique_id=675162996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12716967, 1.2242123, 0)
+mesh = ExtResource("1_s3we6")
+
+[node name="DoubleDoorLeft" type="MeshInstance3D" parent="." unique_id=2046424506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
+mesh = ExtResource("2_vhoce")
+
+[node name="DoubleDoorRight" type="MeshInstance3D" parent="." unique_id=366505045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)
+mesh = ExtResource("3_yv6kj")

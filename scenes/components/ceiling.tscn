@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c2jj5rxko1kre"]
 
-[ext_resource type="ArrayMesh" uid="uid://dqa2idl7xd1og" path="res://resources/oxxo/ceiling.res" id="7_auj6h"]
+[ext_resource type="ArrayMesh" uid="uid://il36ivjb7p38" path="res://resources/oxxo/ceiling.res" id="7_auj6h"]
 [ext_resource type="Script" uid="uid://bhb4jhy7h5qnv" path="res://tools/ceiling_generator.gd" id="8_ulmyu"]
 
 [sub_resource type="MultiMesh" id="MultiMesh_c4n3c"]

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GondolaProduct" format=3 uid="uid://82xjv4w1xx61"]
+
+[ext_resource type="Script" uid="uid://dy10r5tow7r3d" path="res://resources/oxxo/gondola_product.gd" id="1_script"]
+[ext_resource type="ArrayMesh" uid="uid://bg0eawacpbv5f" path="res://resources/Crisps.res" id="2_mesh"]
+
+[resource]
+resource_name = "Cheetos Flamming"
+script = ExtResource("1_script")
+product_name = "Cheetos Flamming"
+mesh = ExtResource("2_mesh")
+product_scale = 1.0
+column_gap = 0.022
+row_gap = 0.035
+max_rows = 5
+position_jitter = Vector2(0.004, 0.004)
+rotation_jitter_y = 4.5

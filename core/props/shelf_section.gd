@@ -3,7 +3,7 @@ extends Interactable
 
 @export var product_name: String = ""
 @export var max_stock: int = 0
-@export var current_stock: int = 0
+@export var current_stock: int = -1
 @export var shelf_filler: ShelfFiller
 @export var bay_index: int = 0
 
@@ -19,7 +19,7 @@ func _ready() -> void:
 			max_stock = total
 	if max_stock <= 0:
 		max_stock = 10
-	if current_stock <= 0 or current_stock > max_stock:
+	if current_stock < 0 or current_stock > max_stock:
 		current_stock = max_stock
 	_update_visuals()
 	_update_prompt_text()
@@ -43,49 +43,72 @@ func _update_visuals() -> void:
 		shelf_filler.set_bay_visible_count(bay_index, visible_count)
 
 
+func _matches_product(held: String, target: String) -> bool:
+	if held.is_empty() or target.is_empty():
+		return false
+	if held == target:
+		return true
+	return (
+		(held == "Sabritas" and target == "Cheetos Flamming")
+		or (held == "Cheetos Flamming" and target == "Sabritas")
+	)
+
+
+func _resolve_needed_order_key() -> String:
+	if not OrderManager.instance:
+		return ""
+	if OrderManager.instance.is_product_needed(product_name):
+		return product_name
+	if product_name == "Cheetos Flamming" and OrderManager.instance.is_product_needed("Sabritas"):
+		return "Sabritas"
+	if product_name == "Sabritas" and OrderManager.instance.is_product_needed("Cheetos Flamming"):
+		return "Cheetos Flamming"
+	return ""
+
+
 func _is_product_needed() -> bool:
-	if OrderManager.instance:
-		return OrderManager.instance.is_product_needed(product_name)
-	return false
+	return not _resolve_needed_order_key().is_empty()
 
 
 func _update_prompt_for_player(player: Node3D) -> void:
 	var held: String = player.get("held_box_product") if "held_box_product" in player else ""
 	var held_units: int = player.get("held_box_units") if "held_box_units" in player else 0
-	if held == product_name:
+	if _matches_product(held, product_name):
 		if current_stock < max_stock:
 			if held_units > 0:
 				var needed: int = max_stock - current_stock
 				var will_fill: int = mini(needed, held_units)
-				prompt_message = "Rellenar " + product_name + " (+" + str(will_fill) + ")"
+				prompt_message = "Colocar " + product_name + " (+" + str(will_fill) + ")"
 			else:
 				prompt_message = "Caja vacía (0 unidades)"
 		else:
 			prompt_message = product_name + " (Lleno)"
+	elif not held.is_empty() and held_units > 0:
+		prompt_message = "Sección de " + product_name + " (Requiere caja de " + product_name + ")"
 	else:
 		if _is_product_needed():
 			if current_stock > 0:
-				prompt_message = "Agarrar " + product_name
+				prompt_message = "Agarrar " + product_name + " (" + str(current_stock) + "/" + str(max_stock) + ")"
 			else:
 				prompt_message = "Agotado (Traer caja de " + product_name + ")"
 		else:
 			if current_stock <= 0:
 				prompt_message = "Agotado (Traer caja de " + product_name + ")"
 			else:
-				prompt_message = product_name + " (No pedido en la lista)"
+				prompt_message = product_name + " (" + str(current_stock) + "/" + str(max_stock) + ")"
 
 
 func _update_prompt_text() -> void:
 	if _is_product_needed():
 		if current_stock > 0:
-			prompt_message = "Agarrar " + product_name
+			prompt_message = "Agarrar " + product_name + " (" + str(current_stock) + "/" + str(max_stock) + ")"
 		else:
 			prompt_message = "Agotado (Traer caja de " + product_name + ")"
 	else:
 		if current_stock <= 0:
 			prompt_message = "Agotado (Traer caja de " + product_name + ")"
 		else:
-			prompt_message = product_name + " (No pedido en la lista)"
+			prompt_message = product_name + " (" + str(current_stock) + "/" + str(max_stock) + ")"
 
 
 func refill(amount: int = -1) -> void:
@@ -101,7 +124,7 @@ func interact(player: Node3D) -> void:
 		return
 
 	var held: String = player.get("held_box_product") if "held_box_product" in player else ""
-	if held == product_name:
+	if _matches_product(held, product_name):
 		if current_stock < max_stock:
 			var needed: int = max_stock - current_stock
 			var added: int = 0
@@ -113,16 +136,19 @@ func interact(player: Node3D) -> void:
 				current_stock += added
 				_update_visuals()
 				_update_prompt_for_player(player)
+				_update_prompt()
 				interaction_executed.emit(player)
 		return
 
-	if not _is_product_needed() or current_stock <= 0:
+	var order_key: String = _resolve_needed_order_key()
+	if order_key.is_empty() or current_stock <= 0:
 		return
 
 	if OrderManager.instance:
-		var collected: bool = OrderManager.instance.collect_product(product_name)
+		var collected: bool = OrderManager.instance.collect_product(order_key)
 		if collected:
 			current_stock -= 1
 			_update_visuals()
 			_update_prompt_for_player(player)
+			_update_prompt()
 			interaction_executed.emit(player)

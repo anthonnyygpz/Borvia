@@ -1,0 +1,39 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" uid="uid://dfnlhysd3b47c" path="res://assets/models/wall_and_floor/Floor_Poliigon_TilesCeramicWhite_6956_BaseColor.jpg" id="1_852t3"]
+[ext_resource type="Texture2D" uid="uid://bvoe2n17yfmvt" path="res://assets/models/wall_and_floor/Floor_Poliigon_TilesCeramicWhite_6956_Normal.png" id="2_jbogm"]
+
+[resource]
+resource_name = "FloorTiles"
+cull_mode = 2
+albedo_texture = ExtResource("1_852t3")
+metallic = 0.0
+metallic_texture_channel = 2
+roughness = 0.72
+texture_filter = 3
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_jbogm")
+clearcoat = 0.0
+clearcoat_roughness = 1.0
+uv1_scale = Vector3(0.2, 0.2, 0.2)
+uv1_triplanar = true
+uv1_world_triplanar = true
+metadata/extras = {
+"poliigon": "Textures;Poliigon_TilesCeramicWhite_6956",
+"poliigon_props": {
+"asset_id": 6956.0,
+"asset_name": "Poliigon_TilesCeramicWhite_6956",
+"asset_type": "Textures",
+"displacement": 0.2,
+"mapping": "UV",
+"mapping_enum": 0.0,
+"mode_disp": "NORMAL",
+"scale": 1.0,
+"size": "1K",
+"size_enum": 0.0,
+"updating": 0.0,
+"use_16bit": 1.0
+}
+}
+metadata/_gltf_primary_texture_coord = 0

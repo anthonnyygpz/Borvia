@@ -41,41 +41,32 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "meshes": {
-"Gondola_Cube_007": {
-"generate/lightmap_uv": 0,
-"generate/lods": 0,
-"generate/shadow_meshes": 0,
-"lods/normal_merge_angle": 20.0,
-"save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/oxxo/mid_wall_gondola.res",
-"save_to_file/path": "uid://diws4evcpkeyd"
-},
 "Gondola_Cube_008": {
 "generate/lightmap_uv": 0,
 "generate/lods": 0,
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/oxxo/border_gondola.res",
-"save_to_file/path": "uid://0b8mlfkm7flv"
+"save_to_file/fallback_path": "res://resources/border_gondola.res",
+"save_to_file/path": "uid://fubkk7u424eq"
 },
-"Gondola_Cube_013": {
+"Gondola_Cube_017": {
 "generate/lightmap_uv": 0,
 "generate/lods": 0,
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/oxxo/shelves_gondola.res",
-"save_to_file/path": "uid://cgojv61bsgw2j"
+"save_to_file/fallback_path": "res://resources/base_gondola.res",
+"save_to_file/path": "uid://dfefmpwifjvgu"
 },
-"Gondola_Plane_019": {
+"Gondola_Cube_018": {
 "generate/lightmap_uv": 0,
 "generate/lods": 0,
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/oxxo/wall_gondola.res",
-"save_to_file/path": "uid://bd8d72wkhcxsj"
+"save_to_file/fallback_path": "res://resources/shelves_gondola.res",
+"save_to_file/path": "uid://cpdsu3lb0f6fa"
 }
 }
 }

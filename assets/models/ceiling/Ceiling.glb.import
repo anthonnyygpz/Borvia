@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://fflnok3eiqce"
+uid="uid://cggch8jq2po5j"
 path="res://.godot/imported/Ceiling.glb-62bd000ba48bb0c610d549a519dbf1ab.scn"
 
 [deps]
@@ -41,14 +41,14 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "meshes": {
-"Ceiling_Plane_013": {
+"Ceiling_Ceiling": {
 "generate/lightmap_uv": 0,
 "generate/lods": 0,
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/oxxo/ceiling.res",
-"save_to_file/path": "uid://dqa2idl7xd1og"
+"save_to_file/fallback_path": "res://resources/ceiling.res",
+"save_to_file/path": "uid://c4ehfva38co7q"
 }
 }
 }

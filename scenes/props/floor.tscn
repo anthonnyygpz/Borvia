@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://bbc7ysw67n3av"]
+
+[ext_resource type="ArrayMesh" uid="uid://dterlqijyqcbu" path="res://resources/floor.res" id="1_5wm5d"]
+[ext_resource type="Material" path="res://assets/materials/floor_tiles.tres" id="2_tiles"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_buoii"]
+size = Vector3(1, 0.001, 1)
+
+[node name="Floor" type="Node3D" unique_id=1559108536]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=797209658]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=617576216]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, 0)
+mesh = ExtResource("1_5wm5d")
+surface_material_override/0 = ExtResource("2_tiles")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=2001688923]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 5e-06, 0.5)
+shape = SubResource("BoxShape3D_buoii")

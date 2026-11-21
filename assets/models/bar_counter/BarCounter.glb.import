@@ -47,7 +47,7 @@ _subresources={
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/oxxo/bar_counter.res",
+"save_to_file/fallback_path": "res://resources/bar_counter.res",
 "save_to_file/path": "uid://bok0j2w5gsf3c"
 },
 "BarCounter_Cube_027": {
@@ -67,15 +67,6 @@ _subresources={
 "save_to_file/enabled": true,
 "save_to_file/fallback_path": "res://resources/oxxo/screen_mount.res",
 "save_to_file/path": "uid://bfyu5v8hp0xmg"
-},
-"BarCounter_Plane_008": {
-"generate/lightmap_uv": 0,
-"generate/lods": 0,
-"generate/shadow_meshes": 0,
-"lods/normal_merge_angle": 20.0,
-"save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/oxxo/candy_basket.res",
-"save_to_file/path": "uid://dkmgc1ecisr0l"
 }
 }
 }
