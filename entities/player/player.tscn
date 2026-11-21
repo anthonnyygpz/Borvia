@@ -1,28 +1,31 @@
 [gd_scene format=3 uid="uid://cxmd781vjv6qb"]
 
 [ext_resource type="Script" uid="uid://dwa7guxo6nlq6" path="res://entities/player/player.gd" id="1_symyc"]
-[ext_resource type="ArrayMesh" uid="uid://7mebvcacp4o3" path="res://resources/oxxo/box.res" id="2_box"]
-[ext_resource type="AudioStream" path="res://assets/audio/pickup_object.wav" id="3_sound"]
-[ext_resource type="AudioStream" path="res://assets/audio/player/footsteps-sound.wav" id="4_steps"]
-[ext_resource type="AudioStream" path="res://assets/audio/drop_cardboard.wav" id="5_cardboard"]
-[ext_resource type="AudioStream" path="res://assets/audio/flashlight_clicking_on.wav" id="6_flashlight"]
+[ext_resource type="ArrayMesh" uid="uid://bijq7fbwtfe4y" path="res://resources/box.res" id="2_box"]
+[ext_resource type="Material" uid="uid://juebt26gnlys" path="res://assets/materials/cardboard_box.tres" id="2_mat"]
+[ext_resource type="AudioStream" uid="uid://d0sj4ahuk6wbo" path="res://assets/audio/pickup_object.wav" id="3_sound"]
+[ext_resource type="AudioStream" uid="uid://dakq2su3vsnh4" path="res://assets/audio/player/footsteps-sound.wav" id="4_steps"]
+[ext_resource type="AudioStream" uid="uid://ddkb6alyrhl8c" path="res://assets/audio/drop_cardboard.wav" id="5_cardboard"]
+[ext_resource type="AudioStream" uid="uid://cjrsbtnfc33jh" path="res://assets/audio/flashlight_clicking_on.wav" id="6_flashlight"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_1xr4p"]
+height = 1.8374023
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1xr4p"]
 radius = 0.4
+height = 1.8354492
 
 [node name="Player" type="CharacterBody3D" unique_id=983806097 groups=["player"]]
 script = ExtResource("1_symyc")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=995502268]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5563562, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3901782, 0)
 cull_mask = 1047551
 
 [node name="RayCast3D" type="RayCast3D" parent="Camera3D" unique_id=1886628457]
 target_position = Vector3(0, 0, -3)
 
-[node name="Flashlight" type="SpotLight3D" parent="Camera3D" groups=["flashlight"]]
+[node name="Flashlight" type="SpotLight3D" parent="Camera3D" unique_id=294284690 groups=["flashlight"]]
 visible = false
 light_color = Color(1, 0.92, 0.75, 1)
 light_energy = 4.0
@@ -36,36 +39,36 @@ transform = Transform3D(0.330749, 0.024044, 0.111925, -0.041955, 0.343843, 0.050
 visible = false
 
 [node name="BoxMesh" type="MeshInstance3D" parent="Camera3D/HeldBox" unique_id=995502270]
+transform = Transform3D(0.4045967, 0, 0, 0, 0.3925351, 0, 0, 0, 0.4045967, 0.4045967, -0.4045967, 0.4045967)
+material_override = ExtResource("2_mat")
 mesh = ExtResource("2_box")
 
 [node name="LabelTop" type="Label3D" parent="Camera3D/HeldBox/BoxMesh" unique_id=995502271]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0.42, 0)
+transform = Transform3D(2.471597, 0, 0, 0, -1.080369e-07, 2.547543, 0, -2.471597, -1.113566e-07, -1, 2.100695, -1)
 pixel_size = 0.003
 double_sided = false
 modulate = Color(0.1, 0.1, 0.1, 1)
 outline_modulate = Color(1, 1, 1, 0.95)
 font_size = 44
-outline_size = 12
 autowrap_mode = 2
 width = 240.0
 
 [node name="LabelBack" type="Label3D" parent="Camera3D/HeldBox/BoxMesh" unique_id=995502272]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.42)
+transform = Transform3D(2.471597, 0, 0, 0, 2.547543, 0, 0, 0, 2.471597, -1, 1.158105, 0.038071)
 pixel_size = 0.003
 double_sided = false
 modulate = Color(0.1, 0.1, 0.1, 1)
 outline_modulate = Color(1, 1, 1, 0.95)
 font_size = 44
-outline_size = 12
 autowrap_mode = 2
 width = 240.0
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=413568058]
-transform = Transform3D(0.8, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, 1, 0)
+transform = Transform3D(0.8, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, 0.9233868, 0)
 mesh = SubResource("CapsuleMesh_1xr4p")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1794442645]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92341125, 0)
 shape = SubResource("CapsuleShape3D_1xr4p")
 
 [node name="AudioPlayerSteps" type="AudioStreamPlayer3D" parent="." unique_id=1003944698]
@@ -147,6 +150,6 @@ grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 20
+text = "Cargando: Caja de Sabritas"
 horizontal_alignment = 1
 vertical_alignment = 1
-text = "Cargando: Caja de Sabritas"

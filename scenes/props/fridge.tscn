@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bw7vnahabbb8x"]
+
+[ext_resource type="ArrayMesh" uid="uid://b0wd321owyfo0" path="res://resources/fridge.res" id="1_hqnnx"]
+[ext_resource type="ArrayMesh" uid="uid://bpi8u65p8jbkq" path="res://resources/shelf_fridge.res" id="2_duex1"]
+[ext_resource type="ArrayMesh" uid="uid://dx67odeqwelo" path="res://resources/door_fridge.res" id="3_4yxgs"]
+
+[node name="Fridge2" type="Node3D" unique_id=1720005844]
+
+[node name="Fridge" type="MeshInstance3D" parent="." unique_id=1231772047]
+mesh = ExtResource("1_hqnnx")
+
+[node name="ShelfFridge" type="MeshInstance3D" parent="." unique_id=755359432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9446, 0.63530004, -0.038899988)
+mesh = ExtResource("2_duex1")
+
+[node name="DoorFridge" type="MeshInstance3D" parent="." unique_id=415551615]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3315, -1.0009)
+mesh = ExtResource("3_4yxgs")

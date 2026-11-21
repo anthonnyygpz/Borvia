@@ -1,0 +1,448 @@
+[gd_scene format=3 uid="uid://fbyuvc6sjlil"]
+
+[ext_resource type="PackedScene" uid="uid://chsq4dq0va567" path="res://scenes/props/wall_beige.tscn" id="2_kftsp"]
+[ext_resource type="PackedScene" uid="uid://cfkfvh1oqy5fv" path="res://scenes/components/double_door/double_door.tscn" id="2_pw6pt"]
+[ext_resource type="PackedScene" uid="uid://bbc7ysw67n3av" path="res://scenes/props/floor.tscn" id="2_rkksn"]
+[ext_resource type="PackedScene" uid="uid://c841mn1e87mrt" path="res://scenes/props/rack.tscn" id="3_bov4l"]
+[ext_resource type="PackedScene" uid="uid://bevejm2xcsv3b" path="res://scenes/props/Boxes.tscn" id="3_rkksn"]
+[ext_resource type="PackedScene" uid="uid://biv64etjl8umy" path="res://scenes/props/ceiling.tscn" id="4_qkbjl"]
+[ext_resource type="PackedScene" uid="uid://2mvuoltamah2" path="res://scenes/props/line_gondola.tscn" id="5_jvcr1"]
+[ext_resource type="PackedScene" uid="uid://b2qus6f1wa52f" path="res://scenes/components/light_panel.tscn" id="5_nc0g7"]
+[ext_resource type="Script" uid="uid://dy10r5tow7r3d" path="res://resources/oxxo/gondola_product.gd" id="6_qsbtu"]
+[ext_resource type="Resource" uid="uid://82xjv4w1xx61" path="res://resources/oxxo/products/cheetos_flamming.tres" id="7_i7v24"]
+[ext_resource type="Resource" uid="uid://dv71atfur00xk" path="res://resources/oxxo/products/coca_cola_600_ml.tres" id="8_pw6pt"]
+[ext_resource type="PackedScene" uid="uid://cxmd781vjv6qb" path="res://entities/player/player.tscn" id="10_2cqn6"]
+[ext_resource type="Shader" uid="uid://cvd0x7lon1ur6" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="11_3jq01"]
+[ext_resource type="Script" uid="uid://deo0gxkmk2ahd" path="res://addons/sky_3d/src/Sky3D.gd" id="11_7e52c"]
+[ext_resource type="PackedScene" uid="uid://cegy2pphqa20c" path="res://assets/models/fridge/Fridge.glb" id="12_mw10t"]
+[ext_resource type="Texture2D" uid="uid://cfqk60lpl5ljv" path="res://addons/sky_3d/assets/resources/SNoise.tres" id="12_oo87l"]
+[ext_resource type="PackedScene" uid="uid://dwvtgybhuika2" path="res://scenes/props/bar_counter.tscn" id="12_qkbjl"]
+[ext_resource type="Texture2D" uid="uid://cecwdqjol0ckd" path="res://addons/sky_3d/assets/textures/noiseClouds.png" id="13_nc0g7"]
+[ext_resource type="Texture2D" uid="uid://2r8ylu6rg5dp" path="res://addons/sky_3d/assets/thirdparty/textures/moon/MoonMap.png" id="14_qkbjl"]
+[ext_resource type="Texture2D" uid="uid://djpfuyxkryegn" path="res://addons/sky_3d/assets/textures/noise.jpg" id="15_mw10t"]
+[ext_resource type="Texture2D" uid="uid://bm7dot7t7u1q4" path="res://addons/sky_3d/assets/thirdparty/textures/milkyway/StarField.jpg" id="16_jnjco"]
+[ext_resource type="Texture2D" uid="uid://c1vwcdcdvb74a" path="res://addons/sky_3d/assets/thirdparty/textures/milkyway/Milkyway.jpg" id="17_1a0d7"]
+[ext_resource type="Script" uid="uid://b4tkplvh7fq40" path="res://addons/sky_3d/src/SkyDome.gd" id="19_bfiwv"]
+[ext_resource type="Script" uid="uid://cjmkcj8hwm7ts" path="res://addons/sky_3d/src/TimeOfDay.gd" id="20_qpao4"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_88gbj"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tw212"]
+shader = ExtResource("11_3jq01")
+shader_parameter/sky_visible = true
+shader_parameter/color_correction = Vector2(0, 1)
+shader_parameter/ground_color = Color(0.3, 0.3, 0.3, 1)
+shader_parameter/horizon_offset = 0.0
+shader_parameter/atm_darkness = 0.5
+shader_parameter/atm_sun_intensity = 18.0
+shader_parameter/atm_day_tint = Color(0.807843, 0.909804, 1, 1)
+shader_parameter/atm_horizon_light_tint = Color(0.980392, 0.635294, 0.462745, 1)
+shader_parameter/atm_night_tint = Color(0.168627, 0.2, 0.25098, 1)
+shader_parameter/atm_level_params = Vector3(1, 0, 0)
+shader_parameter/atm_thickness = 0.7
+shader_parameter/atm_beta_ray = Vector3(5.804544e-06, 1.3562913e-05, 3.311258e-05)
+shader_parameter/atm_beta_mie = Vector3(3.038e-08, 3.038e-08, 3.038e-08)
+shader_parameter/sun_light_color = Color(0.98, 0.523, 0.294, 1)
+shader_parameter/sun_disk_color = Color(0.996094, 0.541334, 0.140076, 1)
+shader_parameter/sun_disk_intensity = 30.0
+shader_parameter/sun_disk_size = 0.02
+shader_parameter/atm_sun_mie_tint = Color(1, 1, 1, 1)
+shader_parameter/atm_sun_mie_intensity = 1.0
+shader_parameter/atm_sun_partial_mie_phase = Vector3(0.36, 1.64, 1.6)
+shader_parameter/moon_color = Color(1, 1, 1, 1)
+shader_parameter/moon_texture = ExtResource("14_qkbjl")
+shader_parameter/moon_texture_alignment = Vector3(7, 1.4, 4.8)
+shader_parameter/moon_texture_flip_u = false
+shader_parameter/moon_texture_flip_v = false
+shader_parameter/moon_size = 0.07
+shader_parameter/atm_moon_mie_tint = Color(0.137255, 0.184314, 0.292196, 1)
+shader_parameter/atm_moon_mie_intensity = 0.7
+shader_parameter/atm_moon_partial_mie_phase = Vector3(0.36, 1.64, 1.6)
+shader_parameter/starmap_color = Color(0.709804, 0.709804, 0.709804, 0.854902)
+shader_parameter/starmap_texture = ExtResource("17_1a0d7")
+shader_parameter/starmap_flip_u = false
+shader_parameter/starmap_flip_v = false
+shader_parameter/starmap_alignment = Vector3(2.68288, -0.25891, 0.40101)
+shader_parameter/star_rotation_offset = 9.38899
+shader_parameter/star_rotation = -7.513618932291031
+shader_parameter/star_tilt = -1.2321963267948965
+shader_parameter/star_field_color = Color(1, 1, 1, 1)
+shader_parameter/star_field_texture = ExtResource("16_jnjco")
+shader_parameter/star_scintillation = 0.75
+shader_parameter/star_scintillation_speed = 0.01
+shader_parameter/noise_tex = ExtResource("15_mw10t")
+shader_parameter/clouds_night_color = Color(0.090196, 0.094118, 0.129412, 1)
+shader_parameter/cirrus_visible = true
+shader_parameter/cirrus_intensity = 2.0
+shader_parameter/cirrus_coverage = 0.5
+shader_parameter/cirrus_thickness = 1.7
+shader_parameter/cirrus_absorption = 2.0
+shader_parameter/cirrus_sky_tint_fade = 0.5
+shader_parameter/cirrus_size = 1.0
+shader_parameter/cirrus_uv = Vector2(0.16, 0.11)
+shader_parameter/cirrus_position1 = Vector2(0.11182358, 0.11182358)
+shader_parameter/cirrus_position2 = Vector2(0.11182358, 0.11182358)
+shader_parameter/cirrus_texture = ExtResource("12_oo87l")
+shader_parameter/cumulus_visible = true
+shader_parameter/cumulus_intensity = 0.6
+shader_parameter/cumulus_coverage = 0.55
+shader_parameter/cumulus_thickness = 0.0243
+shader_parameter/cumulus_absorption = 2.0
+shader_parameter/cumulus_noise_freq = 2.7
+shader_parameter/cumulus_sky_tint_fade = 0.0
+shader_parameter/cumulus_size = 0.5
+shader_parameter/cumulus_position = Vector2(0.5590554, 0.5590554)
+shader_parameter/cumulus_texture = ExtResource("13_nc0g7")
+shader_parameter/cumulus_partial_mie_phase = Vector3(0.957564, 1.042436, 0.412)
+shader_parameter/cumulus_mie_intensity = 1.0
+shader_parameter/show_azimuthal_grid = false
+shader_parameter/azimuthal_grid_color = Color(0.87058824, 0.72156864, 0.5294118, 1)
+shader_parameter/azimuthal_grid_rotation_offset = 0.03
+shader_parameter/show_equatorial_grid = false
+shader_parameter/equatorial_grid_color = Color(0, 0.75, 1, 1)
+shader_parameter/equatorial_grid_rotation_offset = 0.03
+shader_parameter/moon_matrix = Basis(-0.10057932, 0.9384376, 0.33048254, -0.16810682, 0.31136182, -0.93530416, -0.9806242, -0.14962864, 0.12644121)
+
+[sub_resource type="Sky" id="Sky_y5tgl"]
+sky_material = SubResource("ShaderMaterial_tw212")
+
+[sub_resource type="Environment" id="Environment_ww7hi"]
+background_mode = 2
+sky = SubResource("Sky_y5tgl")
+ambient_light_source = 3
+ambient_light_color = Color(0.23515604, 0.27890667, 0.35, 1)
+ambient_light_sky_contribution = 0.7
+reflected_light_source = 1
+tonemap_mode = 3
+tonemap_white = 6.0
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_q7ull"]
+
+[node name="OxxoLevelV2" type="Node3D" unique_id=1416156576]
+
+[node name="Arquitecture" type="Node3D" parent="." unique_id=1168447308]
+
+[node name="Walls" type="Node3D" parent="Arquitecture" unique_id=2063628966]
+
+[node name="AisleColumn" type="Node3D" parent="Arquitecture/Walls" unique_id=699085623]
+transform = Transform3D(-0.398, 0, -7.54979e-08, 0, 3, 0, 6.009633e-08, 0, -0.5, 1.0499998, 0, -6)
+
+[node name="CrossBarAisle" type="Node3D" parent="Arquitecture/Walls" unique_id=474220412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, 1.0499998, 2, -5.8999996)
+
+[node name="WallOutside" type="Node3D" parent="Arquitecture/Walls" unique_id=206119871]
+
+[node name="WallRight" parent="Arquitecture/Walls/WallOutside" unique_id=1436084441 instance=ExtResource("2_kftsp")]
+transform = Transform3D(-5.507635e-07, 0, 1, 0, 3, 0, -12.6, 0, -4.371139e-08, 14.15, -2.6226829e-08, 4.9999995)
+
+[node name="WallLeft" parent="Arquitecture/Walls/WallOutside" unique_id=1473326784 instance=ExtResource("2_kftsp")]
+transform = Transform3D(-5.4639236e-07, 0, 1, 0, 3, 0, -12.5, 0, -4.371139e-08, -10.85, 0, 4.8999996)
+
+[node name="WallFront" parent="Arquitecture/Walls/WallOutside" unique_id=1302085077 instance=ExtResource("2_kftsp")]
+transform = Transform3D(20.45, 0, 0, 0, 2, 0, 0, 0, 1, -10.950001, 0, 4.9999995)
+
+[node name="WallFront2" parent="Arquitecture/Walls/WallOutside" unique_id=622050250 instance=ExtResource("2_kftsp")]
+transform = Transform3D(2.65, 0, 0, 0, 2, 0, 0, 0, 1, 11.498719, 0, 4.9999995)
+
+[node name="CrossBarFront" parent="Arquitecture/Walls/WallOutside" unique_id=1286789351 instance=ExtResource("2_kftsp")]
+transform = Transform3D(25.1, 0, 0, 0, 1, 0, 0, 0, 1, -10.950001, 2, 4.9999995)
+
+[node name="WallBack" parent="Arquitecture/Walls/WallOutside" unique_id=1428843634 instance=ExtResource("2_kftsp")]
+transform = Transform3D(25.1, 0, 0, 0, 3, 0, 0, 0, 1, -10.950001, 1.3113415e-08, -7.5)
+
+[node name="DoorFrameBathroom" type="Node3D" parent="Arquitecture/Walls" unique_id=1585900087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.049999, 0, -5.999259)
+
+[node name="ColumnRightBathroom" parent="Arquitecture/Walls/DoorFrameBathroom" unique_id=135985919 instance=ExtResource("2_kftsp")]
+transform = Transform3D(-1.3113417e-08, 0, 1, 0, 2, 0, -0.3, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="ColumnLeftBathroom" parent="Arquitecture/Walls/DoorFrameBathroom" unique_id=2130241674 instance=ExtResource("2_kftsp")]
+transform = Transform3D(-8.742278e-09, 0, 1, 0, 2, 0, -0.2, 0, -4.371139e-08, 9.536743e-07, 0, -1.3007407)
+
+[node name="CrossBarBathroom" parent="Arquitecture/Walls/DoorFrameBathroom" unique_id=1144213569 instance=ExtResource("2_kftsp")]
+transform = Transform3D(-6.56108e-08, 0, 1, 0, 1, 0, -1.501, 0, -4.371139e-08, 0, 2, 0)
+
+[node name="WallAisle" parent="Arquitecture/Walls" unique_id=508672045 instance=ExtResource("2_kftsp")]
+transform = Transform3D(12, 0, 0, 0, 2, 0, 0, 0, 1, 2.0499997, 0, -5.9)
+
+[node name="AisleCrossBar" parent="Arquitecture/Walls" unique_id=34671580 instance=ExtResource("2_kftsp")]
+transform = Transform3D(13.4, 0, 0, 0, 1, 0, 0, 0, 1, 0.64999986, 2, -5.9)
+
+[node name="ColumnAisleDoor" parent="Arquitecture/Walls" unique_id=787218281 instance=ExtResource("2_kftsp")]
+transform = Transform3D(-0.4, 0, -1.509958e-07, 0, 2, 0, 6.039832e-08, 0, -1, 1.0499998, 0, -6)
+
+[node name="WallStorage" parent="Arquitecture/Walls" unique_id=220978235 instance=ExtResource("2_kftsp")]
+transform = Transform3D(-4.065159e-07, 0, 1, 0, 2, 0, -9.3, 0, -4.371139e-08, 0.64999986, 1.3113415e-08, 4.9000006)
+
+[node name="WallStorage2" parent="Arquitecture/Walls" unique_id=1235083840 instance=ExtResource("2_kftsp")]
+transform = Transform3D(-5.420212e-07, 0, 1, 0, 1, 0, -12.4, 0, -4.371139e-08, 0.6500003, 2, 4.9)
+
+[node name="WallAisleLeft" parent="Arquitecture/Walls" unique_id=1074229645 instance=ExtResource("2_kftsp")]
+transform = Transform3D(-9.1793915e-08, 0, 1, 0, 2, 0, -2.1, 0, -4.371139e-08, 0.6499998, 0, -5.3999996)
+
+[node name="WallStorageInSide" parent="Arquitecture/Walls" unique_id=1457927321 instance=ExtResource("2_kftsp")]
+transform = Transform3D(-7.954, 0, -8.742278e-08, 0, 3, 0, 6.9536077e-07, 0, -1, 0.5499997, 0, -4.0500007)
+
+[node name="WallStorageInSide2" parent="Arquitecture/Walls" unique_id=174141436 instance=ExtResource("2_kftsp")]
+transform = Transform3D(-3.278354e-07, 0, 1, 0, 3, 0, -7.5, 0, -4.371139e-08, -7.399998, 0, 1.7500001)
+
+[node name="Doors" type="Node3D" parent="Arquitecture" unique_id=737397755]
+
+[node name="AisleDoor" type="Node3D" parent="Arquitecture/Doors" unique_id=1266632916]
+transform = Transform3D(1, 0, 0, 0, 2, 0, 0, 0, 0.1, 1.5499998, 1, -5.95)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Arquitecture/Doors/AisleDoor" unique_id=470879303]
+mesh = SubResource("BoxMesh_88gbj")
+
+[node name="BathroomDoor" type="Node3D" parent="Arquitecture/Doors" unique_id=10295735]
+transform = Transform3D(-4.371139e-08, 0, 0.1, 0, 2, 0, -1, 0, -4.371139e-09, 12, 1, -6.7999997)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Arquitecture/Doors/BathroomDoor" unique_id=964835637]
+mesh = SubResource("BoxMesh_88gbj")
+
+[node name="StorageDoor" type="Node3D" parent="Arquitecture/Doors" unique_id=1908531188]
+transform = Transform3D(0.1, 0, 0, 0, 2, 0, 0, 0, 1, 0.5999998, 1, -4.8999996)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Arquitecture/Doors/StorageDoor" unique_id=1033448342]
+mesh = SubResource("BoxMesh_88gbj")
+
+[node name="DoubleDoor" parent="Arquitecture/Doors" unique_id=1035430058 instance=ExtResource("2_pw6pt")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.5, 0, 4.95)
+
+[node name="Floor" parent="Arquitecture" unique_id=1559108536 instance=ExtResource("2_rkksn")]
+transform = Transform3D(-25.099, 0, -1.9025472e-06, 0, 1, 0, 3.7898437e-06, 0, -12.6, 14.15, -2.6226829e-08, 4.9999995)
+
+[node name="Ceiling2" parent="Arquitecture" unique_id=431039270 instance=ExtResource("4_qkbjl")]
+transform = Transform3D(25.089, 0, 0, 0, 1, 0, 0, 0, 12.606, 14.15, 3, 4.9999995)
+
+[node name="LigthPanels" type="Node3D" parent="Arquitecture" unique_id=1201387165]
+
+[node name="LigthPanel" parent="Arquitecture/LigthPanels" unique_id=4424454 instance=ExtResource("5_nc0g7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 2.9881783, 0)
+
+[node name="LigthPanel2" parent="Arquitecture/LigthPanels" unique_id=33410859 instance=ExtResource("5_nc0g7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 2.9881783, 2.997184)
+
+[node name="LigthPanel3" parent="Arquitecture/LigthPanels" unique_id=2033560815 instance=ExtResource("5_nc0g7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9972382, 2.9881783, 2.997184)
+
+[node name="LigthPanel4" parent="Arquitecture/LigthPanels" unique_id=744090846 instance=ExtResource("5_nc0g7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 2.9881783, -4.01755)
+
+[node name="LigthPanel5" parent="Arquitecture/LigthPanels" unique_id=208264976 instance=ExtResource("5_nc0g7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9884286, 2.9881783, -4.01755)
+
+[node name="LigthPanel6" parent="Arquitecture/LigthPanels" unique_id=1602755289 instance=ExtResource("5_nc0g7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.013722, 2.9881783, -4.01755)
+
+[node name="LigthPanel7" parent="Arquitecture/LigthPanels" unique_id=1882678652 instance=ExtResource("5_nc0g7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.136278, 2.9881783, -2.31755)
+
+[node name="Props" type="Node3D" parent="." unique_id=1273241540]
+
+[node name="RackProduct" parent="Props" unique_id=408492282 instance=ExtResource("3_bov4l")]
+transform = Transform3D(-6.556708e-08, 0, 1.5, 0, 1.5, 0, -1.5, 0, -6.556708e-08, -6.85, 0.25, -1.5500001)
+
+[node name="RackProduct2" parent="Props" unique_id=2072602301 instance=ExtResource("3_bov4l")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -3.9499996, 0.25, -3.4000003)
+
+[node name="Boxes" type="Node3D" parent="Props" unique_id=131685865]
+
+[node name="BoxArea7" type="Node3D" parent="Props/Boxes" unique_id=1138035242]
+transform = Transform3D(3, 0, 0, 0, 2.5, 0, 0, 0, 1, -3.5999985, 1.25, -3.45)
+
+[node name="Boxes" parent="Props/Boxes" unique_id=825419822 instance=ExtResource("3_rkksn")]
+transform = Transform3D(-9.783483e-08, 0, 0.30000004, 0, 1, 0, -2.2382002, 0, -1.3113419e-08, -10.3, 0, -1.3000002)
+generation_mode = 1
+total_structures = 35
+stack_height_min = 9
+stack_height_max = 10
+
+[node name="Boxes2" parent="Props/Boxes" unique_id=1064511528 instance=ExtResource("3_rkksn")]
+transform = Transform3D(-8.742277e-09, 0, 0.99999994, 0, 1, 0, -0.19999999, 0, -4.3711385e-08, -5.4, 0, -4.65)
+generation_mode = 1
+total_structures = 35
+stack_height_min = 9
+stack_height_max = 10
+
+[node name="Boxes3" parent="Props/Boxes" unique_id=734333868 instance=ExtResource("3_rkksn")]
+transform = Transform3D(-8.742277e-09, 0, 0.99999994, 0, 1, 0, -0.19999999, 0, -4.3711385e-08, -1.3499999, 0, -6.95)
+generation_mode = 1
+total_structures = 35
+stack_height_min = 9
+stack_height_max = 10
+
+[node name="Boxes4" parent="Props/Boxes" unique_id=1424399845 instance=ExtResource("3_rkksn")]
+transform = Transform3D(0.26, 0, 0, 0, 1.44, 0, 0, 0, 1.87, -0.1999999, 0, 3.2782555e-07)
+generation_mode = 1
+total_structures = 35
+stack_height_min = 7
+stack_height_max = 10
+stack_offset_jitter = 0.0
+
+[node name="Boxes5" parent="Props/Boxes" unique_id=500902090 instance=ExtResource("3_rkksn")]
+transform = Transform3D(1.6763806e-08, 0, -1.87, 0, 1.44, 0, 0.26000002, 0, 1.3411045e-07, -4.6, 0, 4.0000005)
+generation_mode = 1
+total_structures = 35
+stack_height_min = 7
+stack_height_max = 10
+stack_offset_jitter = 0.0
+
+[node name="Boxes6" parent="Props/Boxes" unique_id=1401336862 instance=ExtResource("3_rkksn")]
+transform = Transform3D(1.6763806e-08, 0, -1.351075, 0, 1.44, 0, 0.26000002, 0, 9.68948e-08, -4.7999997, 0, 1.0500005)
+generation_mode = 1
+total_structures = 35
+stack_height_min = 16
+stack_height_max = 16
+stack_offset_jitter = 0.25
+size_presets = PackedVector3Array()
+uniform_scale_variation = false
+rotation_jitter_y = 180.0
+freeze_rigidbodies = true
+
+[node name="Gondolas" type="Node3D" parent="Props" unique_id=67382337]
+
+[node name="Gondola2" type="Node3D" parent="Props/Gondolas" unique_id=681101605]
+transform = Transform3D(-8.742278e-08, 0, -0.8, 0, 2, 0, 2, 0, -3.4969112e-08, 13.6, 1.0500001, -3.771428)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Gondolas/Gondola2" unique_id=758055595]
+transform = Transform3D(1, 0, 0, 0, 1.0000002, 0, 0, 0, 1.0000001, 0, 0, 0)
+mesh = SubResource("BoxMesh_88gbj")
+
+[node name="Gondola3" type="Node3D" parent="Props/Gondolas" unique_id=144295486]
+transform = Transform3D(-1.04907336e-07, 0, -0.5, 0, 2, 0, 2.4, 0, -2.1855694e-08, 13.7, 1.0500001, -1.4714283)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Gondolas/Gondola3" unique_id=1349196159]
+mesh = SubResource("BoxMesh_88gbj")
+
+[node name="LineGondola" parent="Props/Gondolas" unique_id=1297624832 instance=ExtResource("5_jvcr1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.65, 0, -3.35)
+distribution_mode = 4
+offset_negative_face = false
+enable_negative_face = false
+initial_stock_ratio = 0.0
+
+[node name="LineGondola2" parent="Props/Gondolas" unique_id=1849100341 instance=ExtResource("5_jvcr1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.4, 0, -3.1999998)
+distribution_mode = 4
+offset_negative_face = false
+positive_face = Array[ExtResource("6_qsbtu")]([ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), null, null, null])
+negative_face = Array[ExtResource("6_qsbtu")]([ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), null, null, null])
+module_count = 4
+initial_stock_ratio = 0.0
+
+[node name="LineGondola3" parent="Props/Gondolas" unique_id=816232575 instance=ExtResource("5_jvcr1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5.5262685, 0, 1.0762422)
+distribution_mode = 4
+offset_negative_face = false
+positive_face = Array[ExtResource("6_qsbtu")]([ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), null, null, null])
+negative_face = Array[ExtResource("6_qsbtu")]([ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), null, null, null])
+module_count = 4
+initial_stock_ratio = 0.0
+
+[node name="LineGondola4" parent="Props/Gondolas" unique_id=46380086 instance=ExtResource("5_jvcr1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 7.326269, 0, -1.8737578)
+distribution_mode = 4
+offset_negative_face = false
+positive_face = Array[ExtResource("6_qsbtu")]([ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), null, null, null])
+negative_face = Array[ExtResource("6_qsbtu")]([ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), null, null, null])
+module_count = 3
+initial_stock_ratio = 0.0
+
+[node name="LineGondola5" parent="Props/Gondolas" unique_id=588252990 instance=ExtResource("5_jvcr1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5.8762693, 0, 4.876242)
+distribution_mode = 4
+offset_negative_face = false
+positive_face = Array[ExtResource("6_qsbtu")]([ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), null, null, null])
+enable_negative_face = false
+negative_face = Array[ExtResource("6_qsbtu")]([ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), ExtResource("8_pw6pt"), ExtResource("7_i7v24"), null, null, null])
+module_count = 3
+initial_stock_ratio = 0.0
+
+[node name="Fridges" type="Node3D" parent="Props" unique_id=1249129188]
+
+[node name="Fridge" type="Node3D" parent="Props/Fridges" unique_id=366757916]
+transform = Transform3D(1.2, 0, 0, 0, 2, 0, 0, 0, 0.8, 11.900002, 1.1, -5.4999995)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Fridges/Fridge" unique_id=1688468921]
+mesh = SubResource("BoxMesh_88gbj")
+
+[node name="Fridge2" type="Node3D" parent="Props/Fridges" unique_id=1722698715]
+transform = Transform3D(1.2, 0, 0, 0, 2, 0, 0, 0, 0.8, 10.650002, 1.1, -5.4999995)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Fridges/Fridge2" unique_id=255716385]
+transform = Transform3D(1, 0, 0, 0, 1.0000001, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BoxMesh_88gbj")
+
+[node name="Fridge3" type="Node3D" parent="Props/Fridges" unique_id=1489849785]
+transform = Transform3D(1.2, 0, 0, 0, 2, 0, 0, 0, 0.8, 9.400001, 1.1, -5.4999995)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Fridges/Fridge3" unique_id=1182144822]
+transform = Transform3D(1, 0, 0, 0, 1.0000001, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BoxMesh_88gbj")
+
+[node name="Fridge4" type="Node3D" parent="Props/Fridges" unique_id=100390628]
+transform = Transform3D(1.2, 0, 0, 0, 2, 0, 0, 0, 0.8, 8.150001, 1.1, -5.4999995)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Fridges/Fridge4" unique_id=2023994021]
+transform = Transform3D(1, 0, 0, 0, 1.0000001, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BoxMesh_88gbj")
+
+[node name="Fridge5" type="Node3D" parent="Props/Fridges" unique_id=452301266]
+transform = Transform3D(1.2, 0, 0, 0, 2, 0, 0, 0, 0.8, 6.9000006, 1.1, -5.4999995)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Fridges/Fridge5" unique_id=796961337]
+transform = Transform3D(1, 0, 0, 0, 1.0000001, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BoxMesh_88gbj")
+
+[node name="Fridge6" parent="Props/Fridges" unique_id=1720005844 instance=ExtResource("12_mw10t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -4)
+
+[node name="BarCounter" parent="Props" unique_id=1740339266 instance=ExtResource("12_qkbjl")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.222678, 0, -0.34999996)
+
+[node name="BarCounter2" parent="Props" unique_id=1963266194 instance=ExtResource("12_qkbjl")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.348978, 0, -0.29999995)
+
+[node name="Player" parent="." unique_id=983806097 instance=ExtResource("10_2cqn6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 0)
+
+[node name="Sky3D" type="WorldEnvironment" parent="." unique_id=1905532579]
+environment = SubResource("Environment_ww7hi")
+camera_attributes = SubResource("CameraAttributesPractical_q7ull")
+script = ExtResource("11_7e52c")
+editor_time_enabled = false
+game_time_enabled = false
+current_time = 1.5
+wind_direction = 2.35619451204804
+
+[node name="SunLight" type="DirectionalLight3D" parent="Sky3D" unique_id=1773568625]
+transform = Transform3D(0.036442716, 0.959923, 0.2778843, 0, 0.27806902, -0.9605611, -0.9993357, 0.035005454, 0.010133591, 0.2778843, -0.9605611, 0.010133591)
+light_color = Color(0.98, 0.523, 0.294, 1)
+light_energy = 0.0
+
+[node name="MoonLight" type="DirectionalLight3D" parent="Sky3D" unique_id=1337775836]
+transform = Transform3D(0, -0.19589818, -0.98062426, 0.6454434, 0.7490087, -0.14962862, 0.7638081, -0.63293743, 0.1264412, -0.98062426, -0.14962862, 0.1264412)
+light_color = Color(0.572549, 0.776471, 0.956863, 1)
+light_energy = 0.0
+
+[node name="SkyDome" type="Node" parent="Sky3D" unique_id=1671972001]
+script = ExtResource("19_bfiwv")
+sun_azimuth = -1.6072471
+sun_altitude = -2.8598094
+moon_azimuth = -4.584157
+moon_altitude = -1.720989
+wind_direction = 2.35619451204804
+
+[node name="TimeOfDay" type="Node" parent="Sky3D" unique_id=1228880485]
+script = ExtResource("20_qpao4")
+editor_time_enabled = false
+game_time_enabled = false
+dome_path = NodePath("../SkyDome")
+current_time = 1.5
+day = 18
+month = 11
+year = 2026
+latitude = 0.3386
+longitude = -1.73
+utc = -6.0

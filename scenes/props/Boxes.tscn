@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://bevejm2xcsv3b"]
+
+[ext_resource type="ArrayMesh" uid="uid://bijq7fbwtfe4y" path="res://resources/box.res" id="1_53tah"]
+[ext_resource type="Script" uid="uid://f0glef73q6vo" path="res://scenes/props/box_generator.gd" id="1_vcjp6"]
+[ext_resource type="PackedScene" uid="uid://bkjy1n01go6xw" path="res://scenes/components/box.tscn" id="3_m3nug"]
+[ext_resource type="Material" uid="uid://juebt26gnlys" path="res://assets/materials/cardboard_box.tres" id="4_wnjsi"]
+
+[node name="Boxes" type="Node3D" unique_id=825419822]
+script = ExtResource("1_vcjp6")
+size_presets = PackedVector3Array(0.78, 0.78, 0.78, 1, 1, 1, 1.2, 1.12, 1.18)
+box_mesh = ExtResource("1_53tah")
+box_scene = ExtResource("3_m3nug")
+material_override = ExtResource("4_wnjsi")
+color_palette = PackedColorArray(1, 1, 1, 1, 1.08, 1.02, 0.93, 1, 0.93, 0.87, 0.79, 1, 0.85, 0.78, 0.7, 1, 1.04, 0.95, 0.84, 1)
+product_names = PackedStringArray("Coca-Cola 600 ml", "Sabritas", "Croquetas")

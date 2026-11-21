@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GondolaProduct" format=3 uid="uid://dv71atfur00xk"]
+
+[ext_resource type="Script" uid="uid://dy10r5tow7r3d" path="res://resources/oxxo/gondola_product.gd" id="1_script"]
+[ext_resource type="ArrayMesh" uid="uid://ccojj0jjh2owy" path="res://resources/Coke.res" id="2_mesh"]
+
+[resource]
+resource_name = "Coca-Cola 600 ml"
+script = ExtResource("1_script")
+product_name = "Coca-Cola 600 ml"
+mesh = ExtResource("2_mesh")
+product_scale = 0.047
+column_gap = 0.018
+row_gap = 0.02
+max_rows = 4
+position_jitter = Vector2(0.002, 0.002)
+rotation_jitter_y = 8.0

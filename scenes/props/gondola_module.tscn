@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://bg8y4qqjc2mbe"]
+
+[ext_resource type="ArrayMesh" uid="uid://cpdsu3lb0f6fa" path="res://resources/shelves_gondola.res" id="1_luswn"]
+[ext_resource type="ArrayMesh" uid="uid://dfefmpwifjvgu" path="res://resources/base_gondola.res" id="2_agw2u"]
+
+[node name="GondolaModule" type="Node3D" unique_id=1120412710]
+
+[node name="BaseNegative" type="MeshInstance3D" parent="." unique_id=1190464998]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 1.036719, 0, -0.047695)
+mesh = ExtResource("2_agw2u")
+
+[node name="BasePositive" type="MeshInstance3D" parent="." unique_id=1190464999]
+transform = Transform3D(-1.7, 0, 0, 0, 1.7, 0, 0, 0, -1.7, -1.036719, 0, 0.047695)
+mesh = ExtResource("2_agw2u")
+
+[node name="ShelvesNegative" type="MeshInstance3D" parent="." unique_id=373922696]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 2.604719, -0.088896)
+mesh = ExtResource("1_luswn")
+
+[node name="ShelvesPositive" type="MeshInstance3D" parent="." unique_id=373922697]
+transform = Transform3D(-1.7, 0, 0, 0, 1.7, 0, 0, 0, -1.7, 0, 2.604719, 0.088896)
+mesh = ExtResource("1_luswn")

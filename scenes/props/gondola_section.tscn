@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3 uid="uid://eq7st5vsqup2"]
+
+[ext_resource type="Script" uid="uid://bd5v85kphdgj5" path="res://core/props/shelf_section.gd" id="1_section"]
+[ext_resource type="Script" uid="uid://b1bhf82bqw860" path="res://core/interactables/interact_maker.gd" id="2_maker"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_area"]
+size = Vector3(1.08, 1.8, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_maker"]
+size = Vector3(1.04, 1.58, 0.44)
+
+[node name="GondolaSection" type="Area3D" node_paths=PackedStringArray("interact_body")]
+script = ExtResource("1_section")
+interact_body = NodePath("InteractMaker")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_area")
+
+[node name="InteractMaker" type="StaticBody3D" parent="." node_paths=PackedStringArray("interactable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+script = ExtResource("2_maker")
+interactable = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractMaker"]
+shape = SubResource("BoxShape3D_maker")

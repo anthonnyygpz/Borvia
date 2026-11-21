@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://bkjy1n01go6xw"]
 
-[ext_resource type="ArrayMesh" uid="uid://7mebvcacp4o3" path="res://resources/oxxo/box.res" id="1_m8p8s"]
-[ext_resource type="Script" path="res://scenes/components/box.gd" id="2_box"]
-[ext_resource type="Script" path="res://scenes/components/box_interactable.gd" id="3_interactable"]
+[ext_resource type="Material" uid="uid://juebt26gnlys" path="res://assets/materials/cardboard_box.tres" id="2_ail4d"]
+[ext_resource type="Script" uid="uid://yppg6ce82c6j" path="res://scenes/components/box.gd" id="2_box"]
+[ext_resource type="ArrayMesh" uid="uid://bijq7fbwtfe4y" path="res://resources/box.res" id="3_7gq1y"]
+[ext_resource type="Script" uid="uid://cgk06xhbdm17w" path="res://scenes/components/box_interactable.gd" id="3_interactable"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_315le"]
 size = Vector3(0.8091934, 0.83195806, 0.8091934)
@@ -14,7 +15,9 @@ size = Vector3(1.6, 1.6, 1.6)
 script = ExtResource("2_box")
 
 [node name="Box" type="MeshInstance3D" parent="." unique_id=1574646607]
-mesh = ExtResource("1_m8p8s")
+transform = Transform3D(0.4045967, 0, 0, 0, 0.3925351, 0, 0, 0, 0.4045967, 0.4045967, -0.4045967, 0.4045967)
+material_override = ExtResource("2_ail4d")
+mesh = ExtResource("3_7gq1y")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2050018939]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.011382341, 0)
@@ -28,7 +31,6 @@ double_sided = false
 modulate = Color(0.1, 0.1, 0.1, 1)
 outline_modulate = Color(1, 1, 1, 0.95)
 font_size = 48
-outline_size = 12
 autowrap_mode = 2
 width = 240.0
 
@@ -40,7 +42,6 @@ double_sided = false
 modulate = Color(0.1, 0.1, 0.1, 1)
 outline_modulate = Color(1, 1, 1, 0.95)
 font_size = 48
-outline_size = 12
 autowrap_mode = 2
 width = 240.0
 
@@ -52,7 +53,6 @@ double_sided = false
 modulate = Color(0.1, 0.1, 0.1, 1)
 outline_modulate = Color(1, 1, 1, 0.95)
 font_size = 48
-outline_size = 12
 autowrap_mode = 2
 width = 240.0
 
@@ -64,7 +64,6 @@ double_sided = false
 modulate = Color(0.1, 0.1, 0.1, 1)
 outline_modulate = Color(1, 1, 1, 0.95)
 font_size = 48
-outline_size = 12
 autowrap_mode = 2
 width = 240.0
 

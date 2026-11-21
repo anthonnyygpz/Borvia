@@ -41,14 +41,14 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "meshes": {
-"Box_Cube_003": {
+"Box_Cube": {
 "generate/lightmap_uv": 0,
 "generate/lods": 0,
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/oxxo/box.res",
-"save_to_file/path": "uid://7mebvcacp4o3"
+"save_to_file/fallback_path": "res://resources/box.res",
+"save_to_file/path": "uid://tvfk7wlr306e"
 }
 }
 }

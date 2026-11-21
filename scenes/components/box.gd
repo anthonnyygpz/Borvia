@@ -7,8 +7,14 @@ extends StaticBody3D
 		product_name = value
 		_update_labels()
 		_update_interactable()
-@export var box_capacity: int = 24
-@export var current_units: int = 24
+@export var box_capacity: int = 24:
+	set(value):
+		box_capacity = maxi(value, 1)
+		_update_labels()
+@export var current_units: int = 24:
+	set(value):
+		current_units = clampi(value, 0, maxi(box_capacity, 1))
+		_update_labels()
 
 @onready var label_front: Label3D = get_node_or_null("LabelFront")
 @onready var label_back: Label3D = get_node_or_null("LabelBack")
