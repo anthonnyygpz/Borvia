@@ -11,6 +11,5 @@ mesh = ExtResource("2_mesh")
 product_scale = 1.0
 column_gap = 0.022
 row_gap = 0.035
-max_rows = 5
 position_jitter = Vector2(0.004, 0.004)
 rotation_jitter_y = 4.5

@@ -6,6 +6,8 @@ extends Interactable
 @export var current_stock: int = -1
 @export var shelf_filler: ShelfFiller
 @export var bay_index: int = 0
+@export var interaction_enabled: bool = true
+@export var allow_free_pickup: bool = false
 
 
 func _ready() -> void:
@@ -29,6 +31,12 @@ func set_looking(looking: bool, player: Node3D = null) -> void:
 	if looking and player:
 		_update_prompt_for_player(player)
 	super.set_looking(looking, player)
+
+
+func can_interact_with(collider: Node) -> bool:
+	if not interaction_enabled:
+		return false
+	return super.can_interact_with(collider)
 
 
 func _update_visuals() -> void:
@@ -67,12 +75,14 @@ func _resolve_needed_order_key() -> String:
 
 
 func _is_product_needed() -> bool:
+	if allow_free_pickup:
+		return true
 	return not _resolve_needed_order_key().is_empty()
 
 
 func _update_prompt_for_player(player: Node3D) -> void:
-	var held: String = player.get("held_box_product") if "held_box_product" in player else ""
-	var held_units: int = player.get("held_box_units") if "held_box_units" in player else 0
+	var held: String = player.get("held_box_product") if (player != null and "held_box_product" in player) else ""
+	var held_units: int = player.get("held_box_units") if (player != null and "held_box_units" in player) else 0
 	if _matches_product(held, product_name):
 		if current_stock < max_stock:
 			if held_units > 0:
@@ -120,10 +130,12 @@ func refill(amount: int = -1) -> void:
 
 
 func interact(player: Node3D) -> void:
+	if not interaction_enabled:
+		return
 	if not player_in_range and not player_looking:
 		return
 
-	var held: String = player.get("held_box_product") if "held_box_product" in player else ""
+	var held: String = player.get("held_box_product") if (player != null and "held_box_product" in player) else ""
 	if _matches_product(held, product_name):
 		if current_stock < max_stock:
 			var needed: int = max_stock - current_stock
@@ -140,15 +152,24 @@ func interact(player: Node3D) -> void:
 				interaction_executed.emit(player)
 		return
 
-	var order_key: String = _resolve_needed_order_key()
-	if order_key.is_empty() or current_stock <= 0:
+	if current_stock <= 0:
 		return
 
-	if OrderManager.instance:
-		var collected: bool = OrderManager.instance.collect_product(order_key)
-		if collected:
-			current_stock -= 1
-			_update_visuals()
+	var order_key: String = _resolve_needed_order_key()
+	var collected: bool = false
+	if not order_key.is_empty() and OrderManager.instance:
+		collected = OrderManager.instance.collect_product(order_key)
+	elif allow_free_pickup:
+		collected = true
+		if player != null and player.has_method("play_interact_sound"):
+			player.call("play_interact_sound")
+
+	if collected:
+		current_stock -= 1
+		_update_visuals()
+		if player != null:
 			_update_prompt_for_player(player)
-			_update_prompt()
-			interaction_executed.emit(player)
+		else:
+			_update_prompt_text()
+		_update_prompt()
+		interaction_executed.emit(player)

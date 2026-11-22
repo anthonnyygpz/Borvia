@@ -83,6 +83,14 @@ const COLLISION_Z := 0.0
 		levels_per_product = next
 		_request_rebuild()
 
+@export_range(1, 16, 1) var rows_per_shelf: int = 2:
+	set(value):
+		var next: int = clampi(value, 1, 16)
+		if rows_per_shelf == next:
+			return
+		rows_per_shelf = next
+		_request_rebuild()
+
 @export var offset_negative_face: bool = true:
 	set(value):
 		if offset_negative_face == value:
@@ -181,7 +189,7 @@ const COLLISION_Z := 0.0
 			_grow_faces()
 		_request_rebuild()
 
-@export_range(0.0, 1.0, 0.05) var initial_stock_ratio: float = 0.5:
+@export_range(0.0, 1.0, 0.05) var initial_stock_ratio: float = 1.0:
 	set(value):
 		var next: float = clampf(value, 0.0, 1.0)
 		if is_equal_approx(initial_stock_ratio, next):
@@ -541,6 +549,8 @@ func _get_or_create_filler(
 	filler.jitter_seed = _effective_seed()
 	filler.begin_batch()
 	filler.apply_product(product)
+	filler.max_columns = 0
+	filler.max_rows = 2 if rows_per_shelf <= 0 else maxi(rows_per_shelf, 1)
 	_generated.add_child(filler)
 	fillers[product] = filler
 	return filler
