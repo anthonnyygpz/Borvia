@@ -1,6 +1,15 @@
 class_name PosTerminal
 extends StaticBody3D
 
+signal anomalous_order_violated
+
+const ANOMALOUS_ITEMS: Array[String] = [
+	"CARNE CRUDA",
+	"NO LO MIRES",
+	"SAL DE AHÍ",
+	"NO ES HUMANO",
+]
+
 @onready var interactable: Interactable = $Interactable
 @onready var screen_viewport: SubViewport = $ScreenViewport
 @onready var display_quad: MeshInstance3D = $ScreenPivot/DisplayQuad
@@ -13,8 +22,15 @@ extends StaticBody3D
 @onready var label_empty: Label = $ScreenViewport/ScreenUI/Margin/VBox/ItemsBox/LabelEmpty
 @onready var label_total: Label = $ScreenViewport/ScreenUI/Margin/VBox/TotalBar/HBoxTotal/LabelTotalValue
 
+var is_anomalous_order: bool = false
 var _laser_mat: StandardMaterial3D = null
 var _flash_tween: Tween = null
+
+
+func set_anomalous(active: bool) -> void:
+	is_anomalous_order = active
+	_refresh_screen()
+	_refresh_prompt()
 
 
 func _ready() -> void:
@@ -83,6 +99,9 @@ func _on_payment_collected(_amount: int) -> void:
 
 
 func _on_order_delivered() -> void:
+	if is_anomalous_order:
+		is_anomalous_order = false
+		anomalous_order_violated.emit()
 	_refresh_screen()
 	_refresh_prompt()
 
@@ -98,7 +117,7 @@ func _on_interacted(_player: Node3D) -> void:
 
 func _play_scan_feedback() -> void:
 	if audio_beep and audio_beep.stream:
-		audio_beep.pitch_scale = randf_range(0.98, 1.03)
+		audio_beep.pitch_scale = randf_range(0.42, 0.56) if is_anomalous_order else randf_range(0.98, 1.03)
 		audio_beep.play()
 
 	if _flash_tween and _flash_tween.is_valid():
@@ -156,6 +175,7 @@ func _refresh_screen() -> void:
 		return
 
 	var has_scanned: bool = false
+	var row_idx: int = 0
 	for product: String in om.scanned_counts:
 		var count: int = om.scanned_counts[product]
 		if count <= 0:
@@ -163,12 +183,27 @@ func _refresh_screen() -> void:
 		has_scanned = true
 		var unit_price: int = om.get_product_price(product)
 		var subtotal: int = count * unit_price
-		items_box.add_child(_make_screen_row(product, count, subtotal))
+		if is_anomalous_order:
+			var fake_name: String = ANOMALOUS_ITEMS[row_idx % ANOMALOUS_ITEMS.size()]
+			items_box.add_child(_make_screen_row(fake_name, count, 666, true))
+		else:
+			items_box.add_child(_make_screen_row(product, count, subtotal, false))
+		row_idx += 1
+
+	if is_anomalous_order and not has_scanned:
+		items_box.add_child(_make_screen_row("ERROR // NO ES HUMANO", 1, 666, true))
+		has_scanned = true
 
 	if label_empty:
 		label_empty.visible = not has_scanned
 		if not has_scanned:
 			label_empty.text = "Pasa los productos por el escáner..."
+
+	if is_anomalous_order:
+		label_total.text = "$666.00"
+		label_status.text = "NO ES UN CLIENTE"
+		label_status.add_theme_color_override("font_color", Color(0.98, 0.14, 0.14))
+		return
 
 	label_total.text = "$%d.00" % om.get_scanned_total()
 
@@ -183,19 +218,25 @@ func _refresh_screen() -> void:
 		label_status.add_theme_color_override("font_color", Color(0.95, 0.74, 0.34))
 
 
-func _make_screen_row(product: String, count: int, subtotal: int) -> HBoxContainer:
+func _make_screen_row(product: String, count: int, subtotal: int, anomalous: bool = false) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	var lbl_name := Label.new()
 	lbl_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl_name.text = "%dx  %s" % [count, product]
 	lbl_name.add_theme_font_size_override("font_size", 22)
-	lbl_name.add_theme_color_override("font_color", Color(0.88, 0.94, 0.9))
+	lbl_name.add_theme_color_override(
+		"font_color",
+		Color(0.98, 0.22, 0.22) if anomalous else Color(0.88, 0.94, 0.9)
+	)
 	row.add_child(lbl_name)
 
 	var lbl_price := Label.new()
 	lbl_price.text = "$%d" % subtotal
 	lbl_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lbl_price.add_theme_font_size_override("font_size", 22)
-	lbl_price.add_theme_color_override("font_color", Color(0.55, 0.92, 0.65))
+	lbl_price.add_theme_color_override(
+		"font_color",
+		Color(0.98, 0.16, 0.16) if anomalous else Color(0.55, 0.92, 0.65)
+	)
 	row.add_child(lbl_price)
 	return row

@@ -53,12 +53,15 @@ func _build_buttons() -> void:
 	for child: Node in buttons_box.get_children():
 		child.queue_free()
 
-	_add_action_button("Pasos detrás del jugador", _trigger_stalker_footsteps)
-	_add_action_button("Detener pasos detrás", _stop_stalker_footsteps)
-	_add_action_button("Agua en baño (Normal — cerrar llave)", _trigger_bathroom_water_normal)
-	_add_action_button("Agua en baño (Trampa — luz apagada)", _trigger_bathroom_water_trap)
+	_add_action_button("Regla #1: Agua en baño (Normal)", _trigger_bathroom_water_normal)
+	_add_action_button("Regla #1: Agua en baño (Trampa luz)", _trigger_bathroom_water_trap)
 	_add_action_button("Detener evento de baño", _stop_bathroom_water)
-	_add_action_button("Cliente anómalo (susurros + ojos rojos)", _trigger_anomalous_buyer)
+	_add_action_button("Regla #2: Caja POS anómala", _trigger_pos_anomaly)
+	_add_action_button("Regla #3: Cafetera embrujada", _trigger_coffee_haunt)
+	_add_action_button("Regla #4: Llamada falsa del gerente", _trigger_fake_call)
+	_add_action_button("Regla #5: Microondas embrujado", _trigger_microwave_haunt)
+	_add_action_button("Regla #6: Pasos detrás del jugador", _trigger_stalker_footsteps)
+	_add_action_button("Detener pasos detrás", _stop_stalker_footsteps)
 	_add_action_button("Restaurar cliente normal", _restore_normal_buyer)
 	_add_action_button("Parpadeo de todas las luces", _trigger_all_lights_flicker)
 	_add_action_button("Abrir refrigeradores aleatorios", _trigger_fridge_ghost)
@@ -128,6 +131,46 @@ func _stop_bathroom_water() -> void:
 		return
 	ev.stop_event()
 	_set_status("Evento de baño detenido y luces restauradas.")
+
+
+func _trigger_pos_anomaly() -> void:
+	var ev: StoreRulesEvents = _find_node_of_type("StoreRulesEvents") as StoreRulesEvents
+	if ev == null:
+		_set_status("No se encontró StoreRulesEvents en la escena.")
+		return
+	ev.trigger_pos_anomaly()
+	_set_status("Regla #2 activa: Caja POS anómala + cliente anómalo.")
+	_set_open(false)
+
+
+func _trigger_coffee_haunt() -> void:
+	var ev: StoreRulesEvents = _find_node_of_type("StoreRulesEvents") as StoreRulesEvents
+	if ev == null:
+		_set_status("No se encontró StoreRulesEvents en la escena.")
+		return
+	ev.trigger_coffee_haunt()
+	_set_status("Regla #3 activa: La cafetera empezó a hervir sola.")
+	_set_open(false)
+
+
+func _trigger_fake_call() -> void:
+	var ev: StoreRulesEvents = _find_node_of_type("StoreRulesEvents") as StoreRulesEvents
+	if ev == null:
+		_set_status("No se encontró StoreRulesEvents en la escena.")
+		return
+	ev.trigger_fake_manager_call()
+	_set_status("Regla #4 activa: Llamada falsa del gerente ([C] Contestar / Ignorar).")
+	_set_open(false)
+
+
+func _trigger_microwave_haunt() -> void:
+	var ev: StoreRulesEvents = _find_node_of_type("StoreRulesEvents") as StoreRulesEvents
+	if ev == null:
+		_set_status("No se encontró StoreRulesEvents en la escena.")
+		return
+	ev.trigger_microwave_haunt()
+	_set_status("Regla #5 activa: Microondas encendido solo con brillo rojo.")
+	_set_open(false)
 
 
 func _trigger_anomalous_buyer() -> void:
