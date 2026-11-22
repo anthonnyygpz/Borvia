@@ -30,7 +30,7 @@ const INTRO_LINES: Array[Dictionary] = [
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Usa tu linterna y vete al almacén, hasta la sala de los racks. Ahí está la palanca de luz en la pared.",
+		"text": "Usa tu linterna y vete al almacén. Ahí está la palanca de luz en la pared.",
 	},
 	{
 		"speaker": "TÚ",
@@ -190,7 +190,7 @@ func _end_dialogue() -> void:
 	tween.tween_callback(func() -> void: dialogue_panel.visible = false)
 
 	if not _lights_already_on and (power_lever == null or not power_lever.is_power_on):
-		label_objective.text = "OBJETIVO: Enciende las luces en el almacén (sala de racks)"
+		label_objective.text = "OBJETIVO: Enciende las luces en el almacén"
 		objective_panel.visible = true
 		_fade_control(objective_panel, 1.0, 0.35)
 
