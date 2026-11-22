@@ -5,8 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://eq7st5vsqup2" path="res://scenes/props/gondola/gondola_section.tscn" id="3_section"]
 [ext_resource type="ArrayMesh" uid="uid://fubkk7u424eq" path="res://resources/meshes/border_gondola.res" id="4_wall"]
 [ext_resource type="Script" uid="uid://dy10r5tow7r3d" path="res://core/props/gondola_product.gd" id="5_product"]
-[ext_resource type="Resource" uid="uid://82xjv4w1xx61" path="res://resources/oxxo/products/cheetos_flamming.tres" id="6_cheetos"]
-[ext_resource type="Resource" uid="uid://dv71atfur00xk" path="res://resources/oxxo/products/coca_cola_600_ml.tres" id="7_coke"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/cheetos_flamming.res" id="6_cheetos"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/coca_cola_600_ml.res" id="7_coke"]
 
 [node name="LineGondola" type="StaticBody3D" unique_id=1297624832]
 script = ExtResource("1_script")
