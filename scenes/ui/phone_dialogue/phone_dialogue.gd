@@ -40,12 +40,12 @@ const INTRO_LINES: Array[Dictionary] = [
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Lo de siempre: surte la mercancía, atiende por la ventanilla cuando abras el letrero... y lee bien la nota de reglas en el mostrador.",
+		"text": "Lo de siempre: surte los estantes, voltea el letrero a abierto y atiende a todos los que lleguen a la ventanilla.",
 	},
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Si notas algo raro después de medianoche, no te hagas el valiente. Sube la luz primero y nos vemos en la mañana.",
+		"text": "La tienda es vieja, así que no le hagas caso si escuchas ruidos raros. Sube la luz, quédate hasta las seis y nos vemos en la mañana.",
 	},
 	{
 		"speaker": "TÚ",
