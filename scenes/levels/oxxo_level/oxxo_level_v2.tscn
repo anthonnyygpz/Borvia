@@ -12,7 +12,7 @@
 [ext_resource type="Script" uid="uid://dy10r5tow7r3d" path="res://resources/oxxo/gondola_product.gd" id="6_qsbtu"]
 [ext_resource type="ArrayMesh" uid="uid://bfk5sdt1chlfv" path="res://resources/bar_line.res" id="7_1a0d7"]
 [ext_resource type="Resource" uid="uid://82xjv4w1xx61" path="res://resources/oxxo/products/cheetos_flamming.tres" id="7_i7v24"]
-[ext_resource type="AudioStream" uid="uid://dx3nub0yb8o5c" path="res://assets/audio/enviroment/ambient-sounds.ogg" id="7_u2y1c"]
+[ext_resource type="AudioStream" uid="uid://b74a1gc4w2r0" path="res://assets/audio/ambient_store_loop.ogg" id="7_u2y1c"]
 [ext_resource type="Resource" uid="uid://dv71atfur00xk" path="res://resources/oxxo/products/coca_cola_600_ml.tres" id="8_pw6pt"]
 [ext_resource type="PackedScene" uid="uid://d3extflood001" path="res://scenes/components/exterior_floodlight/exterior_floodlight.tscn" id="8_w8500"]
 [ext_resource type="PackedScene" uid="uid://cxmd781vjv6qb" path="res://entities/player/player.tscn" id="10_2cqn6"]
@@ -42,6 +42,14 @@
 [ext_resource type="PackedScene" uid="uid://nxt1q2yqtv1v" path="res://entities/buyer/buyer.tscn" id="40_xlca2"]
 [ext_resource type="Resource" path="res://resources/orders/oxxo_catalog.tres" id="41_hwkg3"]
 [ext_resource type="PackedScene" path="res://scenes/props/open_sign/open_sign.tscn" id="42_open_sign"]
+[ext_resource type="Script" uid="uid://4shm4fu2y7an" path="res://core/horror/stalker_footsteps_event.gd" id="43_hwkg3"]
+[ext_resource type="AudioStream" uid="uid://c0t8khtbh61j1" path="res://assets/audio/footstep_sneaker.wav" id="44_7lfq4"]
+[ext_resource type="PackedScene" uid="uid://d3devmenu001" path="res://scenes/ui/dev_event_menu/dev_event_menu.tscn" id="45_7lfq4"]
+[ext_resource type="Script" uid="uid://4pr480xyy8mn" path="res://core/horror/bathroom_water_event.gd" id="46_tggsn"]
+[ext_resource type="AudioStream" path="res://assets/audio/hallway_whispers.wav" id="47_7kl7k"]
+[ext_resource type="AudioStream" uid="uid://d1e32uujeyoxm" path="res://assets/audio/glass_knock.wav" id="48_bc5bd"]
+[ext_resource type="AudioStream" uid="uid://cgdc15blp3j8e" path="res://assets/audio/footsteps_back.wav" id="49_6kid3"]
+[ext_resource type="AudioStream" uid="uid://dm31oc5khrllu" path="res://assets/audio/rule_failure.wav" id="50_3hn2d"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2y1c"]
 albedo_color = Color(0.12, 0.12, 0.12, 1)
@@ -123,8 +131,8 @@ shader_parameter/cirrus_absorption = 2.0
 shader_parameter/cirrus_sky_tint_fade = 0.5
 shader_parameter/cirrus_size = 1.0
 shader_parameter/cirrus_uv = Vector2(0.16, 0.11)
-shader_parameter/cirrus_position1 = Vector2(0.603591, 0.603591)
-shader_parameter/cirrus_position2 = Vector2(0.603591, 0.603591)
+shader_parameter/cirrus_position1 = Vector2(0.2840054, 0.2840054)
+shader_parameter/cirrus_position2 = Vector2(0.2840054, 0.2840054)
 shader_parameter/cirrus_texture = ExtResource("12_oo87l")
 shader_parameter/cumulus_visible = true
 shader_parameter/cumulus_intensity = 0.6
@@ -134,7 +142,7 @@ shader_parameter/cumulus_absorption = 2.0
 shader_parameter/cumulus_noise_freq = 2.7
 shader_parameter/cumulus_sky_tint_fade = 0.0
 shader_parameter/cumulus_size = 0.5
-shader_parameter/cumulus_position = Vector2(8.0174055, 8.0174055)
+shader_parameter/cumulus_position = Vector2(1.4199593, 1.4199593)
 shader_parameter/cumulus_texture = ExtResource("13_nc0g7")
 shader_parameter/cumulus_partial_mie_phase = Vector3(0.957564, 1.042436, 0.412)
 shader_parameter/cumulus_mie_intensity = 1.0
@@ -295,13 +303,6 @@ omni_base_energy = 0.12
 min_flicker_interval = 1.2
 max_flicker_interval = 4.5
 subtle_pulse_strength = 0.09
-
-[node name="AudioPlayerStorageBuzz" type="AudioStreamPlayer3D" parent="Arquitecture/LigthPanels/LigthPanel7" unique_id=593767806]
-stream = ExtResource("7_u2y1c")
-volume_db = -10.0
-pitch_scale = 0.75
-autoplay = true
-max_distance = 10.5
 
 [node name="LigthPanelAisleAisle" parent="Arquitecture/LigthPanels" unique_id=1413012712 instance=ExtResource("5_nc0g7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.995713, 2.9881783, -6.988934)
@@ -487,6 +488,16 @@ allow_free_pickup = true
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 10.950001, 0, -5.85)
 allow_free_pickup = true
 
+[node name="AudioFridgesHum" type="AudioStreamPlayer3D" parent="Props/Fridges" unique_id=593767806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.85, 1.3, -5.5)
+stream = ExtResource("7_u2y1c")
+volume_db = -18.0
+unit_size = 2.5
+pitch_scale = 0.78
+autoplay = true
+max_distance = 9.0
+bus = &"SFX"
+
 [node name="Toilet" parent="Props" unique_id=2145505040 instance=ExtResource("17_q7ull")]
 transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 13.78, 0, -7.08)
 
@@ -591,6 +602,22 @@ min_wait_time_at_start = 3.0
 max_wait_time_at_start = 10.0
 target_door = NodePath("../Arquitecture/Doors/DoubleDoor")
 custom_waypoints = Array[Vector3]([Vector3(600.5, 102.45, 358.8), Vector3(600.5, 102.45, 354.05), Vector3(600.5, 102.45, 358.8), Vector3(610, 102.45, 360.5)])
+
+[node name="StalkerFootstepsEvent" type="Node3D" parent="." unique_id=1393290236]
+script = ExtResource("43_hwkg3")
+footstep_sound = ExtResource("44_7lfq4")
+
+[node name="DevEventMenu" parent="." unique_id=1331713336 instance=ExtResource("45_7lfq4")]
+
+[node name="BathroomWaterEvent" type="Node3D" parent="." unique_id=1910622458 node_paths=PackedStringArray("bathroom_sink", "hallway_lights", "architecture_root")]
+script = ExtResource("46_tggsn")
+bathroom_sink = NodePath("../Props/BathroomSink")
+hallway_lights = [NodePath("../Arquitecture/LigthPanels/LigthPanelAisleAisle"), NodePath("../Arquitecture/LigthPanels/LigthPanelAisle2")]
+architecture_root = NodePath("../Arquitecture")
+whisper_sound = ExtResource("47_7kl7k")
+weird_knock_sound = ExtResource("48_bc5bd")
+weird_step_sound = ExtResource("49_6kid3")
+rule_failure_sound = ExtResource("50_3hn2d")
 
 [connection signal="order_completed" from="Buyer" to="UI/OrderList" method="hide_order"]
 [connection signal="order_requested" from="Buyer" to="OrderManager" method="start_order"]
