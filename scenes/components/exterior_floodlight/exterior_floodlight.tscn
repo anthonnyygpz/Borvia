@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://d3extflood001"]
+
+[sub_resource type="StandardMaterial3D" id="MatHousing"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+metallic = 0.55
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="MatDiffuser"]
+albedo_color = Color(1, 0.94, 0.82, 1)
+roughness = 0.25
+emission_enabled = true
+emission = Color(1, 0.88, 0.68, 1)
+emission_energy_multiplier = 3.2
+
+[sub_resource type="BoxMesh" id="BoxMount"]
+size = Vector3(0.42, 0.1, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxHood"]
+size = Vector3(0.46, 0.07, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxDiffuser"]
+size = Vector3(0.38, 0.02, 0.16)
+
+[node name="ExteriorFloodlight" type="Node3D"]
+
+[node name="FixtureMount" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+material_override = SubResource("MatHousing")
+cast_shadow = 0
+mesh = SubResource("BoxMount")
+
+[node name="FixtureHood" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 0.02, 0.14)
+material_override = SubResource("MatHousing")
+cast_shadow = 0
+mesh = SubResource("BoxHood")
+
+[node name="FixtureGlass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, -0.015, 0.15)
+material_override = SubResource("MatDiffuser")
+cast_shadow = 0
+mesh = SubResource("BoxDiffuser")
+
+[node name="EntranceSpotLight" type="SpotLight3D" parent="."]
+transform = Transform3D(-1, 0, -8.742278e-08, -6.496787e-08, 0.6691306, 0.7431448, 5.849725e-08, 0.7431448, -0.6691306, 0, -0.06, 0.2)
+light_color = Color(1, 0.88, 0.68, 1)
+light_energy = 8.0
+light_specular = 0.55
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_blur = 1.6
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_shadow = 26.0
+spot_range = 17.0
+spot_attenuation = 1.05
+spot_angle = 60.0
+spot_angle_attenuation = 0.62
+
+[node name="EntranceSpill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0.45)
+light_color = Color(1, 0.86, 0.65, 1)
+light_energy = 1.35
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+omni_range = 5.0
+omni_attenuation = 1.3
