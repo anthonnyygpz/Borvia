@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://baclylwsfja1g" path="res://core/interactables/sound_component.gd" id="6_sound"]
 [ext_resource type="AudioStream" uid="uid://dybkcraxdahms" path="res://assets/audio/door_fridge_open.wav" id="7_open"]
 [ext_resource type="AudioStream" uid="uid://xm0ygm7i21qm" path="res://assets/audio/door_fridge_close.wav" id="8_close"]
-[ext_resource type="ArrayMesh" uid="uid://2l64xwb7eoaj" path="res://resources/RefrigeratorShelf.res" id="8_ps3do"]
+[ext_resource type="ArrayMesh" path="res://resources/shelf_fridge.res" id="8_ps3do"]
 [ext_resource type="Script" uid="uid://cabr6xg4y6udw" path="res://core/props/shelf_filler.gd" id="9_shelf"]
 [ext_resource type="ArrayMesh" path="res://resources/coke.res" id="10_coke"]
 [ext_resource type="Script" path="res://core/interactables/interact_maker.gd" id="11_maker"]
