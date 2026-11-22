@@ -8,8 +8,8 @@ signal power_cut
 @export var allow_toggle: bool = false
 @export var lights_container: Node3D
 @export var controlled_lights: Array[LightPanel] = []
-@export var lever_up_angle: float = 42.0
-@export var lever_down_angle: float = -42.0
+@export var lever_up_angle: float = -38.0
+@export var lever_down_angle: float = 38.0
 
 @onready var lever_pivot: Node3D = $LeverPivot
 @onready var status_led: MeshInstance3D = $StatusLed
@@ -90,8 +90,8 @@ func _apply_visual_state(animate: bool) -> void:
 		led_light.light_energy = 0.3 if is_power_on else 0.8
 
 	if status_label:
-		status_label.text = "ENERGÍA ACTIVA" if is_power_on else "FALLA DE ENERGÍA"
-		status_label.modulate = Color(0.2, 0.95, 0.3) if is_power_on else Color(1.0, 0.2, 0.2)
+		status_label.text = "ACTIVO" if is_power_on else "APAGADO"
+		status_label.modulate = Color(0.35, 0.9, 0.42) if is_power_on else Color(0.95, 0.3, 0.28)
 
 	if interactable:
 		if allow_toggle:
