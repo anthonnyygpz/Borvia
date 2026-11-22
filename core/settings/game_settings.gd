@@ -28,6 +28,93 @@ const WINDOW_MODE_NAMES: Array[String] = [
 	"Pantalla Completa Exclusiva"
 ]
 
+const GRAPHICS_PRESET_CUSTOM: int = 4
+
+const GRAPHICS_PRESET_NAMES: Array[String] = [
+	"Bajo",
+	"Medio",
+	"Alto",
+	"Ultra",
+	"Personalizado"
+]
+
+const MSAA_NAMES: Array[String] = [
+	"Desactivado",
+	"2x",
+	"4x",
+	"8x"
+]
+
+const SHADOW_QUALITY_NAMES: Array[String] = [
+	"Baja",
+	"Media",
+	"Alta",
+	"Ultra"
+]
+
+const TERRAIN_QUALITY_NAMES: Array[String] = [
+	"Bajo",
+	"Medio",
+	"Alto",
+	"Ultra"
+]
+
+const FPS_LIMIT_VALUES: Array[int] = [0, 30, 60, 120, 144]
+
+const FPS_LIMIT_NAMES: Array[String] = [
+	"Sin límite",
+	"30 FPS",
+	"60 FPS",
+	"120 FPS",
+	"144 FPS"
+]
+
+const SHADOW_ATLAS_SIZES: Array[int] = [1024, 2048, 2048, 4096]
+const SHADOW_FILTER_QUALITIES: Array[RenderingServer.ShadowQuality] = [
+	RenderingServer.SHADOW_QUALITY_HARD,
+	RenderingServer.SHADOW_QUALITY_SOFT_LOW,
+	RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM,
+	RenderingServer.SHADOW_QUALITY_SOFT_HIGH
+]
+const TERRAIN_TESSELLATION_LEVELS: Array[int] = [0, 1, 2, 3]
+const TERRAIN_MESH_SIZES: Array[int] = [48, 64, 80, 96]
+const MESH_LOD_THRESHOLDS: Array[float] = [4.0, 2.5, 1.5, 1.0]
+
+const GRAPHICS_PRESETS: Array[Dictionary] = [
+	{
+		"render_scale": 0.75,
+		"msaa_index": 0,
+		"shadow_quality": 0,
+		"terrain_quality": 0,
+		"glow_enabled": false,
+		"ssao_enabled": false
+	},
+	{
+		"render_scale": 0.85,
+		"msaa_index": 1,
+		"shadow_quality": 1,
+		"terrain_quality": 1,
+		"glow_enabled": true,
+		"ssao_enabled": false
+	},
+	{
+		"render_scale": 1.0,
+		"msaa_index": 1,
+		"shadow_quality": 2,
+		"terrain_quality": 2,
+		"glow_enabled": true,
+		"ssao_enabled": false
+	},
+	{
+		"render_scale": 1.0,
+		"msaa_index": 2,
+		"shadow_quality": 3,
+		"terrain_quality": 3,
+		"glow_enabled": true,
+		"ssao_enabled": true
+	}
+]
+
 const CONFIGURABLE_ACTIONS: Array[Dictionary] = [
 	{"action": "move_forward", "label": "Mover Adelante", "default": KEY_W},
 	{"action": "move_backward", "label": "Mover Atrás", "default": KEY_S},
@@ -42,6 +129,17 @@ const CONFIGURABLE_ACTIONS: Array[Dictionary] = [
 static var resolution_index: int = 0
 static var window_mode_index: int = 1
 static var vsync_enabled: bool = true
+
+static var graphics_preset: int = GraphicsProfiler.QualityTier.HIGH
+static var render_scale: float = 1.0
+static var msaa_index: int = 1
+static var shadow_quality: int = 2
+static var terrain_quality: int = 2
+static var glow_enabled: bool = true
+static var ssao_enabled: bool = true
+static var fps_limit_index: int = 0
+static var show_fps: bool = false
+static var detected_hardware_summary: String = ""
 
 static var master_volume: float = 0.8
 static var music_volume: float = 0.8
@@ -72,7 +170,102 @@ static func _ensure_custom_actions() -> void:
 
 static func apply_all() -> void:
 	apply_video_settings()
+	apply_graphics_settings()
 	apply_audio_settings()
+
+
+static func apply_graphics_preset(preset_idx: int) -> void:
+	if preset_idx < 0 or preset_idx >= GRAPHICS_PRESETS.size():
+		graphics_preset = GRAPHICS_PRESET_CUSTOM
+		return
+	var preset: Dictionary = GRAPHICS_PRESETS[preset_idx]
+	graphics_preset = preset_idx
+	render_scale = float(preset["render_scale"])
+	msaa_index = int(preset["msaa_index"])
+	shadow_quality = int(preset["shadow_quality"])
+	terrain_quality = int(preset["terrain_quality"])
+	glow_enabled = bool(preset["glow_enabled"])
+	ssao_enabled = bool(preset["ssao_enabled"])
+
+
+static func detect_and_apply_optimal_graphics() -> Dictionary:
+	var profile: Dictionary = GraphicsProfiler.detect_hardware_profile()
+	detected_hardware_summary = String(profile["summary"])
+	apply_graphics_preset(int(profile["tier"]))
+	return profile
+
+
+static func get_hardware_summary() -> String:
+	if detected_hardware_summary.is_empty():
+		var profile: Dictionary = GraphicsProfiler.detect_hardware_profile()
+		detected_hardware_summary = String(profile["summary"])
+	return detected_hardware_summary
+
+
+static func apply_graphics_settings() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+
+	var fps_idx: int = clampi(fps_limit_index, 0, FPS_LIMIT_VALUES.size() - 1)
+	Engine.max_fps = FPS_LIMIT_VALUES[fps_idx]
+
+	var shadow_idx: int = clampi(shadow_quality, 0, SHADOW_ATLAS_SIZES.size() - 1)
+	var atlas_size: int = SHADOW_ATLAS_SIZES[shadow_idx]
+	var filter_quality: RenderingServer.ShadowQuality = SHADOW_FILTER_QUALITIES[shadow_idx]
+	RenderingServer.positional_soft_shadow_filter_set_quality(filter_quality)
+	RenderingServer.directional_soft_shadow_filter_set_quality(filter_quality)
+	RenderingServer.directional_shadow_atlas_set_size(atlas_size, true)
+
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if not tree:
+		return
+
+	var root_vp: Viewport = tree.root
+	if root_vp:
+		root_vp.scaling_3d_scale = clampf(render_scale, 0.5, 1.0)
+		root_vp.msaa_3d = clampi(msaa_index, 0, 3) as Viewport.MSAA
+		root_vp.positional_shadow_atlas_size = atlas_size
+		root_vp.anisotropic_filtering_level = clampi(shadow_idx, 0, 3) as Viewport.AnisotropicFiltering
+		var lod_idx: int = clampi(graphics_preset, 0, MESH_LOD_THRESHOLDS.size() - 1) if graphics_preset < GRAPHICS_PRESET_CUSTOM else shadow_idx
+		root_vp.mesh_lod_threshold = MESH_LOD_THRESHOLDS[lod_idx]
+
+	var scene: Node = tree.current_scene
+	if scene:
+		_apply_scene_graphics(scene)
+
+	apply_fps_overlay()
+
+
+static func apply_fps_overlay() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if not tree or not tree.root:
+		return
+
+	var overlay: FpsOverlay = tree.root.get_node_or_null("FpsOverlay") as FpsOverlay
+	if show_fps:
+		if overlay == null:
+			overlay = FpsOverlay.new()
+			tree.root.add_child.call_deferred(overlay)
+		overlay.visible = true
+	elif overlay != null:
+		overlay.visible = false
+
+
+static func _apply_scene_graphics(root_node: Node) -> void:
+	var terrain_idx: int = clampi(terrain_quality, 0, TERRAIN_TESSELLATION_LEVELS.size() - 1)
+	var stack: Array[Node] = [root_node]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is WorldEnvironment:
+			var env: Environment = (node as WorldEnvironment).environment
+			if env:
+				env.glow_enabled = glow_enabled
+				env.ssao_enabled = ssao_enabled
+		elif node.is_class("Terrain3D"):
+			node.set("tessellation_level", TERRAIN_TESSELLATION_LEVELS[terrain_idx])
+			node.set("mesh_size", TERRAIN_MESH_SIZES[terrain_idx])
+		for child: Node in node.get_children():
+			stack.append(child)
 
 
 static func apply_video_settings() -> void:
@@ -146,6 +339,10 @@ static func reset_to_defaults() -> void:
 	window_mode_index = 1
 	vsync_enabled = true
 
+	detect_and_apply_optimal_graphics()
+	fps_limit_index = 0
+	show_fps = false
+
 	master_volume = 0.8
 	music_volume = 0.8
 	sfx_volume = 0.8
@@ -166,6 +363,16 @@ static func save_settings() -> void:
 	config.set_value("video", "resolution_index", resolution_index)
 	config.set_value("video", "window_mode_index", window_mode_index)
 	config.set_value("video", "vsync_enabled", vsync_enabled)
+
+	config.set_value("graphics", "preset", graphics_preset)
+	config.set_value("graphics", "render_scale", render_scale)
+	config.set_value("graphics", "msaa_index", msaa_index)
+	config.set_value("graphics", "shadow_quality", shadow_quality)
+	config.set_value("graphics", "terrain_quality", terrain_quality)
+	config.set_value("graphics", "glow_enabled", glow_enabled)
+	config.set_value("graphics", "ssao_enabled", ssao_enabled)
+	config.set_value("graphics", "fps_limit_index", fps_limit_index)
+	config.set_value("graphics", "show_fps", show_fps)
 
 	config.set_value("audio", "master_volume", master_volume)
 	config.set_value("audio", "music_volume", music_volume)
@@ -191,6 +398,7 @@ static func load_settings() -> void:
 	var config := ConfigFile.new()
 	var err: Error = config.load(SETTINGS_PATH)
 	if err != OK:
+		detect_and_apply_optimal_graphics()
 		return
 
 	resolution_index = int(config.get_value("video", "resolution_index", 0))
@@ -200,6 +408,19 @@ static func load_settings() -> void:
 	window_mode_index = clampi(window_mode_index, 0, WINDOW_MODES.size() - 1)
 
 	vsync_enabled = bool(config.get_value("video", "vsync_enabled", true))
+
+	if config.has_section("graphics"):
+		graphics_preset = clampi(int(config.get_value("graphics", "preset", GraphicsProfiler.QualityTier.HIGH)), 0, GRAPHICS_PRESET_CUSTOM)
+		render_scale = clampf(float(config.get_value("graphics", "render_scale", 1.0)), 0.5, 1.0)
+		msaa_index = clampi(int(config.get_value("graphics", "msaa_index", 1)), 0, MSAA_NAMES.size() - 1)
+		shadow_quality = clampi(int(config.get_value("graphics", "shadow_quality", 2)), 0, SHADOW_QUALITY_NAMES.size() - 1)
+		terrain_quality = clampi(int(config.get_value("graphics", "terrain_quality", 2)), 0, TERRAIN_QUALITY_NAMES.size() - 1)
+		glow_enabled = bool(config.get_value("graphics", "glow_enabled", true))
+		ssao_enabled = bool(config.get_value("graphics", "ssao_enabled", true))
+		fps_limit_index = clampi(int(config.get_value("graphics", "fps_limit_index", 0)), 0, FPS_LIMIT_VALUES.size() - 1)
+		show_fps = bool(config.get_value("graphics", "show_fps", false))
+	else:
+		detect_and_apply_optimal_graphics()
 
 	master_volume = float(config.get_value("audio", "master_volume", 0.8))
 	music_volume = float(config.get_value("audio", "music_volume", 0.8))
