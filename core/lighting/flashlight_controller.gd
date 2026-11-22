@@ -71,7 +71,7 @@ func _get_owner_horizontal_speed_ratio() -> float:
 	if body == null or not body.is_on_floor():
 		return 0.0
 	var horiz_speed: float = Vector2(body.velocity.x, body.velocity.z).length()
-	return clampf(horiz_speed / 5.0, 0.0, 1.0)
+	return clampf(horiz_speed / 3.2, 0.0, 1.0)
 
 
 func _play_turn_on_ramp() -> void:

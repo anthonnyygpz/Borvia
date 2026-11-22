@@ -1,22 +1,32 @@
 extends CharacterBody3D
 
-const SPEED: float = 5.0
-const RUN_SPEED: float = 7.0
+const SPEED: float = 2.2
+const RUN_SPEED: float = 4.2
+const ACCELERATION: float = 10.0
+const DECELERATION: float = 12.0
 const MOUSE_SENSITIVITY: float = 0.002
 const MAX_PITCH_DEGREES: float = 80.0
 
-const BOB_WALK_FREQ: float = 5.2
-const BOB_RUN_FREQ: float = 7.4
-const BOB_WALK_AMP_Y: float = 0.036
-const BOB_RUN_AMP_Y: float = 0.062
-const BOB_WALK_AMP_X: float = 0.022
-const BOB_RUN_AMP_X: float = 0.04
-const BOB_WALK_ROLL: float = 0.011
-const BOB_RUN_ROLL: float = 0.022
-const STRAFE_TILT: float = 0.016
+const BOB_WALK_FREQ: float = 4.4
+const BOB_RUN_FREQ: float = 6.8
+const BOB_WALK_AMP_Y: float = 0.032
+const BOB_RUN_AMP_Y: float = 0.056
+const BOB_WALK_AMP_X: float = 0.018
+const BOB_RUN_AMP_X: float = 0.034
+const BOB_WALK_ROLL: float = 0.009
+const BOB_RUN_ROLL: float = 0.019
+const STRAFE_TILT: float = 0.014
 const IDLE_BREATH_FREQ: float = 1.6
 const IDLE_BREATH_AMP: float = 0.004
 const BOB_SMOOTH_SPEED: float = 10.0
+
+const BOX_CARRY_SPEED_MULT: float = 0.88
+const BOX_BOB_AMP_X: float = 0.018
+const BOX_BOB_AMP_Y: float = 0.024
+const BOX_RUN_BOB_MULT: float = 1.75
+const BOX_LOOK_SWAY_POS: float = 0.0014
+const BOX_LOOK_SWAY_ROT: float = 0.0022
+const BOX_SWAY_SMOOTH: float = 9.0
 
 @onready var camera: Camera3D = $Camera3D
 @onready var flashlight: SpotLight3D = $Camera3D/Flashlight
@@ -36,7 +46,13 @@ var current_interactable: Interactable = null
 var held_box_product: String = ""
 var held_box_units: int = 0
 var held_box_capacity: int = 24
-var _held_box_default_pos: Vector3 = Vector3(0.26, -0.3, -0.52)
+var _held_box_default_pos: Vector3 = Vector3(0.02, -0.35, -0.54)
+var _held_box_default_rot: Vector3 = Vector3.ZERO
+var _box_look_delta: Vector2 = Vector2.ZERO
+var _box_sway_pos: Vector3 = Vector3.ZERO
+var _box_sway_rot: Vector3 = Vector3.ZERO
+var _box_action_offset: Vector3 = Vector3.ZERO
+var _box_action_tween: Tween = null
 
 var color_normal: Color = Color.WHITE
 var color_interact: Color = Color.RED
@@ -55,10 +71,11 @@ func play_interact_sound(pitch: float = 1.0) -> void:
 func play_held_box_feedback() -> void:
 	if not held_box_node or not held_box_node.visible:
 		return
-	var dip_pos: Vector3 = _held_box_default_pos + Vector3(0.0, -0.04, 0.03)
-	var tween: Tween = create_tween()
-	tween.tween_property(held_box_node, "position", dip_pos, 0.07)
-	tween.tween_property(held_box_node, "position", _held_box_default_pos, 0.1)
+	if _box_action_tween and _box_action_tween.is_valid():
+		_box_action_tween.kill()
+	_box_action_tween = create_tween()
+	_box_action_tween.tween_property(self, "_box_action_offset", Vector3(0.0, -0.05, 0.04), 0.07).set_ease(Tween.EASE_OUT)
+	_box_action_tween.tween_property(self, "_box_action_offset", Vector3.ZERO, 0.14).set_ease(Tween.EASE_IN_OUT)
 
 
 func set_held_box(p_name: String, units: int = 24, capacity: int = 24) -> void:
@@ -71,11 +88,22 @@ func set_held_box(p_name: String, units: int = 24, capacity: int = 24) -> void:
 		if audio_box:
 			audio_box.pitch_scale = 1.05
 			audio_box.play()
-		play_held_box_feedback()
+		if not was_holding:
+			_play_held_box_pickup_anim()
+		else:
+			play_held_box_feedback()
 	elif was_holding:
 		if audio_box:
 			audio_box.pitch_scale = 0.92
 			audio_box.play()
+
+
+func _play_held_box_pickup_anim() -> void:
+	if _box_action_tween and _box_action_tween.is_valid():
+		_box_action_tween.kill()
+	_box_action_offset = Vector3(0.0, -0.22, 0.08)
+	_box_action_tween = create_tween()
+	_box_action_tween.tween_property(self, "_box_action_offset", Vector3.ZERO, 0.24).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 
 
 func use_held_box_units(amount: int) -> int:
@@ -209,6 +237,9 @@ func _ready() -> void:
 	GameSettings.ensure_initialized()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	_camera_base_pos = camera.position
+	if held_box_node:
+		_held_box_default_pos = held_box_node.position
+		_held_box_default_rot = held_box_node.rotation
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -229,6 +260,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var relative := (event as InputEventMouseMotion).relative
+	_box_look_delta += relative
 	var sens: float = GameSettings.mouse_sensitivity
 	var y_dir: float = -1.0 if GameSettings.invert_y else 1.0
 	rotate_y(-relative.x * sens)
@@ -247,18 +279,20 @@ func _physics_process(delta: float) -> void:
 	var direction: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	var is_running: bool = Input.is_action_pressed("run")
-	var current_speed: float = RUN_SPEED if is_running else SPEED
+	var carry_mult: float = BOX_CARRY_SPEED_MULT if not held_box_product.is_empty() else 1.0
+	var target_speed: float = (RUN_SPEED if is_running else SPEED) * carry_mult
+	var target_vx: float = direction.x * target_speed
+	var target_vz: float = direction.z * target_speed
+	var accel_rate: float = ACCELERATION if direction.length_squared() > 0.001 else DECELERATION
+	var blend: float = 1.0 - exp(-accel_rate * delta)
 
-	if direction:
-		velocity.x = direction.x * current_speed
-		velocity.z = direction.z * current_speed
-	else:
-		velocity.x = move_toward(velocity.x, 0.0, current_speed)
-		velocity.z = move_toward(velocity.z, 0.0, current_speed)
+	velocity.x = lerpf(velocity.x, target_vx, blend)
+	velocity.z = lerpf(velocity.z, target_vz, blend)
 
-	var is_moving_on_floor: bool = direction.length_squared() > 0.001 and is_on_floor()
+	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
+	var is_moving_on_floor: bool = horiz_speed > 0.25 and is_on_floor()
 	if is_moving_on_floor:
-		audio_steps.pitch_scale = 1.28 if is_running else 1.0
+		audio_steps.pitch_scale = 1.22 if is_running else 0.92
 		if not audio_steps.playing:
 			audio_steps.play()
 	else:
@@ -266,6 +300,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_update_camera_headbob(delta, input_dir, is_running)
+	_update_held_box_motion(delta, input_dir, is_running)
 
 
 func _update_camera_headbob(delta: float, input_dir: Vector2, is_running: bool) -> void:
@@ -293,3 +328,38 @@ func _update_camera_headbob(delta: float, input_dir: Vector2, is_running: bool) 
 
 	camera.position = camera.position.lerp(target_pos, smooth)
 	camera.rotation.z = lerpf(camera.rotation.z, target_roll, smooth)
+
+
+func _update_held_box_motion(delta: float, input_dir: Vector2, is_running: bool) -> void:
+	if held_box_node == null or not held_box_node.visible:
+		_box_look_delta = Vector2.ZERO
+		return
+
+	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
+	var smooth: float = 1.0 - exp(-BOX_SWAY_SMOOTH * delta)
+	var look_sway_x: float = clampf(-_box_look_delta.x * BOX_LOOK_SWAY_POS, -0.045, 0.045)
+	var look_sway_y: float = clampf(_box_look_delta.y * BOX_LOOK_SWAY_POS, -0.035, 0.035)
+	var look_rot_y: float = clampf(-_box_look_delta.x * BOX_LOOK_SWAY_ROT, -0.1, 0.1)
+	var look_rot_x: float = clampf(-_box_look_delta.y * BOX_LOOK_SWAY_ROT, -0.08, 0.08)
+	_box_look_delta = Vector2.ZERO
+
+	var target_pos: Vector3 = Vector3(look_sway_x, look_sway_y, 0.0)
+	var target_rot: Vector3 = Vector3(look_rot_x, look_rot_y, -input_dir.x * 0.055)
+
+	if is_on_floor() and horiz_speed > 0.2:
+		var speed_factor: float = clampf(horiz_speed / SPEED, 0.0, 1.0)
+		var run_mult: float = BOX_RUN_BOB_MULT if is_running else 1.0
+		var phase: float = _bob_time - 0.35
+		target_pos.x += cos(phase) * BOX_BOB_AMP_X * run_mult * speed_factor
+		target_pos.y += -absf(sin(phase)) * BOX_BOB_AMP_Y * run_mult * speed_factor
+		target_rot.z += cos(phase) * 0.035 * run_mult * speed_factor
+		target_rot.x += sin(phase * 2.0) * 0.02 * run_mult * speed_factor
+	else:
+		target_pos.y += sin(_idle_time) * 0.006
+		target_rot.x += cos(_idle_time) * 0.008
+
+	_box_sway_pos = _box_sway_pos.lerp(target_pos, smooth)
+	_box_sway_rot = _box_sway_rot.lerp(target_rot, smooth)
+
+	held_box_node.position = _held_box_default_pos + _box_sway_pos + _box_action_offset
+	held_box_node.rotation = _held_box_default_rot + _box_sway_rot
