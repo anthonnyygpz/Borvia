@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c841mn1e87mrt"]
 
 [ext_resource type="ArrayMesh" uid="uid://bvvome05jk4de" path="res://resources/oxxo/rack_column.res" id="1_hrn4j"]
-[ext_resource type="Script" uid="uid://c43djpebi33yl" path="res://scenes/props/rack.gd" id="1_p17gt"]
+[ext_resource type="Script" uid="uid://c43djpebi33yl" path="res://scenes/props/rack/rack.gd" id="1_p17gt"]
 [ext_resource type="PackedScene" uid="uid://bkjy1n01go6xw" path="res://scenes/components/box.tscn" id="2_5oyha"]
 [ext_resource type="ArrayMesh" uid="uid://bcl7kg8x6u0ix" path="res://resources/oxxo/rack_platform.res" id="2_7th2b"]
 

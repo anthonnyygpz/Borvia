@@ -575,7 +575,7 @@ func _resolve_bay_levels(
 
 	var eff_seed: int = _effective_seed()
 	var face_shift: int = 1 if (negative and offset_negative_face) else 0
-	var block_idx: int = int(bay / maxi(block_size, 1))
+	var block_idx: int = floori(float(bay) / float(maxi(block_size, 1)))
 
 	for level: int in LEVEL_COUNT:
 		var chosen: GondolaProduct = null
@@ -593,17 +593,17 @@ func _resolve_bay_levels(
 				if level < levels_override.size() and levels_override[level] != null:
 					chosen = levels_override[level]
 				elif not pool.is_empty():
-					var lvl_group: int = int(level / maxi(levels_per_product, 1))
+					var lvl_group: int = floori(float(level) / float(maxi(levels_per_product, 1)))
 					var idx: int = posmod(lvl_group + face_shift + eff_seed, pool.size())
 					chosen = pool[idx]
 			DistributionMode.BLOCKS_AND_LEVELS:
 				if not pool.is_empty():
-					var lvl_group: int = int(level / maxi(levels_per_product, 1))
+					var lvl_group: int = floori(float(level) / float(maxi(levels_per_product, 1)))
 					var idx: int = posmod(block_idx + lvl_group + face_shift + eff_seed, pool.size())
 					chosen = pool[idx]
 			DistributionMode.RANDOM_SEEDED:
 				if not pool.is_empty():
-					var lvl_group: int = int(level / maxi(levels_per_product, 1))
+					var lvl_group: int = floori(float(level) / float(maxi(levels_per_product, 1)))
 					var rng := RandomNumberGenerator.new()
 					rng.seed = (
 						eff_seed * 73856093
