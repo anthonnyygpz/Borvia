@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://d3bvar01cap01"]
+
+[ext_resource type="Script" path="res://entities/buyer/buyer_variation.gd" id="1_var"]
+
+[sub_resource type="StandardMaterial3D" id="MatCap"]
+albedo_color = Color(0.14, 0.16, 0.2, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatBackpack"]
+albedo_color = Color(0.18, 0.17, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MatStrap"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="MeshCapDome"]
+radius = 0.128
+height = 0.16
+radial_segments = 16
+rings = 8
+
+[sub_resource type="BoxMesh" id="MeshCapBrim"]
+size = Vector3(0.17, 0.016, 0.13)
+
+[sub_resource type="BoxMesh" id="MeshPackBody"]
+size = Vector3(0.28, 0.38, 0.14)
+
+[sub_resource type="BoxMesh" id="MeshPackPocket"]
+size = Vector3(0.22, 0.16, 0.05)
+
+[sub_resource type="BoxMesh" id="MeshStrap"]
+size = Vector3(0.042, 0.42, 0.025)
+
+[node name="VariationCapBackpack" type="Node3D"]
+script = ExtResource("1_var")
+height_scale = 0.98
+width_scale = 0.96
+hide_default_hair = false
+hide_lapels = false
+
+[node name="HeadAttachments" type="Node3D" parent="."]
+
+[node name="CapDome" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(0.98, 0, 0, 0, 0.9, 0, 0, 0, 1.04, 0, 0.265, 0.005)
+material_override = SubResource("MatCap")
+mesh = SubResource("MeshCapDome")
+
+[node name="CapBrim" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 0.9945219, 0.104528464, 0, -0.104528464, 0.9945219, 0, 0.242, -0.145)
+material_override = SubResource("MatCap")
+mesh = SubResource("MeshCapBrim")
+
+[node name="TorsoAttachments" type="Node3D" parent="."]
+
+[node name="BackpackBody" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0.195)
+material_override = SubResource("MatBackpack")
+mesh = SubResource("MeshPackBody")
+
+[node name="BackpackPocket" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.275)
+material_override = SubResource("MatStrap")
+mesh = SubResource("MeshPackPocket")
+
+[node name="StrapLeft" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.135, 0.35, -0.135)
+material_override = SubResource("MatStrap")
+mesh = SubResource("MeshStrap")
+
+[node name="StrapRight" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0.35, -0.135)
+material_override = SubResource("MatStrap")
+mesh = SubResource("MeshStrap")

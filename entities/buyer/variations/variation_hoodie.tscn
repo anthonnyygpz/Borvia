@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://d3bvar02hood01"]
+
+[ext_resource type="Script" path="res://entities/buyer/buyer_variation.gd" id="1_var"]
+
+[sub_resource type="StandardMaterial3D" id="MatHoodie"]
+albedo_color = Color(0.18, 0.2, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MatDrawstring"]
+albedo_color = Color(0.8, 0.78, 0.74, 1)
+roughness = 0.85
+
+[sub_resource type="SphereMesh" id="MeshHoodDome"]
+radius = 0.145
+height = 0.3
+radial_segments = 16
+rings = 8
+
+[sub_resource type="TorusMesh" id="MeshHoodRim"]
+inner_radius = 0.105
+outer_radius = 0.142
+rings = 14
+ring_segments = 10
+
+[sub_resource type="BoxMesh" id="MeshPocket"]
+size = Vector3(0.24, 0.13, 0.035)
+
+[sub_resource type="CylinderMesh" id="MeshString"]
+top_radius = 0.005
+bottom_radius = 0.005
+height = 0.15
+radial_segments = 8
+
+[node name="VariationHoodie" type="Node3D"]
+script = ExtResource("1_var")
+height_scale = 1.02
+width_scale = 1.04
+hide_default_hair = true
+hide_lapels = true
+shirt_mesh_paths = Array[NodePath]([NodePath("HeadAttachments/HoodDome"), NodePath("HeadAttachments/HoodRim"), NodePath("TorsoAttachments/KangarooPocket")])
+
+[node name="HeadAttachments" type="Node3D" parent="."]
+
+[node name="HoodDome" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1.02, 0, 0, 0, 1.04, 0, 0, 0, 1.05, 0, 0.205, 0.028)
+material_override = SubResource("MatHoodie")
+mesh = SubResource("MeshHoodDome")
+
+[node name="HoodRim" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.195, -0.068)
+material_override = SubResource("MatHoodie")
+mesh = SubResource("MeshHoodRim")
+
+[node name="TorsoAttachments" type="Node3D" parent="."]
+
+[node name="KangarooPocket" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.155, -0.132)
+material_override = SubResource("MatHoodie")
+mesh = SubResource("MeshPocket")
+
+[node name="DrawstringLeft" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.44, -0.142)
+material_override = SubResource("MatDrawstring")
+mesh = SubResource("MeshString")
+
+[node name="DrawstringRight" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.44, -0.142)
+material_override = SubResource("MatDrawstring")
+mesh = SubResource("MeshString")

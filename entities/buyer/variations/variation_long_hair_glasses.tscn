@@ -1,0 +1,88 @@
+[gd_scene format=3 uid="uid://d3bvar04long01"]
+
+[ext_resource type="Script" path="res://entities/buyer/buyer_variation.gd" id="1_var"]
+
+[sub_resource type="StandardMaterial3D" id="MatHair"]
+albedo_color = Color(0.14, 0.1, 0.08, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="MatGlasses"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+metallic = 0.6
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="MatBag"]
+albedo_color = Color(0.24, 0.16, 0.12, 1)
+roughness = 0.72
+
+[sub_resource type="CapsuleMesh" id="MeshHairSide"]
+radius = 0.044
+height = 0.34
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="MeshHairLongBack"]
+size = Vector3(0.21, 0.34, 0.075)
+
+[sub_resource type="BoxMesh" id="MeshGlassRim"]
+size = Vector3(0.048, 0.03, 0.01)
+
+[sub_resource type="BoxMesh" id="MeshGlassBridge"]
+size = Vector3(0.025, 0.008, 0.01)
+
+[sub_resource type="BoxMesh" id="MeshCrossBag"]
+size = Vector3(0.07, 0.2, 0.22)
+
+[sub_resource type="BoxMesh" id="MeshCrossStrap"]
+size = Vector3(0.028, 0.62, 0.02)
+
+[node name="VariationLongHairGlasses" type="Node3D"]
+script = ExtResource("1_var")
+height_scale = 0.94
+width_scale = 0.92
+hide_default_hair = false
+hide_lapels = false
+hair_mesh_paths = Array[NodePath]([NodePath("HeadAttachments/LongHairBack"), NodePath("HeadAttachments/LongHairLeft"), NodePath("HeadAttachments/LongHairRight")])
+
+[node name="HeadAttachments" type="Node3D" parent="."]
+
+[node name="LongHairBack" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.095)
+material_override = SubResource("MatHair")
+mesh = SubResource("MeshHairLongBack")
+
+[node name="LongHairLeft" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.105, 0.09, 0.018)
+material_override = SubResource("MatHair")
+mesh = SubResource("MeshHairSide")
+
+[node name="LongHairRight" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.105, 0.09, 0.018)
+material_override = SubResource("MatHair")
+mesh = SubResource("MeshHairSide")
+
+[node name="GlassLeft" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.204, -0.125)
+material_override = SubResource("MatGlasses")
+mesh = SubResource("MeshGlassRim")
+
+[node name="GlassRight" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.204, -0.125)
+material_override = SubResource("MatGlasses")
+mesh = SubResource("MeshGlassRim")
+
+[node name="GlassBridge" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.206, -0.126)
+material_override = SubResource("MatGlasses")
+mesh = SubResource("MeshGlassBridge")
+
+[node name="TorsoAttachments" type="Node3D" parent="."]
+
+[node name="CrossbodyBag" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21, 0.02, 0.04)
+material_override = SubResource("MatBag")
+mesh = SubResource("MeshCrossBag")
+
+[node name="CrossbodyStrap" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(0.8480481, 0.52991927, 0, -0.52991927, 0.8480481, 0, 0, 0, 1, 0.03, 0.28, -0.14)
+material_override = SubResource("MatBag")
+mesh = SubResource("MeshCrossStrap")
