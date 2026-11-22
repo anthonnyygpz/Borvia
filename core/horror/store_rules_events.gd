@@ -132,6 +132,22 @@ func _setup_ui() -> void:
 	canvas.add_child(_call_banner)
 
 
+func _exit_tree() -> void:
+	HorrorEventLock.release("store_rule")
+
+
+func _has_active_local_rule() -> bool:
+	if _fake_call_active:
+		return true
+	if coffee_machine and coffee_machine.is_haunted:
+		return true
+	if microwave and microwave.is_haunted:
+		return true
+	if pos_terminal and pos_terminal.is_anomalous_order:
+		return true
+	return false
+
+
 func _process(delta: float) -> void:
 	if _dread_overlay:
 		_dread_alpha = lerpf(_dread_alpha, 0.0, 1.0 - exp(-2.2 * delta))
@@ -148,6 +164,12 @@ func _process(delta: float) -> void:
 		if _fake_call_timer <= 0.0:
 			_stop_fake_call()
 
+	if HorrorEventLock.get_active_event() == "store_rule" and not _has_active_local_rule():
+		HorrorEventLock.release("store_rule")
+
+	if HorrorEventLock.is_busy() or _has_active_local_rule():
+		return
+
 	var open_sign: OpenSign = get_tree().get_first_node_in_group("open_sign") as OpenSign
 	if open_sign == null or not open_sign.is_open:
 		return
@@ -155,7 +177,8 @@ func _process(delta: float) -> void:
 	_cooldown_timer -= delta
 	if _cooldown_timer <= 0.0:
 		_cooldown_timer = _rng.randf_range(MIN_EVENT_COOLDOWN, MAX_EVENT_COOLDOWN)
-		_trigger_random_store_rule()
+		if HorrorEventLock.try_acquire("store_rule"):
+			_trigger_random_store_rule()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -180,6 +203,7 @@ func _trigger_random_store_rule() -> void:
 
 
 func trigger_pos_anomaly() -> void:
+	HorrorEventLock.force_acquire("store_rule")
 	if buyer:
 		buyer.set_anomalous(true)
 		if not buyer.waypoints.is_empty():
@@ -193,6 +217,7 @@ func trigger_pos_anomaly() -> void:
 
 
 func trigger_coffee_haunt() -> void:
+	HorrorEventLock.force_acquire("store_rule")
 	if coffee_machine:
 		coffee_machine.start_haunted_brew(12.0)
 
@@ -200,6 +225,7 @@ func trigger_coffee_haunt() -> void:
 func trigger_fake_manager_call() -> void:
 	if _fake_call_active:
 		return
+	HorrorEventLock.force_acquire("store_rule")
 	_fake_call_active = true
 	_fake_call_timer = FAKE_CALL_DURATION
 	_ring_timer = 0.05
@@ -208,6 +234,7 @@ func trigger_fake_manager_call() -> void:
 
 
 func trigger_microwave_haunt() -> void:
+	HorrorEventLock.force_acquire("store_rule")
 	if microwave:
 		microwave.start_haunted_cycle(12.0, microwave_hum_sound)
 

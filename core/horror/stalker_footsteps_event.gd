@@ -48,10 +48,15 @@ func _physics_process(delta: float) -> void:
 	var is_running: bool = horiz_speed > 3.0
 
 	if not _is_active:
+		if HorrorEventLock.is_busy():
+			return
+		var open_sign: OpenSign = get_tree().get_first_node_in_group("open_sign") as OpenSign
+		if open_sign != null and not open_sign.is_open:
+			return
 		if is_moving:
 			_cooldown_timer -= delta
 			if _cooldown_timer <= 0.0:
-				start_event(player)
+				start_event(player, false)
 		return
 
 	_event_elapsed += delta
@@ -108,11 +113,19 @@ func _physics_process(delta: float) -> void:
 				_play_step(false, false)
 
 
-func start_event(player: CharacterBody3D = null) -> void:
+func _exit_tree() -> void:
+	HorrorEventLock.release("stalker_footsteps")
+
+
+func start_event(player: CharacterBody3D = null, force: bool = true) -> void:
 	var target_player: CharacterBody3D = player
 	if target_player == null:
 		target_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if target_player == null:
+		return
+	if force:
+		HorrorEventLock.force_acquire("stalker_footsteps")
+	elif not HorrorEventLock.try_acquire("stalker_footsteps"):
 		return
 
 	_is_active = true
@@ -129,6 +142,7 @@ func start_event(player: CharacterBody3D = null) -> void:
 
 func stop_event() -> void:
 	_is_active = false
+	HorrorEventLock.release("stalker_footsteps")
 	_trailing_step_timer = -1.0
 	_cooldown_timer = _rng.randf_range(min_cooldown, max_cooldown)
 
