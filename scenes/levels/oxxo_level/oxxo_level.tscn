@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://biv64etjl8umy" path="res://scenes/props/structure/ceiling.tscn" id="4_qkbjl"]
 [ext_resource type="PackedScene" uid="uid://2mvuoltamah2" path="res://scenes/props/gondola/line_gondola.tscn" id="5_jvcr1"]
 [ext_resource type="PackedScene" uid="uid://b2qus6f1wa52f" path="res://scenes/components/light_panel/light_panel.tscn" id="5_nc0g7"]
-[ext_resource type="Script" uid="uid://dy10r5tow7r3d" path="res://resources/oxxo/gondola_product.gd" id="6_qsbtu"]
+[ext_resource type="Script" uid="uid://dy10r5tow7r3d" path="res://core/props/gondola_product.gd" id="6_qsbtu"]
 [ext_resource type="ArrayMesh" uid="uid://bfk5sdt1chlfv" path="res://resources/meshes/bar_line.res" id="7_1a0d7"]
 [ext_resource type="Resource" uid="uid://82xjv4w1xx61" path="res://resources/oxxo/products/cheetos_flamming.tres" id="7_i7v24"]
 [ext_resource type="AudioStream" uid="uid://b74a1gc4w2r0" path="res://assets/audio/ambient_store_loop.ogg" id="7_u2y1c"]
