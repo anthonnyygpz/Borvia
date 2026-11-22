@@ -170,7 +170,7 @@ tonemap_white = 6.0
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_q7ull"]
 
-[node name="OxxoLevelV2" type="Node3D" unique_id=1416156576]
+[node name="OxxoLevel" type="Node3D" unique_id=1416156576]
 
 [node name="Arquitecture" type="Node3D" parent="." unique_id=1168447308]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 590, 101.45, 348)
