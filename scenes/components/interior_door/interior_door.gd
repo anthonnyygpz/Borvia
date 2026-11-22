@@ -69,6 +69,19 @@ func toggle_door() -> void:
 		door_closed.emit()
 
 
+func slam_shut() -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	is_open = false
+	_play_sound(close_sound, 0.68)
+	_tween = create_tween()
+	_tween.set_ease(Tween.EASE_IN)
+	_tween.set_trans(Tween.TRANS_EXPO)
+	_tween.tween_property(hinge_pivot, "rotation:y", 0.0, 0.22)
+	_update_prompt()
+	door_closed.emit()
+
+
 func _on_interaction_executed(_player: Node3D) -> void:
 	toggle_door()
 
