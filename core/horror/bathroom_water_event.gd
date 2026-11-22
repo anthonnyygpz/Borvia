@@ -96,8 +96,16 @@ func _bind_sink() -> void:
 		bathroom_sink.water_toggled.connect(_on_sink_toggled)
 
 
+func _exit_tree() -> void:
+	HorrorEventLock.release("bathroom_water")
+
+
 func start_event(force_trap: int = -1) -> void:
 	if bathroom_sink == null:
+		return
+	if force_trap >= 0:
+		HorrorEventLock.force_acquire("bathroom_water")
+	elif not HorrorEventLock.try_acquire("bathroom_water"):
 		return
 	_is_active = true
 	_is_trap = (force_trap == 1) if force_trap >= 0 else (_rng.randf() < trap_chance)
@@ -115,6 +123,7 @@ func start_event(force_trap: int = -1) -> void:
 
 func stop_event() -> void:
 	_is_active = false
+	HorrorEventLock.release("bathroom_water")
 	_lights_cut = false
 	_player_entered_hallway = false
 	_trap_elapsed = 0.0
@@ -142,6 +151,8 @@ func _process(delta: float) -> void:
 
 	if not _is_active:
 		_update_dread_visual(delta, false)
+		if HorrorEventLock.is_busy():
+			return
 		var open_sign: OpenSign = get_tree().get_first_node_in_group("open_sign") as OpenSign
 		if open_sign == null or open_sign.is_open:
 			_cooldown_timer -= delta
