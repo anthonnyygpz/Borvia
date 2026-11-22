@@ -1,10 +1,11 @@
 @tool
 extends Node
 
-var _components = []
-var _target_node: Node
+var _components: Array[Node] = []
+var _target_node: Node = null
 
-func _ready():
+
+func _ready() -> void:
 	if not Engine.is_editor_hint():
 		return
 
@@ -13,116 +14,123 @@ func _ready():
 		return
 
 	_components = _find_components_recursive(_target_node)
-
 	if not _components.is_empty():
 		_setup_preview_ui()
 
-func _find_components_recursive(node: Node) -> Array:
-	var result = []
-	for child in node.get_children():
-		if child is InteractionComponent:
-			result.append(child)
-		if child.has_method("execute") and child.get("script"):
+
+func _find_components_recursive(node: Node) -> Array[Node]:
+	var result: Array[Node] = []
+	for child: Node in node.get_children():
+		if child is InteractionComponent or (child.has_method("execute") and child.get("script")):
 			result.append(child)
 		result.append_array(_find_components_recursive(child))
 	return result
 
-func _setup_preview_ui():
-	var canvas = CanvasLayer.new()
+
+func _setup_preview_ui() -> void:
+	var canvas: CanvasLayer = CanvasLayer.new()
+	canvas.name = "PreviewCanvas"
 	canvas.layer = 100
 	add_child(canvas)
 
-	var panel = PanelContainer.new()
-	panel.offset_left = 10
-	panel.offset_top = 10
-	panel.custom_minimum_size = Vector2(180, 0)
+	var panel: PanelContainer = PanelContainer.new()
+	panel.name = "PreviewPanel"
+	panel.offset_left = 10.0
+	panel.offset_top = 10.0
+	panel.custom_minimum_size = Vector2(180.0, 0.0)
 	canvas.add_child(panel)
 
-	var vbox = VBoxContainer.new()
+	var vbox: VBoxContainer = VBoxContainer.new()
+	vbox.name = "PreviewVBox"
 	panel.add_child(vbox)
 
-	var label = Label.new()
+	var label: Label = Label.new()
+	label.name = "PreviewTitle"
 	label.text = "Preview"
 	vbox.add_child(label)
 
-	for comp in _components:
-		var btn = Button.new()
-		btn.text = comp.name
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.pressed.connect(_preview_component.bind(comp))
-		vbox.add_child(btn)
+	for comp: Node in _components:
+		_add_preview_button(vbox, comp.name, _preview_component.bind(comp, _target_node))
 
-	var sep = HSeparator.new()
+	var sep: HSeparator = HSeparator.new()
 	vbox.add_child(sep)
 
-	var btn_all = Button.new()
-	btn_all.text = "All"
-	btn_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_all.pressed.connect(_preview_all)
-	vbox.add_child(btn_all)
+	_add_preview_button(vbox, "All", _preview_all)
+	_add_preview_button(vbox, "Reset", _reset)
 
-	var btn_reset = Button.new()
-	btn_reset.text = "Reset"
-	btn_reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_reset.pressed.connect(_reset)
-	vbox.add_child(btn_reset)
 
-func _preview_component(comp: Node, target: Node):
+func _add_preview_button(parent: VBoxContainer, text: String, callback: Callable) -> void:
+	var btn: Button = Button.new()
+	btn.text = text
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.pressed.connect(callback)
+	parent.add_child(btn)
+
+
+func _preview_component(comp: Node, target: Node) -> void:
 	_save_values(target)
-	comp.execute(target, null)
+	comp.call("execute", target, null)
 
-func _preview_all():
+
+func _preview_all() -> void:
 	_save_values(_target_node)
-	for comp in _components:
-		comp.execute(_target_node, null)
+	for comp: Node in _components:
+		comp.call("execute", _target_node, null)
 	await get_tree().create_timer(3.0).timeout
 	_reset()
 
-func _reset():
+
+func _reset() -> void:
 	if _target_node:
 		_restore_values(_target_node)
 
-func _save_values(node: Node):
+
+func _save_values(node: Node) -> void:
 	if not node.has_meta("_preview_orig"):
 		node.set_meta("_preview_orig", {})
 
-	var meta = node.get_meta("_preview_orig")
+	var meta: Dictionary = node.get_meta("_preview_orig") as Dictionary
 	if node is Node3D:
-		meta["position"] = node.position
-		meta["rotation_degrees"] = node.rotation_degrees
-		meta["scale"] = node.scale
+		var node3d: Node3D = node as Node3D
+		meta["position"] = node3d.position
+		meta["rotation_degrees"] = node3d.rotation_degrees
+		meta["scale"] = node3d.scale
 
-	for comp in _components:
-		if comp.has("target_node"):
-			var path = comp.target_node
-			if path:
-				var target = node.get_node(path)
+	for comp: Node in _components:
+		if "target_node" in comp:
+			var path: NodePath = comp.get("target_node") as NodePath
+			if not path.is_empty():
+				var target: Node = node.get_node_or_null(path)
 				if target is Node3D:
+					var target3d: Node3D = target as Node3D
 					if not node.has_meta("_preview_orig_targets"):
 						node.set_meta("_preview_orig_targets", {})
-					var targets_meta = node.get_meta("_preview_orig_targets")
+					var targets_meta: Dictionary = node.get_meta("_preview_orig_targets") as Dictionary
 					targets_meta[path] = {
-						"position": target.position,
-						"rotation_degrees": target.rotation_degrees,
-						"scale": target.scale
+						"position": target3d.position,
+						"rotation_degrees": target3d.rotation_degrees,
+						"scale": target3d.scale,
 					}
 
-func _restore_values(node: Node):
+
+func _restore_values(node: Node) -> void:
 	if not node.has_meta("_preview_orig"):
 		return
 
-	var meta = node.get_meta("_preview_orig")
+	var meta: Dictionary = node.get_meta("_preview_orig") as Dictionary
 	if node is Node3D:
-		node.position = meta.get("position", node.position)
-		node.rotation_degrees = meta.get("rotation_degrees", node.rotation_degrees)
-		node.scale = meta.get("scale", node.scale)
+		var node3d: Node3D = node as Node3D
+		node3d.position = meta.get("position", node3d.position)
+		node3d.rotation_degrees = meta.get("rotation_degrees", node3d.rotation_degrees)
+		node3d.scale = meta.get("scale", node3d.scale)
 
 	if node.has_meta("_preview_orig_targets"):
-		var targets_meta = node.get_meta("_preview_orig_targets")
-		for path in targets_meta:
-			var target = node.get_node(path)
+		var targets_meta: Dictionary = node.get_meta("_preview_orig_targets") as Dictionary
+		for path: NodePath in targets_meta:
+			var target: Node = node.get_node_or_null(path)
 			if target is Node3D:
-				var orig = targets_meta[path]
-				target.position = orig.get("position", target.position)
-				target.rotation_degrees = orig.get("rotation_degrees", target.rotation_degrees)
-				target.scale = orig.get("scale", target.scale)
+				var target3d: Node3D = target as Node3D
+				var orig: Dictionary = targets_meta[path] as Dictionary
+				target3d.position = orig.get("position", target3d.position)
+				target3d.rotation_degrees = orig.get("rotation_degrees", target3d.rotation_degrees)
+				target3d.scale = orig.get("scale", target3d.scale)
