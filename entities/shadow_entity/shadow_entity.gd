@@ -12,12 +12,16 @@ enum State {
 	BEHIND_PEEK,
 	HUNTING,
 	JUMPSCARE,
+	MOUNTAIN_WATCH,
 }
 
 @export var stalk_speed: float = 0.0
 @export var hunt_speed: float = 8.4
 @export var catch_distance: float = 1.65
 @export var vanish_distance: float = 2.8
+@export var mountain_watch_mode: bool = false
+@export var mountain_eye_scale: float = 1.85
+@export var mountain_eye_energy: float = 7.5
 
 @onready var visual_root: Node3D = $VisualRoot
 @onready var head_node: Node3D = $VisualRoot/Head
@@ -42,11 +46,41 @@ var _twitch_roll: float = 0.0
 
 
 func _ready() -> void:
-	add_to_group("shadow_entity")
 	add_to_group("exclude_blackout")
 	if aura_light:
 		aura_light.add_to_group("exclude_blackout")
+	if mountain_watch_mode:
+		_enter_mountain_watch()
+		return
+	add_to_group("shadow_entity")
 	hide_entity()
+
+
+func _enter_mountain_watch() -> void:
+	current_state = State.MOUNTAIN_WATCH
+	visible = true
+	_snap_to_terrain_height()
+	_set_eyes_intensity(mountain_eye_energy)
+	for eye: MeshInstance3D in [eye_left, eye_right]:
+		if eye:
+			eye.scale = Vector3.ONE * mountain_eye_scale
+	if aura_light:
+		aura_light.light_energy = 1.15
+		aura_light.omni_range = 4.6
+	if audio_drone:
+		audio_drone.stop()
+	if audio_steps:
+		audio_steps.stop()
+
+
+func _snap_to_terrain_height() -> void:
+	var terrain: Node = get_tree().current_scene.get_node_or_null("Terrain3D") if get_tree().current_scene else null
+	if terrain and terrain.get("data"):
+		var data: Variant = terrain.get("data")
+		if data and data.has_method("get_height"):
+			var h: float = float(data.call("get_height", global_position))
+			if is_finite(h) and not is_nan(h):
+				global_position.y = h - 0.15
 
 
 func hide_entity() -> void:
@@ -184,6 +218,22 @@ func _physics_process(delta: float) -> void:
 			_process_hunting(delta)
 		State.JUMPSCARE:
 			_process_jumpscare(delta)
+		State.MOUNTAIN_WATCH:
+			_process_mountain_watch(delta)
+
+
+func _process_mountain_watch(delta: float) -> void:
+	if target_player == null:
+		target_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
+	if target_player:
+		_face_player(delta * 2.5)
+	if visual_root:
+		var breath: float = sin(_bob_time * 1.65)
+		visual_root.position.y = breath * 0.12
+		visual_root.scale = Vector3(1.0 + breath * 0.055, 1.0 + breath * 0.045, 1.0 + breath * 0.065)
+	if aura_light:
+		aura_light.light_energy = 1.05 + sin(_bob_time * 1.65) * 0.35
+	_set_eyes_intensity(mountain_eye_energy + sin(_bob_time * 1.65) * 1.4)
 
 
 func _process_behind_peek(delta: float) -> void:
