@@ -28,6 +28,19 @@ const BOX_LOOK_SWAY_POS: float = 0.0014
 const BOX_LOOK_SWAY_ROT: float = 0.0022
 const BOX_SWAY_SMOOTH: float = 9.0
 const COFFEE_MAX_SIPS: int = 10
+const STEP_STRIDE_WALK: float = 1.18
+const STEP_STRIDE_RUN: float = 1.42
+const STEP_MIN_PITCH_DELTA: float = 0.03
+
+@export_group("Audio Foley")
+@export var sfx_box_pickup: AudioStream
+@export var sfx_box_drop: AudioStream
+@export var sfx_bottle_pickup: AudioStream
+@export var sfx_bottle_place: AudioStream
+@export var sfx_chips_pickup: AudioStream
+@export var sfx_chips_place: AudioStream
+@export var sfx_coffee_pickup: AudioStream
+@export var sfx_coffee_sip: AudioStream
 
 @onready var camera: Camera3D = $Camera3D
 @onready var flashlight: SpotLight3D = $Camera3D/Flashlight
@@ -81,12 +94,39 @@ var _ring_pulse: float = 0.0
 var _camera_base_pos: Vector3 = Vector3.ZERO
 var _bob_time: float = 0.0
 var _idle_time: float = 0.0
+var _step_distance: float = 0.0
+var _last_step_pitch: float = 1.0
+var _step_alt_sign: float = 1.0
+var _default_interact_stream: AudioStream = null
+var _sfx_rng := RandomNumberGenerator.new()
 
 
 func play_interact_sound(pitch: float = 1.0) -> void:
 	if audio_interact:
+		if _default_interact_stream != null:
+			audio_interact.stream = _default_interact_stream
 		audio_interact.pitch_scale = pitch
 		audio_interact.play()
+
+
+func play_product_sound(product_name: String, is_placing: bool = false) -> void:
+	if audio_interact == null:
+		return
+	var lower: String = product_name.to_lower()
+	var chosen: AudioStream = null
+	if lower.contains("coca") or lower.contains("agua") or lower.contains("bebida"):
+		chosen = sfx_bottle_place if is_placing else sfx_bottle_pickup
+	elif lower.contains("cheetos") or lower.contains("sabritas") or lower.contains("papas"):
+		chosen = sfx_chips_place if is_placing else sfx_chips_pickup
+	elif lower.contains("caf"):
+		chosen = sfx_coffee_pickup
+
+	if chosen != null:
+		audio_interact.stream = chosen
+		audio_interact.pitch_scale = _sfx_rng.randf_range(0.95, 1.05)
+		audio_interact.play()
+	else:
+		play_interact_sound(_sfx_rng.randf_range(0.96, 1.06))
 
 
 func play_held_box_feedback() -> void:
@@ -109,7 +149,9 @@ func set_held_box(p_name: String, units: int = 24, capacity: int = 24) -> void:
 	_update_held_box_ui()
 	if not held_box_product.is_empty():
 		if audio_box:
-			audio_box.pitch_scale = 1.05
+			if sfx_box_pickup != null:
+				audio_box.stream = sfx_box_pickup
+			audio_box.pitch_scale = _sfx_rng.randf_range(0.96, 1.06)
 			audio_box.play()
 		if not was_holding:
 			_play_held_box_pickup_anim()
@@ -117,7 +159,9 @@ func set_held_box(p_name: String, units: int = 24, capacity: int = 24) -> void:
 			play_held_box_feedback()
 	elif was_holding:
 		if audio_box:
-			audio_box.pitch_scale = 0.92
+			if sfx_box_drop != null:
+				audio_box.stream = sfx_box_drop
+			audio_box.pitch_scale = _sfx_rng.randf_range(0.94, 1.04)
 			audio_box.play()
 
 
@@ -156,7 +200,7 @@ func pickup_coffee() -> void:
 	_coffee_action_rot = Vector3.ZERO
 	_coffee_tween = create_tween()
 	_coffee_tween.tween_property(self, "_coffee_action_offset", Vector3.ZERO, 0.24).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	play_interact_sound(1.08)
+	play_product_sound("Café", false)
 	_update_held_box_ui()
 
 
@@ -189,10 +233,17 @@ func _take_coffee_sip() -> void:
 	_coffee_tween.set_parallel(true)
 	_coffee_tween.tween_property(self, "_coffee_action_offset", Vector3(-0.14, 0.12, 0.14), 0.42).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	_coffee_tween.tween_property(self, "_coffee_action_rot", Vector3(0.5, 0.08, 0.24), 0.42).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	_coffee_tween.chain().tween_property(self, "_coffee_action_rot", Vector3(0.64, 0.1, 0.28), 0.95).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+	_coffee_tween.chain().tween_callback(func() -> void:
+		if audio_interact and sfx_coffee_sip:
+			audio_interact.stream = sfx_coffee_sip
+			audio_interact.pitch_scale = _sfx_rng.randf_range(0.96, 1.04)
+			audio_interact.play()
+		else:
+			play_interact_sound(1.32)
+	)
+	_coffee_tween.tween_property(self, "_coffee_action_rot", Vector3(0.64, 0.1, 0.28), 1.05).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 	_coffee_tween.chain().tween_callback(func() -> void:
 		coffee_sips = maxi(coffee_sips - 1, 0)
-		play_interact_sound(1.32)
 		_update_held_box_ui()
 	)
 	if coffee_sips <= 1:
@@ -355,9 +406,12 @@ func _clear_interactable() -> void:
 
 
 func _ready() -> void:
+	_sfx_rng.randomize()
 	GameSettings.ensure_initialized()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	_camera_base_pos = camera.position
+	if audio_interact:
+		_default_interact_stream = audio_interact.stream
 	if held_box_node:
 		_held_box_default_pos = held_box_node.position
 		_held_box_default_rot = held_box_node.rotation
@@ -429,13 +483,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = lerpf(velocity.z, target_vz, blend)
 
 	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
-	var is_moving_on_floor: bool = horiz_speed > 0.25 and is_on_floor()
-	if is_moving_on_floor:
-		audio_steps.pitch_scale = 1.22 if is_running else 0.92
-		if not audio_steps.playing:
-			audio_steps.play()
-	else:
-		audio_steps.stop()
+	_update_footsteps(delta, input_dir, horiz_speed, is_running)
 
 	move_and_slide()
 	_update_camera_headbob(delta, input_dir, is_running)
@@ -450,6 +498,35 @@ func _physics_process(delta: float) -> void:
 			not held_box_product.is_empty(),
 			flashlight.visible or holding_coffee
 		)
+
+
+func _update_footsteps(delta: float, input_dir: Vector2, horiz_speed: float, is_running: bool) -> void:
+	if audio_steps == null:
+		return
+	if not is_on_floor() or input_dir.length_squared() <= 0.01 or horiz_speed <= 0.35:
+		_step_distance = 0.0
+		return
+
+	_step_distance += horiz_speed * delta
+	var stride: float = STEP_STRIDE_RUN if is_running else STEP_STRIDE_WALK
+	if _step_distance < stride:
+		return
+	_step_distance -= stride
+
+	var min_pitch: float = 1.0 if is_running else 0.94
+	var max_pitch: float = 1.11 if is_running else 1.06
+	var next_pitch: float = _sfx_rng.randf_range(min_pitch, max_pitch)
+	for _attempt: int in 4:
+		if absf(next_pitch - _last_step_pitch) >= STEP_MIN_PITCH_DELTA:
+			break
+		next_pitch = _sfx_rng.randf_range(min_pitch, max_pitch)
+	next_pitch = clampf(next_pitch + _step_alt_sign * 0.015, min_pitch, max_pitch)
+	_step_alt_sign = -_step_alt_sign
+	_last_step_pitch = next_pitch
+
+	audio_steps.pitch_scale = next_pitch
+	audio_steps.volume_db = _sfx_rng.randf_range(-8.0, -5.5) if is_running else _sfx_rng.randf_range(-13.0, -10.5)
+	audio_steps.play()
 
 
 func _update_camera_headbob(delta: float, input_dir: Vector2, is_running: bool) -> void:

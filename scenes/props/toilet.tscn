@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/props/toilet.gd" id="1_script"]
 [ext_resource type="Script" path="res://core/interactables/interactable.gd" id="2_interactable"]
-[ext_resource type="AudioStream" path="res://assets/audio/door_fridge_close.wav" id="3_sound"]
+[ext_resource type="AudioStream" path="res://assets/audio/toilet_lid_close.wav" id="3_sound"]
 [ext_resource type="Texture2D" path="res://assets/models/bar/Bar_Poliigon_ClayCeramicGlossy_5212_Normal.png" id="4_cer_nrm"]
 [ext_resource type="Texture2D" path="res://assets/models/double_door/DoubleDoor_Poliigon_MetalSteelBrushed_7174_BaseColor.jpg" id="5_chrome_alb"]
 

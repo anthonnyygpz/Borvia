@@ -4,28 +4,25 @@ extends Node3D
 signal water_toggled(is_running: bool)
 
 const HANDLE_OPEN_ANGLE_DEGREES: float = 35.0
-const WATER_SAMPLE_RATE: float = 22050.0
 
 @onready var handle_pivot: Node3D = $Body/HandlePivot
 @onready var water_stream: MeshInstance3D = $WaterStream
 @onready var splash_particles: GPUParticles3D = $SplashParticles
 @onready var interactable: Interactable = $Body/Interactable
-@onready var audio_player: AudioStreamPlayer3D = $AudioPlayerWater
+@onready var audio_water: AudioStreamPlayer3D = $AudioPlayerWater
+@onready var audio_faucet: AudioStreamPlayer3D = get_node_or_null("AudioPlayerFaucet")
 
 var is_water_running: bool = false
 var _tween: Tween = null
-var _playback: AudioStreamGeneratorPlayback = null
-var _rng := RandomNumberGenerator.new()
-var _lp_state: float = 0.0
 var _pulse_time: float = 0.0
 
 
 func _ready() -> void:
-	_rng.randomize()
 	if interactable:
 		interactable.interaction_executed.connect(_on_interaction_executed)
-	_setup_water_audio()
-	_apply_water_state(false)
+	if audio_water:
+		audio_water.finished.connect(_on_water_audio_finished)
+	_apply_water_state(false, false)
 	_update_prompt()
 
 
@@ -36,21 +33,24 @@ func _process(delta: float) -> void:
 	if water_stream:
 		var wobble: float = 1.0 + sin(_pulse_time * 34.0) * 0.08
 		water_stream.scale = Vector3(wobble, 1.0, wobble)
-	_fill_water_audio_buffer()
 
 
 func toggle_water() -> void:
 	is_water_running = not is_water_running
-	_apply_water_state(is_water_running)
+	_apply_water_state(is_water_running, true)
 	_update_prompt()
 	water_toggled.emit(is_water_running)
 
 
-func _apply_water_state(running: bool) -> void:
+func _apply_water_state(running: bool, play_faucet_sfx: bool) -> void:
 	if water_stream:
 		water_stream.visible = running
 	if splash_particles:
 		splash_particles.emitting = running
+
+	if play_faucet_sfx and audio_faucet and audio_faucet.stream:
+		audio_faucet.pitch_scale = 1.04 if running else 0.92
+		audio_faucet.play()
 
 	if _tween and _tween.is_running():
 		_tween.kill()
@@ -61,34 +61,17 @@ func _apply_water_state(running: bool) -> void:
 		_tween.set_trans(Tween.TRANS_QUAD)
 		_tween.tween_property(handle_pivot, "rotation:z", target_z, 0.2)
 
-	if audio_player:
+	if audio_water:
 		if running:
-			if not audio_player.playing:
-				audio_player.play()
-			_playback = audio_player.get_stream_playback() as AudioStreamGeneratorPlayback
+			if not audio_water.playing:
+				audio_water.play()
 		else:
-			audio_player.stop()
-			_playback = null
+			audio_water.stop()
 
 
-func _setup_water_audio() -> void:
-	if audio_player == null:
-		return
-	var gen := AudioStreamGenerator.new()
-	gen.mix_rate = WATER_SAMPLE_RATE
-	gen.buffer_length = 0.15
-	audio_player.stream = gen
-
-
-func _fill_water_audio_buffer() -> void:
-	if _playback == null:
-		return
-	var frames_available: int = _playback.get_frames_available()
-	for _i: int in frames_available:
-		var white: float = _rng.randf_range(-1.0, 1.0)
-		_lp_state = lerpf(_lp_state, white, 0.22)
-		var sample: float = _lp_state * 0.18
-		_playback.push_frame(Vector2(sample, sample))
+func _on_water_audio_finished() -> void:
+	if is_water_running and audio_water:
+		audio_water.play()
 
 
 func _on_interaction_executed(_player: Node3D) -> void:

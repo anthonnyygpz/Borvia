@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/shadow_entity/shadow_entity.gd" id="1_shadow_script"]
-[ext_resource type="AudioStream" path="res://assets/audio/whisper_exalation.wav" id="2_ambient"]
+[ext_resource type="AudioStream" path="res://assets/audio/horror_unintelligible_whisper.wav" id="2_ambient"]
 [ext_resource type="AudioStream" path="res://assets/audio/footsteps_back.wav" id="3_steps"]
 [ext_resource type="AudioStream" path="res://assets/audio/jumpscare.wav" id="4_scare"]
 

@@ -131,7 +131,7 @@ alignment = 0
 
 [node name="AudioPlayerHover" type="AudioStreamPlayer" parent="." unique_id=1263138386]
 stream = ExtResource("5_ugqbi")
-volume_db = -18.0
+volume_db = -24.0
 pitch_scale = 0.5
 
 [node name="AudioPlayerClick" type="AudioStreamPlayer" parent="." unique_id=109407781]

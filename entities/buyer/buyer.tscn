@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://d3bvar04long01" path="res://entities/buyer/variations/variation_long_hair_glasses.tscn" id="6_var_long"]
 [ext_resource type="PackedScene" uid="uid://d3bvar05work01" path="res://entities/buyer/variations/variation_worker_vest.tscn" id="7_var_worker"]
 [ext_resource type="PackedScene" uid="uid://d3bvar06coat01" path="res://entities/buyer/variations/variation_coat_hat.tscn" id="8_var_coat"]
+[ext_resource type="AudioStream" path="res://assets/audio/horror_unintelligible_whisper.wav" id="9_whisper_sfx"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1xr4p"]
 radius = 0.34
@@ -479,3 +480,11 @@ interact_body = NodePath("..")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1985829102]
 shape = SubResource("CylinderShape3D_buyer")
+
+[node name="AudioAnomalousWhisper" type="AudioStreamPlayer3D" parent="." unique_id=1985829103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+stream = ExtResource("9_whisper_sfx")
+volume_db = 3.0
+unit_size = 4.0
+max_distance = 12.0
+bus = &"SFX"

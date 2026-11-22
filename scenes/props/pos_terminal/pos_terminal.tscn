@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="2_interactable"]
 [ext_resource type="ArrayMesh" uid="uid://bfyu5v8hp0xmg" path="res://resources/oxxo/screen_mount.res" id="3_mount"]
 [ext_resource type="ArrayMesh" uid="uid://djn56xl4p2np1" path="res://resources/oxxo/screen.res" id="4_screen"]
+[ext_resource type="AudioStream" path="res://assets/audio/barcode_scanner_beep.wav" id="5_beep_sfx"]
 
 [sub_resource type="StandardMaterial3D" id="MatScannerBody"]
 albedo_color = Color(0.08, 0.08, 0.09, 1)
@@ -192,6 +193,7 @@ shape = SubResource("ShapeInteract")
 
 [node name="AudioBeep" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.28)
-volume_db = -6.0
-max_distance = 7.0
+stream = ExtResource("5_beep_sfx")
+volume_db = -3.0
+max_distance = 8.0
 bus = &"SFX"
