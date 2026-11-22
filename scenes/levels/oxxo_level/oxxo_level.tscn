@@ -53,6 +53,8 @@
 [ext_resource type="PackedScene" path="res://scenes/props/power_lever/power_lever.tscn" id="51_power_lever"]
 [ext_resource type="PackedScene" path="res://scenes/ui/phone_dialogue/phone_dialogue.tscn" id="52_phone_dialogue"]
 [ext_resource type="Script" path="res://core/horror/storage_door_slam_event.gd" id="53_storage_slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/dialogs/storage_slam_01_employee.mp3" id="54_slam_v1"]
+[ext_resource type="AudioStream" path="res://assets/audio/dialogs/storage_slam_02_employee.mp3" id="55_slam_v2"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2y1c"]
 albedo_color = Color(0.12, 0.12, 0.12, 1)
@@ -652,6 +654,7 @@ power_lever = NodePath("../Props/PowerLeverStorage")
 storage_door = NodePath("../Arquitecture/Doors/StorageDoor")
 architecture_root = NodePath("../Arquitecture")
 phone_dialogue = NodePath("../PhoneDialogue")
+monologue_voice_lines = Array[AudioStream]([ExtResource("54_slam_v1"), ExtResource("55_slam_v2")])
 
 [connection signal="order_completed" from="Buyer" to="UI/OrderList" method="hide_order"]
 [connection signal="order_requested" from="Buyer" to="OrderManager" method="start_order"]
