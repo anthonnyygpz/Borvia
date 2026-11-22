@@ -52,6 +52,7 @@ void fragment() {
 var color_rect: ColorRect
 var animation_player: AnimationPlayer
 var material: ShaderMaterial
+var is_input_locked: bool = false
 var _is_transitioning: bool = false
 
 
@@ -92,21 +93,32 @@ func _setup_animation() -> void:
 	animation_player.add_animation_library("", library)
 
 
-func transition_to_scene(path: String) -> void:
+func transition_to_scene(
+	path: String,
+	on_scene_loaded: Callable = Callable(),
+	open_duration: float = TRANSITION_DURATION
+) -> void:
 	if _is_transitioning or path.is_empty():
 		return
 	_is_transitioning = true
+	is_input_locked = true
 	color_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 	color_rect.show()
 
+	animation_player.speed_scale = 1.0
 	animation_player.play(IRIS_ANIM_NAME)
 	await animation_player.animation_finished
 
 	get_tree().change_scene_to_file(path)
+	if on_scene_loaded.is_valid():
+		on_scene_loaded.call()
 
+	animation_player.speed_scale = TRANSITION_DURATION / maxf(open_duration, 0.05)
 	animation_player.play_backwards(IRIS_ANIM_NAME)
 	await animation_player.animation_finished
 
+	animation_player.speed_scale = 1.0
 	color_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	color_rect.hide()
+	is_input_locked = false
 	_is_transitioning = false

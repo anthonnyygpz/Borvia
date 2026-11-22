@@ -1,5 +1,7 @@
 extends Control
 
+const STORE_ENTRANCE_REVEAL_DURATION: float = 3.5
+
 @onready var sfx_navigation: AudioStreamPlayer = $SfxNavigation
 @onready var sfx_click: AudioStreamPlayer = $SfxClick
 @onready var btn_container: VBoxContainer = $MarginContainer/VBoxContainer
@@ -36,7 +38,11 @@ func _on_settings_back() -> void:
 
 func _on_btn_play_pressed() -> void:
 	AudioManager.enter_store()
-	SceneManager.transition_to_scene("res://scenes/levels/oxxo_level/oxxo_level.tscn")
+	SceneManager.transition_to_scene(
+		"res://scenes/levels/oxxo_level/oxxo_level.tscn",
+		AudioManager.play_store_entrance_door,
+		STORE_ENTRANCE_REVEAL_DURATION
+	)
 
 
 func _on_btn_exit_pressed() -> void:
