@@ -27,20 +27,28 @@ const BOX_RUN_BOB_MULT: float = 1.75
 const BOX_LOOK_SWAY_POS: float = 0.0014
 const BOX_LOOK_SWAY_ROT: float = 0.0022
 const BOX_SWAY_SMOOTH: float = 9.0
+const COFFEE_MAX_SIPS: int = 10
 
 @onready var camera: Camera3D = $Camera3D
 @onready var flashlight: SpotLight3D = $Camera3D/Flashlight
 @onready var audio_steps: AudioStreamPlayer3D = $AudioPlayerSteps
 @onready var interact_ray: RayCast3D = $Camera3D/RayCast3D
-@onready var crosshair: ColorRect = $HUD/Crosshair
-@onready var prompt_label: Label = $HUD/PromptLabel
+@onready var reticle_dot: Panel = $HUD/ReticleDot
+@onready var reticle_ring: Panel = $HUD/ReticleRing
+@onready var interact_prompt: PanelContainer = $HUD/InteractPrompt
+@onready var key_badge: PanelContainer = $HUD/InteractPrompt/HBoxPrompt/KeyBadge
+@onready var key_label: Label = $HUD/InteractPrompt/HBoxPrompt/KeyBadge/KeyLabel
+@onready var prompt_label: Label = $HUD/InteractPrompt/HBoxPrompt/PromptLabel
 @onready var held_box_label: Label = get_node_or_null("HUD/HeldBoxLabel")
 @onready var held_box_node: Node3D = get_node_or_null("Camera3D/HeldBox")
+@onready var held_coffee_node: Node3D = get_node_or_null("Camera3D/HeldCoffee")
+@onready var held_coffee_steam: GPUParticles3D = get_node_or_null("Camera3D/HeldCoffee/CoffeeSteam")
 @onready var held_box_label_top: Label3D = get_node_or_null("Camera3D/HeldBox/BoxMesh/LabelTop")
 @onready var held_box_label_back: Label3D = get_node_or_null("Camera3D/HeldBox/BoxMesh/LabelBack")
 @onready var audio_interact: AudioStreamPlayer3D = get_node_or_null("AudioPlayerInteract")
 @onready var audio_box: AudioStreamPlayer3D = get_node_or_null("AudioPlayerBox")
 @onready var audio_flashlight: AudioStreamPlayer3D = get_node_or_null("AudioPlayerFlashlight")
+@onready var player_character: PlayerCharacter = get_node_or_null("PlayerCharacter") as PlayerCharacter
 
 var current_interactable: Interactable = null
 var held_box_product: String = ""
@@ -54,8 +62,21 @@ var _box_sway_rot: Vector3 = Vector3.ZERO
 var _box_action_offset: Vector3 = Vector3.ZERO
 var _box_action_tween: Tween = null
 
-var color_normal: Color = Color.WHITE
-var color_interact: Color = Color.RED
+var holding_coffee: bool = false
+var coffee_sips: int = 0
+var _coffee_sipping: bool = false
+var _coffee_default_pos: Vector3 = Vector3(0.22, -0.21, -0.4)
+var _coffee_default_rot: Vector3 = Vector3.ZERO
+var _coffee_sway_pos: Vector3 = Vector3.ZERO
+var _coffee_sway_rot: Vector3 = Vector3.ZERO
+var _coffee_action_offset: Vector3 = Vector3.ZERO
+var _coffee_action_rot: Vector3 = Vector3.ZERO
+var _coffee_tween: Tween = null
+
+var _prompt_alpha: float = 0.0
+var _prompt_visible_target: bool = false
+var _prompt_is_blocked: bool = false
+var _ring_pulse: float = 0.0
 
 var _camera_base_pos: Vector3 = Vector3.ZERO
 var _bob_time: float = 0.0
@@ -79,6 +100,8 @@ func play_held_box_feedback() -> void:
 
 
 func set_held_box(p_name: String, units: int = 24, capacity: int = 24) -> void:
+	if not p_name.is_empty() and holding_coffee:
+		drop_coffee(true)
 	var was_holding: bool = not held_box_product.is_empty()
 	held_box_product = p_name
 	held_box_units = units
@@ -117,16 +140,88 @@ func use_held_box_units(amount: int) -> int:
 	return used
 
 
+func pickup_coffee() -> void:
+	if not held_box_product.is_empty():
+		set_held_box("", 0, 0)
+	holding_coffee = true
+	coffee_sips = COFFEE_MAX_SIPS
+	_coffee_sipping = false
+	if held_coffee_node:
+		held_coffee_node.visible = true
+	if held_coffee_steam:
+		held_coffee_steam.emitting = true
+	if _coffee_tween and _coffee_tween.is_valid():
+		_coffee_tween.kill()
+	_coffee_action_offset = Vector3(0.0, -0.22, 0.06)
+	_coffee_action_rot = Vector3.ZERO
+	_coffee_tween = create_tween()
+	_coffee_tween.tween_property(self, "_coffee_action_offset", Vector3.ZERO, 0.24).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	play_interact_sound(1.08)
+	_update_held_box_ui()
+
+
+func drop_coffee(silent: bool = false) -> void:
+	if not holding_coffee:
+		return
+	holding_coffee = false
+	coffee_sips = 0
+	_coffee_sipping = false
+	if _coffee_tween and _coffee_tween.is_valid():
+		_coffee_tween.kill()
+	_coffee_action_offset = Vector3.ZERO
+	_coffee_action_rot = Vector3.ZERO
+	if held_coffee_node:
+		held_coffee_node.visible = false
+	if held_coffee_steam:
+		held_coffee_steam.emitting = false
+	if not silent:
+		play_interact_sound(0.86)
+	_update_held_box_ui()
+
+
+func _take_coffee_sip() -> void:
+	if not holding_coffee or _coffee_sipping or coffee_sips <= 0:
+		return
+	_coffee_sipping = true
+	if _coffee_tween and _coffee_tween.is_valid():
+		_coffee_tween.kill()
+	_coffee_tween = create_tween()
+	_coffee_tween.set_parallel(true)
+	_coffee_tween.tween_property(self, "_coffee_action_offset", Vector3(-0.14, 0.12, 0.14), 0.42).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_coffee_tween.tween_property(self, "_coffee_action_rot", Vector3(0.5, 0.08, 0.24), 0.42).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_coffee_tween.chain().tween_property(self, "_coffee_action_rot", Vector3(0.64, 0.1, 0.28), 0.95).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+	_coffee_tween.chain().tween_callback(func() -> void:
+		coffee_sips = maxi(coffee_sips - 1, 0)
+		play_interact_sound(1.32)
+		_update_held_box_ui()
+	)
+	if coffee_sips <= 1:
+		_coffee_tween.chain().tween_property(self, "_coffee_action_offset", Vector3(0.0, -0.28, 0.04), 0.45).set_ease(Tween.EASE_IN)
+		_coffee_tween.chain().tween_callback(func() -> void:
+			drop_coffee(true)
+		)
+	else:
+		_coffee_tween.chain().set_parallel(true)
+		_coffee_tween.tween_property(self, "_coffee_action_offset", Vector3.ZERO, 0.48).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
+		_coffee_tween.tween_property(self, "_coffee_action_rot", Vector3.ZERO, 0.48).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
+		_coffee_tween.chain().tween_callback(func() -> void:
+			_coffee_sipping = false
+		)
+
+
 func _update_held_box_ui() -> void:
 	if held_box_label:
-		if held_box_product.is_empty():
-			held_box_label.visible = false
-		elif held_box_units > 0:
-			held_box_label.text = "Cargando: Caja de " + held_box_product + " (" + str(held_box_units) + "/" + str(held_box_capacity) + ")  [G: Soltar]"
+		if not held_box_product.is_empty():
+			if held_box_units > 0:
+				held_box_label.text = "Cargando: Caja de " + held_box_product + " (" + str(held_box_units) + "/" + str(held_box_capacity) + ")  [G: Soltar]"
+			else:
+				held_box_label.text = "Cargando: Caja de " + held_box_product + " (VACÍA 0/" + str(held_box_capacity) + ")  [G: Soltar]"
+			held_box_label.visible = true
+		elif holding_coffee:
+			held_box_label.text = "Café caliente (%d/%d sorbos)  [Click izq: Beber  ·  G: Soltar]" % [coffee_sips, COFFEE_MAX_SIPS]
 			held_box_label.visible = true
 		else:
-			held_box_label.text = "Cargando: Caja de " + held_box_product + " (VACÍA 0/" + str(held_box_capacity) + ")  [G: Soltar]"
-			held_box_label.visible = true
+			held_box_label.visible = false
 
 	if held_box_node:
 		if held_box_product.is_empty():
@@ -139,18 +234,17 @@ func _update_held_box_ui() -> void:
 				held_box_label_back.text = held_box_product
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_detect_interactable()
+	_update_interaction_hud(delta)
 
 
 func _detect_interactable() -> void:
-	var looking_at_interactable := false
+	var looking_at_interactable: bool = false
 
 	if interact_ray.is_colliding():
-		var collider = interact_ray.get_collider()
-		# El raycast detecta el nodo collider
-		# Buscamos el Interactable en toda la jerarquía del padre
-		var interactable := _find_interactable(collider)
+		var collider: Object = interact_ray.get_collider()
+		var interactable: Interactable = _find_interactable(collider)
 
 		if interactable:
 			looking_at_interactable = true
@@ -159,22 +253,50 @@ func _detect_interactable() -> void:
 				current_interactable = interactable
 
 			current_interactable.set_looking(true, self)
-			crosshair.color = color_interact
+			var msg: String = current_interactable.prompt_message
+			var is_blocked: bool = (
+				msg.begins_with("Agotado")
+				or msg.ends_with("(Lleno)")
+				or msg.begins_with("Caja vacía")
+				or msg.begins_with("Puerta cerrada")
+			)
+			var can_act: bool = not is_blocked and current_interactable.can_execute_action(self)
+			_prompt_visible_target = true
+			_prompt_is_blocked = is_blocked
+			if key_badge:
+				key_badge.visible = can_act
+			if key_label and can_act:
+				key_label.text = GameSettings.get_action_key_name("interact")
 			if prompt_label:
-				var msg: String = current_interactable.prompt_message
-				if msg.begins_with("Agotado") or msg.ends_with("(Lleno)") or msg.begins_with("Caja vacía"):
-					prompt_label.text = msg
-				else:
-					prompt_label.text = "[E] " + msg if not msg.is_empty() else "[E]"
-				prompt_label.visible = true
+				prompt_label.text = msg if not msg.is_empty() else "Interactuar"
 		else:
 			_clear_interactable()
 	else:
 		_clear_interactable()
 
-	# Actualizar estado de "mirando" en el interactuable actual
 	if current_interactable and not looking_at_interactable:
 		current_interactable.set_looking(false)
+
+
+func _update_interaction_hud(delta: float) -> void:
+	var target: float = 1.0 if _prompt_visible_target else 0.0
+	var smooth: float = 1.0 - exp(-16.0 * delta)
+	_prompt_alpha = lerpf(_prompt_alpha, target, smooth)
+	_ring_pulse = lerpf(_ring_pulse, 0.0, 1.0 - exp(-14.0 * delta))
+
+	var accent: Color = Color(0.92, 0.34, 0.3, 1.0) if _prompt_is_blocked else Color(0.96, 0.94, 0.88, 1.0)
+	if reticle_dot:
+		reticle_dot.modulate = Color(accent.r, accent.g, accent.b, lerpf(0.38, 0.95, _prompt_alpha))
+	if reticle_ring:
+		reticle_ring.modulate = Color(accent.r, accent.g, accent.b, _prompt_alpha * 0.9)
+		var ring_scale: float = lerpf(0.65, 1.0, _prompt_alpha) + _ring_pulse
+		reticle_ring.scale = Vector2(ring_scale, ring_scale)
+	if interact_prompt:
+		interact_prompt.modulate.a = _prompt_alpha
+		interact_prompt.visible = _prompt_alpha > 0.01
+		var prompt_y: float = lerpf(32.0, 22.0, _prompt_alpha)
+		interact_prompt.offset_top = prompt_y
+		interact_prompt.offset_bottom = prompt_y
 
 
 func _find_interactable(node: Node) -> Interactable:
@@ -228,9 +350,8 @@ func _clear_interactable() -> void:
 	if current_interactable:
 		current_interactable.set_looking(false)
 		current_interactable = null
-	crosshair.color = color_normal
-	if prompt_label:
-		prompt_label.visible = false
+	_prompt_visible_target = false
+	_prompt_is_blocked = false
 
 
 func _ready() -> void:
@@ -240,6 +361,12 @@ func _ready() -> void:
 	if held_box_node:
 		_held_box_default_pos = held_box_node.position
 		_held_box_default_rot = held_box_node.rotation
+	if held_coffee_node:
+		_coffee_default_pos = held_coffee_node.position
+		_coffee_default_rot = held_coffee_node.rotation
+		held_coffee_node.visible = false
+	if held_coffee_steam:
+		held_coffee_steam.emitting = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -250,11 +377,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			audio_flashlight.play()
 
 	if event.is_action_pressed("interact") and current_interactable:
+		_ring_pulse = 0.32
 		current_interactable.interact(self)
 
 	if event.is_action_pressed("drop_box") or (event is InputEventKey and event.pressed and event.keycode == KEY_G):
 		if not held_box_product.is_empty():
 			set_held_box("", 0, 0)
+		elif holding_coffee:
+			drop_coffee()
+
+	if (
+		event is InputEventMouseButton
+		and event.pressed
+		and event.button_index == MOUSE_BUTTON_LEFT
+		and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED
+		and holding_coffee
+	):
+		_take_coffee_sip()
 
 	if event is not InputEventMouseMotion or Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 		return
@@ -301,6 +440,16 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_camera_headbob(delta, input_dir, is_running)
 	_update_held_box_motion(delta, input_dir, is_running)
+	_update_held_coffee_motion(delta, input_dir, is_running)
+	if player_character:
+		player_character.update_locomotion(
+			delta,
+			horiz_speed,
+			is_running,
+			is_on_floor(),
+			not held_box_product.is_empty(),
+			flashlight.visible or holding_coffee
+		)
 
 
 func _update_camera_headbob(delta: float, input_dir: Vector2, is_running: bool) -> void:
@@ -363,3 +512,29 @@ func _update_held_box_motion(delta: float, input_dir: Vector2, is_running: bool)
 
 	held_box_node.position = _held_box_default_pos + _box_sway_pos + _box_action_offset
 	held_box_node.rotation = _held_box_default_rot + _box_sway_rot
+
+
+func _update_held_coffee_motion(delta: float, input_dir: Vector2, is_running: bool) -> void:
+	if held_coffee_node == null or not held_coffee_node.visible:
+		return
+
+	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
+	var smooth: float = 1.0 - exp(-10.0 * delta)
+	var target_pos: Vector3 = Vector3.ZERO
+	var target_rot: Vector3 = Vector3(0.0, 0.0, -input_dir.x * 0.045)
+
+	if is_on_floor() and horiz_speed > 0.2:
+		var speed_factor: float = clampf(horiz_speed / SPEED, 0.0, 1.0)
+		var mult: float = 1.5 if is_running else 1.0
+		var phase: float = _bob_time - 0.25
+		target_pos.x += cos(phase) * 0.011 * mult * speed_factor
+		target_pos.y += -absf(sin(phase)) * 0.014 * mult * speed_factor
+		target_rot.z += cos(phase) * 0.025 * mult * speed_factor
+	else:
+		target_pos.y += sin(_idle_time) * 0.004
+
+	_coffee_sway_pos = _coffee_sway_pos.lerp(target_pos, smooth)
+	_coffee_sway_rot = _coffee_sway_rot.lerp(target_rot, smooth)
+
+	held_coffee_node.position = _coffee_default_pos + _coffee_sway_pos + _coffee_action_offset
+	held_coffee_node.rotation = _coffee_default_rot + _coffee_sway_rot + _coffee_action_rot
