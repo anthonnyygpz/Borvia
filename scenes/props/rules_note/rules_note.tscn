@@ -14,10 +14,11 @@ roughness = 0.8
 size = Vector3(0.3, 0.015, 0.4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_paper"]
-albedo_color = Color(0.95, 0.92, 0.82, 1)
+albedo_color = Color(0.92, 0.88, 0.77, 1)
+roughness = 0.92
 emission_enabled = true
 emission = Color(0.95, 0.85, 0.65, 1)
-emission_energy_multiplier = 0.15
+emission_energy_multiplier = 0.05
 
 [sub_resource type="BoxMesh" id="BoxMesh_paper"]
 size = Vector3(0.26, 0.006, 0.35)
@@ -43,19 +44,20 @@ material_override = SubResource("StandardMaterial3D_paper")
 mesh = SubResource("BoxMesh_paper")
 
 [node name="LabelTitle3D" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.023, -0.04)
-pixel_size = 0.0012
-modulate = Color(0.78, 0.1, 0.1, 1)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.023, -0.02)
+pixel_size = 0.0008
+modulate = Color(0.32, 0.06, 0.05, 1)
 outline_modulate = Color(1, 1, 1, 0)
-text = "REGLAS DEL TURNO
-[LEER OBLIGATORIO]"
-font_size = 24
+text = "LÉELO ANTES DE
+MEDIANOCHE..."
+font_size = 22
 outline_size = 0
 
 [node name="Interactable" type="Area3D" parent="." node_paths=PackedStringArray("interact_body")]
 script = ExtResource("2_interactable")
 interact_body = NodePath("..")
-prompt_message = "Leer Reglas del Turno Nocturno"
+prompt_message = "Leer nota doblada"
+show_world_prompt = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
 shape = SubResource("BoxShape3D_interact")

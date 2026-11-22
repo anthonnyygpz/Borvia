@@ -60,6 +60,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/coffee_machine_brew.wav" id="58_microwave_hum"]
 [ext_resource type="AudioStream" path="res://assets/audio/order_notification.wav" id="59_call_ring"]
 [ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_01_manager.mp3" id="60_fake_voice"]
+[ext_resource type="PackedScene" path="res://scenes/props/rules_note/rules_note.tscn" id="61_rules_note"]
+[ext_resource type="PackedScene" path="res://scenes/ui/horror_hud/horror_hud.tscn" id="62_horror_hud"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2y1c"]
 albedo_color = Color(0.12, 0.12, 0.12, 1)
@@ -544,6 +546,9 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13.5
 [node name="PosTerminal" parent="Props" unique_id=1195584185 instance=ExtResource("24_pijea")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.95, 1.166, 1.43)
 
+[node name="RulesNote" parent="Props" unique_id=1195584186 instance=ExtResource("61_rules_note")]
+transform = Transform3D(0.92718387, 0, -0.37460658, 0, 1, 0, 0.37460658, 0, 0.92718387, 13.68, 1.166, 1.24)
+
 [node name="OpenSign" parent="Props" unique_id=1862991854 instance=ExtResource("42_open_sign")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.15, 1.55, 4.86)
 
@@ -625,6 +630,8 @@ script = ExtResource("38_hagxe")
 [node name="UI" type="CanvasLayer" parent="." unique_id=772448754]
 
 [node name="OrderList" parent="UI" unique_id=1198643772 instance=ExtResource("39_pijea")]
+
+[node name="HorrorHUD" parent="." unique_id=1928374649 instance=ExtResource("62_horror_hud")]
 
 [node name="PhoneDialogue" parent="." unique_id=1928374650 node_paths=PackedStringArray("power_lever", "open_sign") instance=ExtResource("52_phone_dialogue")]
 power_lever = NodePath("../Props/PowerLeverStorage")

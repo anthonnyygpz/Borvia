@@ -8,7 +8,8 @@ signal rules_note_interacted
 
 func _ready() -> void:
 	if interactable:
-		interactable.prompt_message = "Leer Reglas del Turno Nocturno"
+		interactable.show_world_prompt = false
+		interactable.prompt_message = "Leer nota doblada"
 		interactable.interaction_executed.connect(_on_interacted)
 
 
