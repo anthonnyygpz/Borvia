@@ -186,6 +186,8 @@ func _rebuild_custom_slots() -> void:
 	var instance := MultiMeshInstance3D.new()
 	instance.name = "MultiMeshInstance3D"
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	instance.lod_bias = 0.65
 	instance.visibility_range_end = 0.0 if Engine.is_editor_hint() else visibility_distance
 	instance.multimesh = _build_multimesh(_all_transforms)
 	add_child(instance)
@@ -272,6 +274,8 @@ func _create_bay(center_x: float, transforms: Array[Transform3D]) -> MultiMeshIn
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.position.x = center_x
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	instance.lod_bias = 0.65
 	instance.visibility_range_end = 0.0 if Engine.is_editor_hint() else visibility_distance
 	instance.multimesh = _build_multimesh(transforms)
 	add_child(instance)
