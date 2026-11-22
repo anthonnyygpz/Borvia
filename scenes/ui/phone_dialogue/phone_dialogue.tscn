@@ -114,9 +114,9 @@ horizontal_alignment = 2
 [node name="ObjectivePanel" type="PanelContainer" parent="." unique_id=1928374660]
 anchors_preset = 0
 offset_left = 26.0
-offset_top = 24.0
-offset_right = 520.0
-offset_bottom = 66.0
+offset_top = 86.0
+offset_right = 430.0
+offset_bottom = 128.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleObjectivePanel")
 
@@ -130,7 +130,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
 theme_override_fonts/font = ExtResource("3_crimson")
 theme_override_font_sizes/font_size = 20
-text = "OBJETIVO: Enciende las luces en el almacén (sala de racks)"
+text = "OBJETIVO: Enciende las luces en el almacén"
 
 [node name="AudioBeep" type="AudioStreamPlayer" parent="." unique_id=1928374663]
 stream = ExtResource("4_beep")
