@@ -3,14 +3,14 @@
 [ext_resource type="ArrayMesh" uid="uid://bovefgj286aae" path="res://resources/fridge.res" id="1_hqnnx"]
 [ext_resource type="ArrayMesh" uid="uid://dw2i5wdi1uf18" path="res://resources/shelf_fridge.res" id="2_duex1"]
 [ext_resource type="ArrayMesh" uid="uid://w1odptf82fh0" path="res://resources/door_fridge.res" id="3_4yxgs"]
-[ext_resource type="Script" uid="uid://cpricf2e8k3a8" path="res://scenes/props/fridge.gd" id="4_fridge"]
+[ext_resource type="Script" uid="uid://cpricf2e8k3a8" path="res://scenes/props/fridge/fridge.gd" id="4_fridge"]
 [ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="5_interactable"]
 [ext_resource type="Script" uid="uid://cfa3s5rwmkfp2" path="res://core/interactables/rotate_component.gd" id="6_rotate"]
 [ext_resource type="Script" uid="uid://baclylwsfja1g" path="res://core/interactables/sound_component.gd" id="7_sound"]
 [ext_resource type="AudioStream" uid="uid://dybkcraxdahms" path="res://assets/audio/door_fridge_open.wav" id="8_open_sfx"]
 [ext_resource type="AudioStream" uid="uid://xm0ygm7i21qm" path="res://assets/audio/door_fridge_close.wav" id="9_close_sfx"]
 [ext_resource type="Resource" uid="uid://dv71atfur00xk" path="res://resources/oxxo/products/coca_cola_600_ml.tres" id="10_coke_prod"]
-[ext_resource type="PackedScene" uid="uid://eq7st5vsqup2" path="res://scenes/props/gondola_section.tscn" id="11_section"]
+[ext_resource type="PackedScene" uid="uid://eq7st5vsqup2" path="res://scenes/props/gondola/gondola_section.tscn" id="11_section"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_back"]
 size = Vector3(0.9837, 2, 0.06)

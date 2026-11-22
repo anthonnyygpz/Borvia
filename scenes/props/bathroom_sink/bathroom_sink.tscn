@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/props/bathroom_sink.gd" id="1_script"]
+[ext_resource type="Script" path="res://scenes/props/bathroom_sink/bathroom_sink.gd" id="1_script"]
 [ext_resource type="Script" path="res://core/interactables/interactable.gd" id="2_interactable"]
 [ext_resource type="Texture2D" path="res://assets/models/bar/Bar_Poliigon_ClayCeramicGlossy_5212_Normal.png" id="3_cer_nrm"]
 [ext_resource type="Texture2D" path="res://assets/models/double_door/DoubleDoor_Poliigon_MetalSteelBrushed_7174_BaseColor.jpg" id="4_chrome_alb"]
