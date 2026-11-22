@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bw7vnahabbb8x"]
 
-[ext_resource type="ArrayMesh" uid="uid://bovefgj286aae" path="res://resources/fridge.res" id="1_hqnnx"]
-[ext_resource type="ArrayMesh" uid="uid://dw2i5wdi1uf18" path="res://resources/shelf_fridge.res" id="2_duex1"]
-[ext_resource type="ArrayMesh" uid="uid://w1odptf82fh0" path="res://resources/door_fridge.res" id="3_4yxgs"]
+[ext_resource type="ArrayMesh" uid="uid://bovefgj286aae" path="res://resources/meshes/fridge.res" id="1_hqnnx"]
+[ext_resource type="ArrayMesh" uid="uid://dw2i5wdi1uf18" path="res://resources/meshes/shelf_fridge.res" id="2_duex1"]
+[ext_resource type="ArrayMesh" uid="uid://w1odptf82fh0" path="res://resources/meshes/door_fridge.res" id="3_4yxgs"]
 [ext_resource type="Script" uid="uid://cpricf2e8k3a8" path="res://scenes/props/fridge/fridge.gd" id="4_fridge"]
 [ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="5_interactable"]
 [ext_resource type="Script" uid="uid://cfa3s5rwmkfp2" path="res://core/interactables/rotate_component.gd" id="6_rotate"]

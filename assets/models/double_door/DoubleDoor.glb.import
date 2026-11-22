@@ -47,7 +47,7 @@ _subresources={
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/small_slinding_window.res",
+"save_to_file/fallback_path": "res://resources/meshes/small_slinding_window.res",
 "save_to_file/path": "uid://ddei1jtli42sf"
 },
 "DoubleDoor_Cube_002": {
@@ -56,7 +56,7 @@ _subresources={
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/double_door_right.res",
+"save_to_file/fallback_path": "res://resources/meshes/double_door_right.res",
 "save_to_file/path": "uid://dd2n6eorl500y"
 },
 "DoubleDoor_Cube_003": {
@@ -65,7 +65,7 @@ _subresources={
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/double_door_left.res",
+"save_to_file/fallback_path": "res://resources/meshes/double_door_left.res",
 "save_to_file/path": "uid://dxu3sdd4iwl5s"
 }
 }

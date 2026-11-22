@@ -47,7 +47,7 @@ _subresources={
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/shelf_fridge.res",
+"save_to_file/fallback_path": "res://resources/meshes/shelf_fridge.res",
 "save_to_file/path": "uid://dw2i5wdi1uf18"
 },
 "Fridge_Cube_006": {
@@ -56,7 +56,7 @@ _subresources={
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/fridge.res",
+"save_to_file/fallback_path": "res://resources/meshes/fridge.res",
 "save_to_file/path": "uid://bovefgj286aae"
 },
 "Fridge_Cube_008": {
@@ -65,7 +65,7 @@ _subresources={
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/door_fridge.res",
+"save_to_file/fallback_path": "res://resources/meshes/door_fridge.res",
 "save_to_file/path": "uid://w1odptf82fh0"
 }
 }

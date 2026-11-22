@@ -36,7 +36,7 @@ func _on_settings_back() -> void:
 
 func _on_btn_play_pressed() -> void:
 	AudioManager.enter_store()
-	SceneManager.transition_to_scene("res://scenes/levels/oxxo_level/oxxo_level_v2.tscn")
+	SceneManager.transition_to_scene("res://scenes/levels/oxxo_level/oxxo_level.tscn")
 
 
 func _on_btn_exit_pressed() -> void:

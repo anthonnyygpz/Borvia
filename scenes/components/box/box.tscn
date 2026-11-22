@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://bkjy1n01go6xw"]
 
 [ext_resource type="Material" uid="uid://juebt26gnlys" path="res://assets/materials/cardboard_box.tres" id="2_ail4d"]
-[ext_resource type="Script" uid="uid://yppg6ce82c6j" path="res://scenes/components/box.gd" id="2_box"]
-[ext_resource type="ArrayMesh" uid="uid://bijq7fbwtfe4y" path="res://resources/box.res" id="3_7gq1y"]
-[ext_resource type="Script" uid="uid://cgk06xhbdm17w" path="res://scenes/components/box_interactable.gd" id="3_interactable"]
+[ext_resource type="Script" uid="uid://yppg6ce82c6j" path="res://scenes/components/box/box.gd" id="2_box"]
+[ext_resource type="ArrayMesh" uid="uid://bijq7fbwtfe4y" path="res://resources/meshes/box.res" id="3_7gq1y"]
+[ext_resource type="Script" uid="uid://cgk06xhbdm17w" path="res://scenes/components/box/box_interactable.gd" id="3_interactable"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_315le"]
 size = Vector3(0.8091934, 0.83195806, 0.8091934)
