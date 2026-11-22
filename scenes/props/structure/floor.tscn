@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bbc7ysw67n3av"]
 
 [ext_resource type="ArrayMesh" uid="uid://dterlqijyqcbu" path="res://resources/meshes/floor.res" id="1_5wm5d"]
-[ext_resource type="Material" path="res://assets/materials/floor_tiles.tres" id="2_tiles"]
+[ext_resource type="Material" path="res://assets/materials/floor_tiles.res" id="2_tiles"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_buoii"]
 size = Vector3(1, 0.001, 1)
