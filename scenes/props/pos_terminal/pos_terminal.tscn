@@ -1,0 +1,197 @@
+[gd_scene format=3 uid="uid://d3posterm001"]
+
+[ext_resource type="Script" path="res://scenes/props/pos_terminal/pos_terminal.gd" id="1_pos"]
+[ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="2_interactable"]
+[ext_resource type="ArrayMesh" uid="uid://bfyu5v8hp0xmg" path="res://resources/oxxo/screen_mount.res" id="3_mount"]
+[ext_resource type="ArrayMesh" uid="uid://djn56xl4p2np1" path="res://resources/oxxo/screen.res" id="4_screen"]
+
+[sub_resource type="StandardMaterial3D" id="MatScannerBody"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+metallic = 0.25
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="MatScannerGlass"]
+albedo_color = Color(0.04, 0.05, 0.06, 1)
+metallic = 0.2
+roughness = 0.1
+
+[sub_resource type="StandardMaterial3D" id="MatLaser"]
+albedo_color = Color(1, 0.12, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.12, 0.1, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="QuadMesh" id="QuadDisplay"]
+size = Vector2(0.6, 0.38)
+
+[sub_resource type="BoxMesh" id="BoxScannerPad"]
+size = Vector3(0.24, 0.032, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxScannerGlass"]
+size = Vector3(0.16, 0.008, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxLaserLine"]
+size = Vector3(0.14, 0.004, 0.008)
+
+[sub_resource type="BoxShape3D" id="ShapeBody"]
+size = Vector3(0.56, 0.52, 0.52)
+
+[sub_resource type="BoxShape3D" id="ShapeInteract"]
+size = Vector3(1.15, 0.9, 1.15)
+
+[sub_resource type="StyleBoxFlat" id="StyleScreenBg"]
+bg_color = Color(0.04, 0.07, 0.08, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.22, 0.4, 0.36, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleTotalBar"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.16, 0.14, 1)
+border_width_top = 2
+border_color = Color(0.35, 0.78, 0.52, 0.7)
+
+[node name="PosTerminal" type="StaticBody3D"]
+script = ExtResource("1_pos")
+
+[node name="ScreenMount" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.78, 0, -6.818977e-08, 0, 0.78, 0, 6.818977e-08, 0, -0.78, 0, 0.2, -0.02)
+mesh = ExtResource("3_mount")
+
+[node name="ScreenPivot" type="Node3D" parent="."]
+transform = Transform3D(-0.78, -1.417746e-08, -6.669963e-08, 0, 0.762955, -0.16217126, 6.818977e-08, -0.16217126, -0.762955, 0, 0.36, 0.02)
+
+[node name="ScreenBody" type="MeshInstance3D" parent="ScreenPivot"]
+mesh = ExtResource("4_screen")
+
+[node name="DisplayQuad" type="MeshInstance3D" parent="ScreenPivot"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -0.04)
+cast_shadow = 0
+mesh = SubResource("QuadDisplay")
+
+[node name="ScannerBase" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.016, 0.24)
+
+[node name="ScannerPad" type="MeshInstance3D" parent="ScannerBase"]
+material_override = SubResource("MatScannerBody")
+mesh = SubResource("BoxScannerPad")
+
+[node name="ScannerGlass" type="MeshInstance3D" parent="ScannerBase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.016, 0)
+material_override = SubResource("MatScannerGlass")
+mesh = SubResource("BoxScannerGlass")
+
+[node name="ScannerLaser" type="MeshInstance3D" parent="ScannerBase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.022, 0)
+material_override = SubResource("MatLaser")
+cast_shadow = 0
+mesh = SubResource("BoxLaserLine")
+
+[node name="ScannerLight" type="OmniLight3D" parent="ScannerBase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+light_color = Color(1, 0.18, 0.14, 1)
+light_energy = 0.25
+omni_range = 0.75
+
+[node name="ScreenViewport" type="SubViewport" parent="."]
+disable_3d = true
+size = Vector2i(512, 320)
+render_target_update_mode = 4
+
+[node name="ScreenUI" type="PanelContainer" parent="ScreenViewport"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleScreenBg")
+
+[node name="Margin" type="MarginContainer" parent="ScreenViewport/ScreenUI"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="ScreenViewport/ScreenUI/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="ScreenViewport/ScreenUI/Margin/VBox"]
+layout_mode = 2
+
+[node name="LabelBrand" type="Label" parent="ScreenViewport/ScreenUI/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.88, 0.84, 1)
+theme_override_font_sizes/font_size = 20
+text = "BORVIA POS · CAJA 01"
+
+[node name="LabelStatus" type="Label" parent="ScreenViewport/ScreenUI/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.66, 1)
+theme_override_font_sizes/font_size = 18
+text = "EN ESPERA"
+horizontal_alignment = 2
+
+[node name="Divider" type="ColorRect" parent="ScreenViewport/ScreenUI/Margin/VBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.28, 0.48, 0.42, 0.6)
+
+[node name="ItemsBox" type="VBoxContainer" parent="ScreenViewport/ScreenUI/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="LabelEmpty" type="Label" parent="ScreenViewport/ScreenUI/Margin/VBox/ItemsBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.62, 0.6, 0.85)
+theme_override_font_sizes/font_size = 20
+text = "Esperando cliente..."
+
+[node name="TotalBar" type="PanelContainer" parent="ScreenViewport/ScreenUI/Margin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleTotalBar")
+
+[node name="HBoxTotal" type="HBoxContainer" parent="ScreenViewport/ScreenUI/Margin/VBox/TotalBar"]
+layout_mode = 2
+
+[node name="LabelTotalTitle" type="Label" parent="ScreenViewport/ScreenUI/Margin/VBox/TotalBar/HBoxTotal"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.75, 0.84, 0.8, 1)
+theme_override_font_sizes/font_size = 24
+text = "TOTAL"
+
+[node name="LabelTotalValue" type="Label" parent="ScreenViewport/ScreenUI/Margin/VBox/TotalBar/HBoxTotal"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.96, 0.62, 1)
+theme_override_font_sizes/font_size = 28
+text = "$0.00"
+horizontal_alignment = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.1)
+shape = SubResource("ShapeBody")
+
+[node name="Interactable" type="Area3D" parent="." node_paths=PackedStringArray("interact_body")]
+script = ExtResource("2_interactable")
+interact_body = NodePath("..")
+prompt_message = "Caja registradora"
+action_enabled = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.18)
+shape = SubResource("ShapeInteract")
+
+[node name="AudioBeep" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.28)
+volume_db = -6.0
+max_distance = 7.0
+bus = &"SFX"
