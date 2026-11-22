@@ -134,10 +134,10 @@ height = 0.042
 radial_segments = 12
 
 [sub_resource type="BoxMesh" id="MeshLeverArm"]
-size = Vector3(0.012, 0.165, 0.016)
+size = Vector3(0.012, 0.016, 0.145)
 
 [sub_resource type="BoxMesh" id="MeshLeverCrossbar"]
-size = Vector3(0.056, 0.016, 0.018)
+size = Vector3(0.056, 0.018, 0.016)
 
 [sub_resource type="CylinderMesh" id="MeshLeverGrip"]
 top_radius = 0.018
@@ -293,22 +293,22 @@ mesh = SubResource("MeshHazardStripe")
 
 [node name="WarningLabel" type="Label3D" parent="." unique_id=1498659041]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0.141)
-pixel_size = 0.0014
-modulate = Color(0.05, 0.05, 0.05, 1)
-outline_modulate = Color(0.9, 0.72, 0.1, 0.6)
+pixel_size = 0.00085
+modulate = Color(0.06, 0.06, 0.06, 1)
+outline_modulate = Color(0.86, 0.68, 0.08, 0.4)
 text = "ALTO VOLTAJE
-INTERRUPTOR GENERAL 240V"
-font_size = 24
-outline_size = 2
+240V"
+font_size = 20
+outline_size = 1
 
 [node name="StatusLabel" type="Label3D" parent="." unique_id=48325135]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0.138)
-pixel_size = 0.0015
-modulate = Color(0.2, 0.95, 0.3, 1)
-outline_modulate = Color(0, 0, 0, 0.95)
-text = "ENERGÍA ACTIVA"
-font_size = 22
-outline_size = 6
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.028, 0.138)
+pixel_size = 0.00078
+modulate = Color(0.35, 0.9, 0.42, 1)
+outline_modulate = Color(0, 0, 0, 0.9)
+text = "ACTIVO"
+font_size = 18
+outline_size = 4
 
 [node name="SlotFrame" type="MeshInstance3D" parent="." unique_id=1010276959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, -0.075, 0.136)
@@ -321,41 +321,41 @@ material_override = SubResource("MatSlotInterior")
 mesh = SubResource("MeshSlotCutout")
 
 [node name="LabelOn" type="Label3D" parent="." unique_id=1010276961]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0.015, 0.138)
-pixel_size = 0.0014
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0.01, 0.138)
+pixel_size = 0.00075
 modulate = Color(0.75, 0.92, 0.78, 0.95)
 outline_modulate = Color(0, 0, 0, 0.9)
 text = "ON"
-font_size = 22
-outline_size = 4
+font_size = 18
+outline_size = 3
 
 [node name="LabelOff" type="Label3D" parent="." unique_id=1010276962]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, -0.165, 0.138)
-pixel_size = 0.0014
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, -0.16, 0.138)
+pixel_size = 0.00075
 modulate = Color(0.95, 0.45, 0.45, 0.95)
 outline_modulate = Color(0, 0, 0, 0.9)
 text = "OFF"
-font_size = 22
-outline_size = 4
+font_size = 18
+outline_size = 3
 
 [node name="LedBezel" type="MeshInstance3D" parent="." unique_id=1999954876]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.085, -0.075, 0.138)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.085, -0.085, 0.138)
 material_override = SubResource("MatChromeSteel")
 mesh = SubResource("MeshLedBezel")
 
 [node name="StatusLed" type="MeshInstance3D" parent="." unique_id=1999954877]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.075, 0.145)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.085, 0.145)
 material_override = SubResource("MatLedDefault")
 mesh = SubResource("MeshLedDome")
 
 [node name="LedLight" type="OmniLight3D" parent="." unique_id=1701829085]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.075, 0.24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.085, 0.24)
 light_color = Color(0.15, 0.95, 0.25, 1)
 light_energy = 0.4
 omni_range = 1.8
 
 [node name="LeverPivot" type="Node3D" parent="." unique_id=530952500]
-transform = Transform3D(1, 0, 0, 0, 0.7431448, -0.6691306, 0, 0.6691306, 0.7431448, 0.055, -0.075, 0.142)
+transform = Transform3D(1, 0, 0, 0, 0.7880108, 0.6156615, 0, -0.6156615, 0.7880108, 0.055, -0.075, 0.145)
 
 [node name="LeverHub" type="MeshInstance3D" parent="LeverPivot" unique_id=1030798697]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
@@ -363,32 +363,32 @@ material_override = SubResource("MatDarkTrim")
 mesh = SubResource("MeshLeverHub")
 
 [node name="LeverArmLeft" type="MeshInstance3D" parent="LeverPivot" unique_id=1030798698]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.082, 0.012)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0, 0.074)
 material_override = SubResource("MatChromeSteel")
 mesh = SubResource("MeshLeverArm")
 
 [node name="LeverArmRight" type="MeshInstance3D" parent="LeverPivot" unique_id=1030798699]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.082, 0.012)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0, 0.074)
 material_override = SubResource("MatChromeSteel")
 mesh = SubResource("MeshLeverArm")
 
 [node name="LeverCrossbar" type="MeshInstance3D" parent="LeverPivot" unique_id=1030798700]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.014)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.145)
 material_override = SubResource("MatDarkTrim")
 mesh = SubResource("MeshLeverCrossbar")
 
 [node name="LeverGrip" type="MeshInstance3D" parent="LeverPivot" unique_id=1985324159]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.166, 0.026)
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0.158)
 material_override = SubResource("MatRubberGrip")
 mesh = SubResource("MeshLeverGrip")
 
 [node name="GripCapLeft" type="MeshInstance3D" parent="LeverPivot" unique_id=1985324160]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.06, 0.166, 0.026)
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.06, 0, 0.158)
 material_override = SubResource("MatRubberCap")
 mesh = SubResource("MeshGripCap")
 
 [node name="GripCapRight" type="MeshInstance3D" parent="LeverPivot" unique_id=1985324161]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.06, 0.166, 0.026)
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.06, 0, 0.158)
 material_override = SubResource("MatRubberCap")
 mesh = SubResource("MeshGripCap")
 
