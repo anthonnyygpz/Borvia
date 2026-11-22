@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bevejm2xcsv3b"]
 
-[ext_resource type="ArrayMesh" uid="uid://bijq7fbwtfe4y" path="res://resources/box.res" id="1_53tah"]
+[ext_resource type="ArrayMesh" uid="uid://bijq7fbwtfe4y" path="res://resources/meshes/box.res" id="1_53tah"]
 [ext_resource type="Script" uid="uid://f0glef73q6vo" path="res://scenes/props/boxes/box_generator.gd" id="1_vcjp6"]
-[ext_resource type="PackedScene" uid="uid://bkjy1n01go6xw" path="res://scenes/components/box.tscn" id="3_m3nug"]
+[ext_resource type="PackedScene" uid="uid://bkjy1n01go6xw" path="res://scenes/components/box/box.tscn" id="3_m3nug"]
 [ext_resource type="Material" uid="uid://juebt26gnlys" path="res://assets/materials/cardboard_box.tres" id="4_wnjsi"]
 
 [node name="Boxes" type="Node3D" unique_id=825419822]

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bg8y4qqjc2mbe"]
 
-[ext_resource type="ArrayMesh" uid="uid://cpdsu3lb0f6fa" path="res://resources/shelves_gondola.res" id="1_luswn"]
-[ext_resource type="ArrayMesh" uid="uid://dfefmpwifjvgu" path="res://resources/base_gondola.res" id="2_agw2u"]
+[ext_resource type="ArrayMesh" uid="uid://cpdsu3lb0f6fa" path="res://resources/meshes/shelves_gondola.res" id="1_luswn"]
+[ext_resource type="ArrayMesh" uid="uid://dfefmpwifjvgu" path="res://resources/meshes/base_gondola.res" id="2_agw2u"]
 
 [node name="GondolaModule" type="Node3D" unique_id=1120412710]
 

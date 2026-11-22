@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b2qus6f1wa52f"]
 
 [ext_resource type="ArrayMesh" uid="uid://b1qyuwwklubw7" path="res://resources/oxxo/light_panel.res" id="1_fnu1j"]
-[ext_resource type="Script" uid="uid://bn4v5e6br438v" path="res://scenes/components/light_panel.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://bn4v5e6br438v" path="res://scenes/components/light_panel/light_panel.gd" id="2_script"]
 [ext_resource type="AudioStream" path="res://assets/audio/light_flicker_short.wav" id="3_flicker_sfx"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_20nw5"]

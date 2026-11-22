@@ -423,13 +423,13 @@ func _add_wall(wall_name: String, x: float, negative: bool) -> void:
 	var wall := MeshInstance3D.new()
 	wall.name = wall_name
 	wall.mesh = end_wall_mesh
-	var basis: Basis = (
+	var wall_basis: Basis = (
 		Basis(Vector3.UP, PI).scaled(Vector3.ONE * WALL_SCALE)
 		if negative
 		else Basis.from_scale(Vector3.ONE * WALL_SCALE)
 	)
 	var z: float = -WALL_Z_OFFSET if negative else WALL_Z_OFFSET
-	wall.transform = Transform3D(basis, Vector3(x, WALL_Y, z))
+	wall.transform = Transform3D(wall_basis, Vector3(x, WALL_Y, z))
 	_generated.add_child(wall)
 
 

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cxmd781vjv6qb"]
 
 [ext_resource type="Script" uid="uid://dwa7guxo6nlq6" path="res://entities/player/player.gd" id="1_symyc"]
-[ext_resource type="ArrayMesh" uid="uid://bijq7fbwtfe4y" path="res://resources/box.res" id="2_box"]
+[ext_resource type="ArrayMesh" uid="uid://bijq7fbwtfe4y" path="res://resources/meshes/box.res" id="2_box"]
 [ext_resource type="Material" uid="uid://juebt26gnlys" path="res://assets/materials/cardboard_box.tres" id="2_mat"]
 [ext_resource type="AudioStream" uid="uid://d0sj4ahuk6wbo" path="res://assets/audio/pickup_object.wav" id="3_sound"]
 [ext_resource type="AudioStream" path="res://assets/audio/footstep_sneaker.wav" id="4_steps"]

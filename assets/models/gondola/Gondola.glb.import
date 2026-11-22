@@ -47,7 +47,7 @@ _subresources={
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/border_gondola.res",
+"save_to_file/fallback_path": "res://resources/meshes/border_gondola.res",
 "save_to_file/path": "uid://fubkk7u424eq"
 },
 "Gondola_Cube_017": {
@@ -56,7 +56,7 @@ _subresources={
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/base_gondola.res",
+"save_to_file/fallback_path": "res://resources/meshes/base_gondola.res",
 "save_to_file/path": "uid://dfefmpwifjvgu"
 },
 "Gondola_Cube_018": {
@@ -65,7 +65,7 @@ _subresources={
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/shelves_gondola.res",
+"save_to_file/fallback_path": "res://resources/meshes/shelves_gondola.res",
 "save_to_file/path": "uid://cpdsu3lb0f6fa"
 }
 }

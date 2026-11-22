@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://buhd4602y7jee" path="res://scenes/props/gondola/line_gondola.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://bg8y4qqjc2mbe" path="res://scenes/props/gondola/gondola_module.tscn" id="2_module"]
 [ext_resource type="PackedScene" uid="uid://eq7st5vsqup2" path="res://scenes/props/gondola/gondola_section.tscn" id="3_section"]
-[ext_resource type="ArrayMesh" uid="uid://fubkk7u424eq" path="res://resources/border_gondola.res" id="4_wall"]
+[ext_resource type="ArrayMesh" uid="uid://fubkk7u424eq" path="res://resources/meshes/border_gondola.res" id="4_wall"]
 [ext_resource type="Script" uid="uid://dy10r5tow7r3d" path="res://resources/oxxo/gondola_product.gd" id="5_product"]
 [ext_resource type="Resource" uid="uid://82xjv4w1xx61" path="res://resources/oxxo/products/cheetos_flamming.tres" id="6_cheetos"]
 [ext_resource type="Resource" uid="uid://dv71atfur00xk" path="res://resources/oxxo/products/coca_cola_600_ml.tres" id="7_coke"]

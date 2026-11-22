@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://biv64etjl8umy"]
 
-[ext_resource type="ArrayMesh" uid="uid://c4ehfva38co7q" path="res://resources/ceiling.res" id="1_o7ib4"]
+[ext_resource type="ArrayMesh" uid="uid://c4ehfva38co7q" path="res://resources/meshes/ceiling.res" id="1_o7ib4"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_o7ib4"]
 size = Vector3(1, 0.001, 1)

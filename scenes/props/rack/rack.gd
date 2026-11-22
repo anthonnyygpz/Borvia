@@ -227,8 +227,8 @@ func _build_boxes() -> void:
 			box_node.name = "BoxL%dS%d" % [level_idx + 1, col_idx + 1]
 			var box_x: float = _column_x(col_idx)
 			var yaw_rad: float = deg_to_rad(rng.randf_range(-yaw_jitter_degrees, yaw_jitter_degrees))
-			var basis: Basis = Basis(Vector3.UP, yaw_rad) * Basis.from_scale(Vector3.ONE * box_scale)
-			box_node.transform = Transform3D(basis, Vector3(box_x, box_y, 0.0))
+			var box_basis: Basis = Basis(Vector3.UP, yaw_rad) * Basis.from_scale(Vector3.ONE * box_scale)
+			box_node.transform = Transform3D(box_basis, Vector3(box_x, box_y, 0.0))
 
 			var product_box: ProductBox = box_node as ProductBox
 			if product_box != null:
