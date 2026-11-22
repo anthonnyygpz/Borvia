@@ -343,8 +343,10 @@ func _face_player(weight: float) -> void:
 	diff.y = 0.0
 	if diff.length_squared() < 0.001:
 		return
+	var saved_scale: Vector3 = scale
 	var target_basis: Basis = Basis.looking_at(diff.normalized(), Vector3.UP)
-	transform.basis = transform.basis.slerp(target_basis, clampf(weight, 0.0, 1.0))
+	var current_rot: Basis = transform.basis.orthonormalized()
+	transform.basis = current_rot.slerp(target_basis, clampf(weight, 0.0, 1.0)).scaled(saved_scale)
 
 
 func _is_player_looking_at_me(dot_threshold: float = 0.72) -> bool:
