@@ -5,6 +5,8 @@ signal power_restored(player: Node3D)
 signal power_cut
 
 @export var is_power_on: bool = true
+@export var allow_toggle: bool = false
+@export var controlled_lights: Array[LightPanel] = []
 @export var lever_up_angle: float = 38.0
 @export var lever_down_angle: float = -38.0
 
@@ -21,7 +23,17 @@ var _led_material: StandardMaterial3D
 
 func _ready() -> void:
 	_setup_materials()
+	if interactable:
+		interactable.show_world_prompt = false
 	_apply_visual_state(false)
+	call_deferred("_sync_controlled_lights")
+
+
+func toggle_power(player: Node3D = null) -> void:
+	if is_power_on:
+		trip_power()
+	else:
+		restore_power(player)
 
 
 func _setup_materials() -> void:
@@ -81,10 +93,21 @@ func _apply_visual_state(animate: bool) -> void:
 		status_label.modulate = Color(0.2, 0.95, 0.3) if is_power_on else Color(1.0, 0.2, 0.2)
 
 	if interactable:
-		interactable.prompt_message = "Jalar palanca para encender la luz" if not is_power_on else ""
+		if allow_toggle:
+			interactable.prompt_message = "Apagar luz del almacén" if is_power_on else "Encender luz del almacén"
+		else:
+			interactable.prompt_message = "Jalar palanca para encender la luz" if not is_power_on else ""
+
+	_sync_controlled_lights()
 
 	if not is_power_on and led_light:
 		_start_pulse_animation()
+
+
+func _sync_controlled_lights() -> void:
+	for panel: LightPanel in controlled_lights:
+		if is_instance_valid(panel):
+			panel.set_forced_off(not is_power_on)
 
 
 func _start_pulse_animation() -> void:
