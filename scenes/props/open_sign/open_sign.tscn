@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/props/open_sign/open_sign.gd" id="1_open_sign_script"]
 [ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="2_interactable"]
-[ext_resource type="AudioStream" path="res://assets/audio/flashlight_clicking_on.wav" id="3_switch_sfx"]
+[ext_resource type="AudioStream" path="res://assets/audio/open_sign_flip.wav" id="3_switch_sfx"]
 [ext_resource type="FontFile" path="res://assets/fonts/Cinzel-Regular.ttf" id="4_font_main"]
 [ext_resource type="FontFile" path="res://assets/fonts/CrimsonText-Regular.ttf" id="5_font_sub"]
 

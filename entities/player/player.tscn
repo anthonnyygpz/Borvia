@@ -4,12 +4,19 @@
 [ext_resource type="ArrayMesh" uid="uid://bijq7fbwtfe4y" path="res://resources/box.res" id="2_box"]
 [ext_resource type="Material" uid="uid://juebt26gnlys" path="res://assets/materials/cardboard_box.tres" id="2_mat"]
 [ext_resource type="AudioStream" uid="uid://d0sj4ahuk6wbo" path="res://assets/audio/pickup_object.wav" id="3_sound"]
-[ext_resource type="AudioStream" uid="uid://dakq2su3vsnh4" path="res://assets/audio/player/footsteps-sound.wav" id="4_steps"]
-[ext_resource type="AudioStream" uid="uid://ddkb6alyrhl8c" path="res://assets/audio/drop_cardboard.wav" id="5_cardboard"]
+[ext_resource type="AudioStream" path="res://assets/audio/footstep_sneaker.wav" id="4_steps"]
+[ext_resource type="AudioStream" path="res://assets/audio/cardboard_box_drop.wav" id="5_cardboard"]
 [ext_resource type="AudioStream" uid="uid://cjrsbtnfc33jh" path="res://assets/audio/flashlight_clicking_on.wav" id="6_flashlight"]
 [ext_resource type="Script" uid="uid://dntacqbyvjpks" path="res://core/lighting/flashlight_controller.gd" id="7_flashlight_ctrl"]
 [ext_resource type="FontFile" uid="uid://dno3qqoywvc2q" path="res://assets/fonts/CrimsonText-Regular.ttf" id="8_hud_font"]
 [ext_resource type="PackedScene" uid="uid://d3plyrchar001" path="res://entities/player/player_character.tscn" id="9_player_char"]
+[ext_resource type="AudioStream" path="res://assets/audio/cardboard_box_pickup.wav" id="10_box_pickup"]
+[ext_resource type="AudioStream" path="res://assets/audio/bottle_pickup.wav" id="11_bottle_pickup"]
+[ext_resource type="AudioStream" path="res://assets/audio/bottle_place.wav" id="12_bottle_place"]
+[ext_resource type="AudioStream" path="res://assets/audio/chips_bag_pickup.wav" id="13_chips_pickup"]
+[ext_resource type="AudioStream" path="res://assets/audio/chips_bag_place.wav" id="14_chips_place"]
+[ext_resource type="AudioStream" path="res://assets/audio/coffee_cup_pickup.wav" id="15_coffee_pickup"]
+[ext_resource type="AudioStream" path="res://assets/audio/coffee_sip.wav" id="16_coffee_sip"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1xr4p"]
 radius = 0.36
@@ -135,6 +142,14 @@ corner_radius_bottom_left = 3
 
 [node name="Player" type="CharacterBody3D" unique_id=983806097 groups=["player"]]
 script = ExtResource("1_symyc")
+sfx_box_pickup = ExtResource("10_box_pickup")
+sfx_box_drop = ExtResource("5_cardboard")
+sfx_bottle_pickup = ExtResource("11_bottle_pickup")
+sfx_bottle_place = ExtResource("12_bottle_place")
+sfx_chips_pickup = ExtResource("13_chips_pickup")
+sfx_chips_place = ExtResource("14_chips_place")
+sfx_coffee_pickup = ExtResource("15_coffee_pickup")
+sfx_coffee_sip = ExtResource("16_coffee_sip")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=995502268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.46, 0)
@@ -250,7 +265,7 @@ shape = SubResource("CapsuleShape3D_1xr4p")
 [node name="AudioPlayerSteps" type="AudioStreamPlayer3D" parent="." unique_id=1003944698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 stream = ExtResource("4_steps")
-volume_db = 10.0
+volume_db = -26.0
 bus = &"SFX"
 
 [node name="AudioPlayerInteract" type="AudioStreamPlayer3D" parent="." unique_id=995502273]

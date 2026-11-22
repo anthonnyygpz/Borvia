@@ -155,6 +155,7 @@ var _active_torso_attach: Node3D = null
 var _last_variation_index: int = -1
 
 @onready var interactable: Interactable = get_node_or_null("Interactable")
+@onready var audio_anomalous_whisper: AudioStreamPlayer3D = get_node_or_null("AudioAnomalousWhisper")
 @onready var humanoid_root: Node3D = get_node_or_null("HumanoidRoot")
 @onready var torso_pivot: Node3D = get_node_or_null("HumanoidRoot/TorsoPivot")
 @onready var mesh_instance: MeshInstance3D = get_node_or_null("HumanoidRoot/TorsoPivot/MeshInstance3D")
@@ -177,6 +178,8 @@ func _ready() -> void:
 	_randomize_buyer_appearance()
 	if interactable:
 		interactable.interaction_executed.connect(_on_interact)
+	if audio_anomalous_whisper:
+		audio_anomalous_whisper.finished.connect(_on_anomalous_whisper_finished)
 	if target_door and target_door.has_signal("window_opened"):
 		target_door.connect("window_opened", _on_window_opened)
 	if randomize_initial_arrival and not waypoints.is_empty():
@@ -505,6 +508,8 @@ func complete_order() -> void:
 	has_requested_order = false
 	is_waiting = false
 	is_anomalous = false
+	if audio_anomalous_whisper and audio_anomalous_whisper.playing:
+		audio_anomalous_whisper.stop()
 
 	if OrderManager.instance:
 		OrderManager.instance.clear_order()
@@ -530,8 +535,19 @@ func set_anomalous(enabled: bool) -> void:
 		if _active_variation:
 			_active_variation.apply_override_all(_anomalous_body_mat)
 		_apply_material_to_paths(EYE_PATHS, _anomalous_eye_mat)
+		if audio_anomalous_whisper and audio_anomalous_whisper.stream and not audio_anomalous_whisper.playing:
+			audio_anomalous_whisper.pitch_scale = randf_range(0.88, 0.98)
+			audio_anomalous_whisper.play()
 	else:
+		if audio_anomalous_whisper and audio_anomalous_whisper.playing:
+			audio_anomalous_whisper.stop()
 		_randomize_buyer_appearance()
+
+
+func _on_anomalous_whisper_finished() -> void:
+	if is_anomalous and visible and audio_anomalous_whisper:
+		audio_anomalous_whisper.pitch_scale = randf_range(0.86, 0.98)
+		audio_anomalous_whisper.play()
 
 
 func dismiss_anomalous_buyer() -> void:
@@ -542,6 +558,8 @@ func dismiss_anomalous_buyer() -> void:
 	has_requested_order = false
 	is_waiting = false
 	is_anomalous = false
+	if audio_anomalous_whisper and audio_anomalous_whisper.playing:
+		audio_anomalous_whisper.stop()
 	if OrderManager.instance:
 		OrderManager.instance.clear_order()
 	_advance_waypoint()

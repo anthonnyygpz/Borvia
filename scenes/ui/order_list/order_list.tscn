@@ -133,7 +133,7 @@ horizontal_alignment = 1
 
 [node name="AudioPickup" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_audio_pickup")
-volume_db = -3.0
+volume_db = -14.0
 bus = &"SFX"
 
 [node name="AudioOrderNotification" type="AudioStreamPlayer" parent="."]

@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://core/interactables/interactable.gd" id="2_interactable"]
 [ext_resource type="Texture2D" path="res://assets/models/bar/Bar_Poliigon_ClayCeramicGlossy_5212_Normal.png" id="3_cer_nrm"]
 [ext_resource type="Texture2D" path="res://assets/models/double_door/DoubleDoor_Poliigon_MetalSteelBrushed_7174_BaseColor.jpg" id="4_chrome_alb"]
+[ext_resource type="AudioStream" path="res://assets/audio/sink_water_stream.wav" id="5_water_sfx"]
+[ext_resource type="AudioStream" path="res://assets/audio/sink_faucet_squeak.wav" id="6_faucet_sfx"]
 
 [sub_resource type="StandardMaterial3D" id="MatCeramic"]
 albedo_color = Color(0.88, 0.89, 0.87, 1)
@@ -204,6 +206,14 @@ draw_pass_1 = SubResource("MeshDroplet")
 
 [node name="AudioPlayerWater" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+stream = ExtResource("5_water_sfx")
 volume_db = -3.0
 max_distance = 10.0
+bus = &"SFX"
+
+[node name="AudioPlayerFaucet" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, -0.14)
+stream = ExtResource("6_faucet_sfx")
+volume_db = -2.0
+max_distance = 8.0
 bus = &"SFX"

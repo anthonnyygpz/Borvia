@@ -159,6 +159,8 @@ func interact(player: Node3D) -> void:
 			if added > 0:
 				current_stock += added
 				_update_visuals()
+				if player != null and player.has_method("play_product_sound"):
+					player.call("play_product_sound", product_name, true)
 				_update_prompt_for_player(player)
 				_update_prompt()
 				interaction_executed.emit(player)
@@ -173,12 +175,14 @@ func interact(player: Node3D) -> void:
 		collected = OrderManager.instance.collect_product(order_key)
 	elif allow_free_pickup:
 		collected = true
-		if player != null and player.has_method("play_interact_sound"):
-			player.call("play_interact_sound")
 
 	if collected:
 		current_stock -= 1
 		_update_visuals()
+		if player != null and player.has_method("play_product_sound"):
+			player.call("play_product_sound", product_name, false)
+		elif player != null and player.has_method("play_interact_sound"):
+			player.call("play_interact_sound")
 		if player != null:
 			_update_prompt_for_player(player)
 		else:

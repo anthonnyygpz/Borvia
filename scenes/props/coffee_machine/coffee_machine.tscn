@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/props/coffee_machine/coffee_machine.gd" id="1_coffee"]
 [ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="2_interactable"]
 [ext_resource type="Script" path="res://core/props/product_source.gd" id="3_source"]
+[ext_resource type="AudioStream" path="res://assets/audio/coffee_machine_brew.wav" id="4_brew_sfx"]
 
 [sub_resource type="StandardMaterial3D" id="MatBodyBlack"]
 albedo_color = Color(0.08, 0.08, 0.09, 1)
@@ -220,6 +221,7 @@ product_name = "Café"
 
 [node name="AudioBrew" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.11)
-volume_db = -8.0
-max_distance = 6.0
+stream = ExtResource("4_brew_sfx")
+volume_db = -4.0
+max_distance = 7.0
 bus = &"SFX"

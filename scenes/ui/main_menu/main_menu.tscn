@@ -77,7 +77,7 @@ text = "Salir"
 
 [node name="SfxNavigation" type="AudioStreamPlayer" parent="." unique_id=1960778758]
 stream = ExtResource("5_chxti")
-volume_db = -20.0
+volume_db = -26.0
 pitch_scale = 0.48
 
 [node name="SfxClick" type="AudioStreamPlayer" parent="." unique_id=156192458]

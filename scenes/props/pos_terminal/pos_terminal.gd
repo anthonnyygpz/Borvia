@@ -1,10 +1,6 @@
 class_name PosTerminal
 extends StaticBody3D
 
-const BEEP_SAMPLE_RATE: float = 22050.0
-const BEEP_FREQ_HZ: float = 2650.0
-const BEEP_DURATION_S: float = 0.09
-
 @onready var interactable: Interactable = $Interactable
 @onready var screen_viewport: SubViewport = $ScreenViewport
 @onready var display_quad: MeshInstance3D = $ScreenPivot/DisplayQuad
@@ -19,9 +15,6 @@ const BEEP_DURATION_S: float = 0.09
 
 var _laser_mat: StandardMaterial3D = null
 var _flash_tween: Tween = null
-var _beep_time_left: float = 0.0
-var _beep_phase: float = 0.0
-var _playback: AudioStreamGeneratorPlayback = null
 
 
 func _ready() -> void:
@@ -34,12 +27,6 @@ func _ready() -> void:
 	if scanner_laser and scanner_laser.material_override is StandardMaterial3D:
 		_laser_mat = (scanner_laser.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
 		scanner_laser.material_override = _laser_mat
-
-	if audio_beep:
-		var gen := AudioStreamGenerator.new()
-		gen.mix_rate = BEEP_SAMPLE_RATE
-		gen.buffer_length = 0.15
-		audio_beep.stream = gen
 
 	if interactable:
 		interactable.interaction_executed.connect(_on_interacted)
@@ -110,11 +97,9 @@ func _on_interacted(_player: Node3D) -> void:
 
 
 func _play_scan_feedback() -> void:
-	_beep_time_left = BEEP_DURATION_S
-	_beep_phase = 0.0
-	if audio_beep:
+	if audio_beep and audio_beep.stream:
+		audio_beep.pitch_scale = randf_range(0.98, 1.03)
 		audio_beep.play()
-		_playback = audio_beep.get_stream_playback() as AudioStreamGeneratorPlayback
 
 	if _flash_tween and _flash_tween.is_valid():
 		_flash_tween.kill()
@@ -125,23 +110,6 @@ func _play_scan_feedback() -> void:
 	if _laser_mat:
 		_laser_mat.emission_energy_multiplier = 6.0
 		_flash_tween.tween_property(_laser_mat, "emission_energy_multiplier", 1.8, 0.22)
-
-
-func _process(delta: float) -> void:
-	if _beep_time_left <= 0.0 or _playback == null:
-		return
-	var frames: int = _playback.get_frames_available()
-	var dt: float = 1.0 / BEEP_SAMPLE_RATE
-	for _i: int in frames:
-		if _beep_time_left <= 0.0:
-			break
-		var sample: float = sin(_beep_phase * TAU) * 0.28
-		_playback.push_frame(Vector2(sample, sample))
-		_beep_phase += BEEP_FREQ_HZ * dt
-		_beep_time_left -= dt
-	if _beep_time_left <= 0.0 and audio_beep:
-		audio_beep.stop()
-		_playback = null
 
 
 func _refresh_prompt() -> void:

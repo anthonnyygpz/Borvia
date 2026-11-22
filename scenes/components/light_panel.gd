@@ -27,6 +27,7 @@ extends Node3D
 @onready var omni_light: OmniLight3D = get_node_or_null("OmniLight3D")
 @onready var spot_light: SpotLight3D = get_node_or_null("SpotLight3D")
 @onready var panel_mesh: MeshInstance3D = get_node_or_null("MeshInstance3D")
+@onready var audio_flicker: AudioStreamPlayer3D = get_node_or_null("AudioFlicker")
 
 var _panel_material: StandardMaterial3D
 var _rng := RandomNumberGenerator.new()
@@ -36,6 +37,21 @@ var _burst_step_timer: float = 0.0
 var _current_multiplier: float = 1.0
 var _time_accum: float = 0.0
 var _phase_offset: float = 0.0
+var _forced_off: bool = false
+
+
+func set_forced_off(off: bool) -> void:
+	if _forced_off == off:
+		return
+	_forced_off = off
+	if _forced_off:
+		if audio_flicker and audio_flicker.stream:
+			audio_flicker.pitch_scale = _rng.randf_range(0.75, 0.9)
+			audio_flicker.play()
+		_apply_multiplier(0.0)
+	else:
+		_apply_multiplier(1.0)
+		_start_flicker_burst()
 
 
 func _ready() -> void:
@@ -49,8 +65,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint() or not enable_horror_flicker:
 		return
-	if _is_externally_blacked_out():
-		_set_panel_visual_intensity(0.0)
+	if _forced_off or _is_externally_blacked_out():
+		_apply_multiplier(0.0)
 		return
 
 	_time_accum += delta
@@ -114,6 +130,9 @@ func _setup_runtime_flicker() -> void:
 
 func _start_flicker_burst() -> void:
 	_burst_steps_left = _rng.randi_range(2, 6)
+	if audio_flicker and audio_flicker.stream and not audio_flicker.playing:
+		audio_flicker.pitch_scale = _rng.randf_range(0.92, 1.08)
+		audio_flicker.play()
 	_advance_flicker_burst()
 
 

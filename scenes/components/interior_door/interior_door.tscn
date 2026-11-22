@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scenes/components/interior_door/interior_door.gd" id="1_script"]
 [ext_resource type="Script" path="res://core/interactables/interactable.gd" id="2_interactable"]
-[ext_resource type="AudioStream" path="res://assets/audio/door_fridge_open.wav" id="3_open_snd"]
-[ext_resource type="AudioStream" path="res://assets/audio/door_fridge_close.wav" id="4_close_snd"]
+[ext_resource type="AudioStream" path="res://assets/audio/interior_door_open.wav" id="3_open_snd"]
+[ext_resource type="AudioStream" path="res://assets/audio/interior_door_close.wav" id="4_close_snd"]
 [ext_resource type="Texture2D" path="res://assets/models/double_door/DoubleDoor_Poliigon_MetalSteelBrushed_7174_BaseColor.jpg" id="5_steel_alb"]
 [ext_resource type="Texture2D" path="res://assets/models/double_door/DoubleDoor_Poliigon_MetalSteelBrushed_7174_Normal.png" id="6_steel_nrm"]
 [ext_resource type="Texture2D" path="res://assets/models/double_door/DoubleDoor_Poliigon_MetalSteelBrushed_7174_Metallic_1K_jpg-Poliigon_MetalSteelBrushed_7174_Roughness_1K_jpg.png" id="7_steel_rgh"]
