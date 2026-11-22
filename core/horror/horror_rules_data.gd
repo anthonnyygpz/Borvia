@@ -46,4 +46,11 @@ static func get_rules() -> Array[Dictionary]:
 			"description": "Si el dispensador de croquetas empieza a tirar comida solo a mitad de la noche, NO recojas croquetas durante los siguientes 10 segundos. No es comida para mascotas.",
 			"penalty": 18.0,
 		},
+		{
+			"id": "rule_bathroom_water",
+			"number": 7,
+			"title": "REGLA #7 — EL AGUA EN EL BAÑO",
+			"description": "Si escuchas el agua correr sola en el baño, ve por el pasillo y cierra la llave. PERO si al entrar al pasillo se apaga la luz, NO cierres el agua y sal del pasillo de inmediato; quedarte ahí drenará tu cordura.",
+			"penalty": 28.0,
+		},
 	]
