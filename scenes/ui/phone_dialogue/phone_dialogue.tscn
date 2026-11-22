@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/phone_dialogue/phone_dialogue.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://di6ejxo8m4nmi" path="res://assets/fonts/Cinzel-Regular.ttf" id="2_cinzel"]
+[ext_resource type="FontFile" uid="uid://dno3qqoywvc2q" path="res://assets/fonts/CrimsonText-Regular.ttf" id="3_crimson"]
+[ext_resource type="AudioStream" uid="uid://cb6wg8rgwuxp4" path="res://assets/audio/btn_ui_hover.wav" id="4_beep"]
+
+[sub_resource type="StyleBoxFlat" id="StyleDialoguePanel"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 14.0
+bg_color = Color(0.03, 0.035, 0.045, 0.84)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.88, 0.68, 0.3, 0.45)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleObjectivePanel"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.03, 0.035, 0.045, 0.78)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.72, 0.28, 0.55)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="PhoneDialogue" type="CanvasLayer" unique_id=1928374650]
+layer = 12
+script = ExtResource("1_script")
+sfx_call_beep = ExtResource("4_beep")
+
+[node name="DialoguePanel" type="PanelContainer" parent="." unique_id=1928374651]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -410.0
+offset_top = -175.0
+offset_right = 410.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleDialoguePanel")
+
+[node name="MarginContainer" type="MarginContainer" parent="DialoguePanel" unique_id=1928374652]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DialoguePanel/MarginContainer" unique_id=1928374653]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="HeaderRow" type="HBoxContainer" parent="DialoguePanel/MarginContainer/VBoxContainer" unique_id=1928374654]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="CallDot" type="ColorRect" parent="DialoguePanel/MarginContainer/VBoxContainer/HeaderRow" unique_id=1928374655]
+custom_minimum_size = Vector2(9, 9)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.28, 0.92, 0.42, 1)
+
+[node name="LabelCallHeader" type="Label" parent="DialoguePanel/MarginContainer/VBoxContainer/HeaderRow" unique_id=1928374656]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.72, 0.75, 0.78, 0.88)
+theme_override_fonts/font = ExtResource("2_cinzel")
+theme_override_font_sizes/font_size = 13
+text = "EN LLAMADA — GERENTE DE TIENDA"
+
+[node name="LabelSpeaker" type="Label" parent="DialoguePanel/MarginContainer/VBoxContainer" unique_id=1928374657]
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("2_cinzel")
+theme_override_font_sizes/font_size = 17
+text = "GERENTE"
+
+[node name="LabelText" type="Label" parent="DialoguePanel/MarginContainer/VBoxContainer" unique_id=1928374658]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.94, 0.91, 1)
+theme_override_fonts/font = ExtResource("3_crimson")
+theme_override_font_sizes/font_size = 24
+text = "..."
+autowrap_mode = 3
+
+[node name="LabelHint" type="Label" parent="DialoguePanel/MarginContainer/VBoxContainer" unique_id=1928374659]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.62, 0.64, 0.68, 0.72)
+theme_override_fonts/font = ExtResource("3_crimson")
+theme_override_font_sizes/font_size = 15
+text = "[Espacio] Continuar   ·   [Tab] Saltar llamada"
+horizontal_alignment = 2
+
+[node name="ObjectivePanel" type="PanelContainer" parent="." unique_id=1928374660]
+anchors_preset = 0
+offset_left = 26.0
+offset_top = 24.0
+offset_right = 520.0
+offset_bottom = 66.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleObjectivePanel")
+
+[node name="MarginContainer" type="MarginContainer" parent="ObjectivePanel" unique_id=1928374661]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LabelObjective" type="Label" parent="ObjectivePanel/MarginContainer" unique_id=1928374662]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
+theme_override_fonts/font = ExtResource("3_crimson")
+theme_override_font_sizes/font_size = 20
+text = "OBJETIVO: Enciende las luces en el almacén (sala de racks)"
+
+[node name="AudioBeep" type="AudioStreamPlayer" parent="." unique_id=1928374663]
+stream = ExtResource("4_beep")
+volume_db = -14.0
+bus = &"SFX"
