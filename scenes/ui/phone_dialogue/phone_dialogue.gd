@@ -4,9 +4,11 @@ extends CanvasLayer
 signal dialogue_finished
 
 const START_DELAY_SECONDS: float = 0.8
-const CHARS_PER_SECOND: float = 42.0
+const FALLBACK_CHARS_PER_SECOND: float = 42.0
 const MIN_READ_HOLD: float = 1.6
 const READ_SECONDS_PER_CHAR: float = 0.028
+const POST_VOICE_PAUSE: float = 0.35
+const VOICE_TEXT_SYNC_RATIO: float = 0.9
 
 const COLOR_MANAGER := Color(0.95, 0.76, 0.36, 1.0)
 const COLOR_EMPLOYEE := Color(0.76, 0.86, 0.94, 1.0)
@@ -56,6 +58,7 @@ const INTRO_LINES: Array[Dictionary] = [
 
 @export var power_lever: PowerLever
 @export var sfx_call_beep: AudioStream
+@export var voice_lines: Array[AudioStream] = []
 @export var auto_start: bool = true
 
 @onready var dialogue_panel: PanelContainer = $DialoguePanel
@@ -67,12 +70,16 @@ const INTRO_LINES: Array[Dictionary] = [
 @onready var objective_panel: PanelContainer = $ObjectivePanel
 @onready var label_objective: Label = $ObjectivePanel/MarginContainer/LabelObjective
 @onready var audio_beep: AudioStreamPlayer = $AudioBeep
+@onready var audio_voice: AudioStreamPlayer = $AudioVoice
 
 var _is_playing: bool = false
 var _line_index: int = -1
 var _full_text: String = ""
 var _typed_chars: float = 0.0
 var _line_hold_timer: float = 0.0
+var _current_voice_length: float = 0.0
+var _has_active_voice: bool = false
+var _waiting_post_voice: bool = false
 var _waiting_to_start: bool = false
 var _start_delay_timer: float = START_DELAY_SECONDS
 var _pulse_time: float = 0.0
@@ -87,6 +94,8 @@ func _ready() -> void:
 
 	if audio_beep and sfx_call_beep:
 		audio_beep.stream = sfx_call_beep
+	if audio_voice and not audio_voice.finished.is_connected(_on_voice_finished):
+		audio_voice.finished.connect(_on_voice_finished)
 
 	if power_lever:
 		_lights_already_on = power_lever.is_power_on
@@ -116,8 +125,19 @@ func _process(delta: float) -> void:
 		call_dot.modulate.a = 0.55 + 0.45 * sin(_pulse_time * 4.5)
 
 	var total_len: int = _full_text.length()
+	if _has_active_voice:
+		if _waiting_post_voice:
+			_line_hold_timer -= delta
+			if _line_hold_timer <= 0.0:
+				_advance_line()
+		elif audio_voice and audio_voice.playing:
+			var sync_duration: float = maxf(_current_voice_length * VOICE_TEXT_SYNC_RATIO, 0.25)
+			var progress: float = clampf(audio_voice.get_playback_position() / sync_duration, 0.0, 1.0)
+			label_text.visible_characters = maxi(label_text.visible_characters, int(ceil(progress * float(total_len))))
+		return
+
 	if label_text.visible_characters < total_len:
-		_typed_chars += CHARS_PER_SECOND * delta
+		_typed_chars += FALLBACK_CHARS_PER_SECOND * delta
 		label_text.visible_characters = mini(int(_typed_chars), total_len)
 		if label_text.visible_characters >= total_len:
 			_line_hold_timer = maxf(MIN_READ_HOLD, float(total_len) * READ_SECONDS_PER_CHAR)
@@ -155,6 +175,11 @@ func start_dialogue() -> void:
 
 
 func _skip_or_advance() -> void:
+	if _has_active_voice:
+		if audio_voice and audio_voice.playing:
+			audio_voice.stop()
+		_advance_line()
+		return
 	if label_text.visible_characters < _full_text.length():
 		label_text.visible_characters = _full_text.length()
 		_line_hold_timer = maxf(MIN_READ_HOLD, float(_full_text.length()) * READ_SECONDS_PER_CHAR)
@@ -174,17 +199,40 @@ func _advance_line() -> void:
 	_full_text = String(entry.get("text", ""))
 	_typed_chars = 0.0
 	_line_hold_timer = 0.0
+	_has_active_voice = false
+	_waiting_post_voice = false
+	_current_voice_length = 0.0
 
 	label_speaker.text = speaker
 	label_speaker.modulate = COLOR_MANAGER if is_manager else COLOR_EMPLOYEE
 	label_text.text = _full_text
 	label_text.visible_characters = 0
 
+	if audio_voice and _line_index < voice_lines.size():
+		var clip: AudioStream = voice_lines[_line_index]
+		if clip != null:
+			_has_active_voice = true
+			_current_voice_length = clip.get_length()
+			audio_voice.stream = clip
+			audio_voice.play()
+
+
+func _on_voice_finished() -> void:
+	if not _is_playing or not _has_active_voice:
+		return
+	label_text.visible_characters = _full_text.length()
+	_waiting_post_voice = true
+	_line_hold_timer = POST_VOICE_PAUSE
+
 
 func _end_dialogue() -> void:
 	if not _is_playing:
 		return
 	_is_playing = false
+	_has_active_voice = false
+	_waiting_post_voice = false
+	if audio_voice and audio_voice.playing:
+		audio_voice.stop()
 	_play_beep(0.78)
 	var tween: Tween = _fade_control(dialogue_panel, 0.0, 0.35)
 	tween.tween_callback(func() -> void: dialogue_panel.visible = false)

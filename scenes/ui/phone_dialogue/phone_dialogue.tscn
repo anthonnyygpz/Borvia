@@ -4,6 +4,14 @@
 [ext_resource type="FontFile" uid="uid://di6ejxo8m4nmi" path="res://assets/fonts/Cinzel-Regular.ttf" id="2_cinzel"]
 [ext_resource type="FontFile" uid="uid://dno3qqoywvc2q" path="res://assets/fonts/CrimsonText-Regular.ttf" id="3_crimson"]
 [ext_resource type="AudioStream" uid="uid://cb6wg8rgwuxp4" path="res://assets/audio/btn_ui_hover.wav" id="4_beep"]
+[ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_01_manager.mp3" id="5_v1"]
+[ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_02_employee.mp3" id="6_v2"]
+[ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_03_manager.mp3" id="7_v3"]
+[ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_04_manager.mp3" id="8_v4"]
+[ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_05_employee.mp3" id="9_v5"]
+[ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_06_manager.mp3" id="10_v6"]
+[ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_07_manager.mp3" id="11_v7"]
+[ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_08_employee.mp3" id="12_v8"]
 
 [sub_resource type="StyleBoxFlat" id="StyleDialoguePanel"]
 content_margin_left = 22.0
@@ -41,6 +49,7 @@ corner_radius_bottom_left = 4
 layer = 12
 script = ExtResource("1_script")
 sfx_call_beep = ExtResource("4_beep")
+voice_lines = Array[AudioStream]([ExtResource("5_v1"), ExtResource("6_v2"), ExtResource("7_v3"), ExtResource("8_v4"), ExtResource("9_v5"), ExtResource("10_v6"), ExtResource("11_v7"), ExtResource("12_v8")])
 
 [node name="DialoguePanel" type="PanelContainer" parent="." unique_id=1928374651]
 anchors_preset = 7
@@ -135,4 +144,8 @@ text = "OBJETIVO: Enciende las luces en el almacén"
 [node name="AudioBeep" type="AudioStreamPlayer" parent="." unique_id=1928374663]
 stream = ExtResource("4_beep")
 volume_db = -14.0
+bus = &"SFX"
+
+[node name="AudioVoice" type="AudioStreamPlayer" parent="." unique_id=1928374664]
+volume_db = 0.0
 bus = &"SFX"
