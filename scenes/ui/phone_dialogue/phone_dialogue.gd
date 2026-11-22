@@ -65,6 +65,7 @@ const INTRO_LINES: Array[Dictionary] = [
 @export var auto_start: bool = true
 
 @onready var dialogue_panel: PanelContainer = $DialoguePanel
+@onready var header_row: HBoxContainer = $DialoguePanel/MarginContainer/VBoxContainer/HeaderRow
 @onready var call_dot: ColorRect = $DialoguePanel/MarginContainer/VBoxContainer/HeaderRow/CallDot
 @onready var label_call_header: Label = $DialoguePanel/MarginContainer/VBoxContainer/HeaderRow/LabelCallHeader
 @onready var label_speaker: Label = $DialoguePanel/MarginContainer/VBoxContainer/LabelSpeaker
@@ -76,6 +77,9 @@ const INTRO_LINES: Array[Dictionary] = [
 @onready var audio_voice: AudioStreamPlayer = $AudioVoice
 
 var _is_playing: bool = false
+var _is_phone_call: bool = true
+var _active_lines: Array[Dictionary] = []
+var _active_voice_lines: Array[AudioStream] = []
 var _line_index: int = -1
 var _full_text: String = ""
 var _typed_chars: float = 0.0
@@ -176,13 +180,32 @@ func _unhandled_input(event: InputEvent) -> void:
 func start_dialogue() -> void:
 	if _is_playing or INTRO_LINES.is_empty():
 		return
+	_begin_sequence(INTRO_LINES, voice_lines, true)
+
+
+func play_monologue(lines: Array[Dictionary], clips: Array[AudioStream] = []) -> void:
+	if lines.is_empty():
+		return
+	if _is_playing:
+		_end_dialogue()
+	_begin_sequence(lines, clips, false)
+
+
+func _begin_sequence(lines: Array[Dictionary], clips: Array[AudioStream], is_phone_call: bool) -> void:
 	_is_playing = true
+	_is_phone_call = is_phone_call
+	_active_lines = lines
+	_active_voice_lines = clips
 	_line_index = -1
 	_pulse_time = 0.0
+	if header_row:
+		header_row.visible = is_phone_call
 	label_call_header.text = "EN LLAMADA — GERENTE DE TIENDA"
+	label_hint.text = "[Espacio] Continuar   ·   [Tab] Saltar llamada" if is_phone_call else "[Espacio] Continuar"
 	dialogue_panel.visible = true
 	_fade_control(dialogue_panel, 1.0, 0.3)
-	_play_beep(1.15)
+	if is_phone_call:
+		_play_beep(1.15)
 	_advance_line()
 
 
@@ -201,11 +224,11 @@ func _skip_or_advance() -> void:
 
 func _advance_line() -> void:
 	_line_index += 1
-	if _line_index >= INTRO_LINES.size():
+	if _line_index >= _active_lines.size():
 		_end_dialogue()
 		return
 
-	var entry: Dictionary = INTRO_LINES[_line_index]
+	var entry: Dictionary = _active_lines[_line_index]
 	var speaker: String = String(entry.get("speaker", ""))
 	var is_manager: bool = bool(entry.get("is_manager", true))
 	_full_text = String(entry.get("text", ""))
@@ -220,8 +243,8 @@ func _advance_line() -> void:
 	label_text.text = _full_text
 	label_text.visible_characters = 0
 
-	if audio_voice and _line_index < voice_lines.size():
-		var clip: AudioStream = voice_lines[_line_index]
+	if audio_voice and _line_index < _active_voice_lines.size():
+		var clip: AudioStream = _active_voice_lines[_line_index]
 		if clip != null:
 			_has_active_voice = true
 			_current_voice_length = clip.get_length()
@@ -240,13 +263,16 @@ func _on_voice_finished() -> void:
 func _end_dialogue() -> void:
 	if not _is_playing:
 		return
+	var was_phone_call: bool = _is_phone_call
 	_is_playing = false
-	_dialogue_completed = true
+	if was_phone_call:
+		_dialogue_completed = true
 	_has_active_voice = false
 	_waiting_post_voice = false
 	if audio_voice and audio_voice.playing:
 		audio_voice.stop()
-	_play_beep(0.78)
+	if was_phone_call:
+		_play_beep(0.78)
 	var tween: Tween = _fade_control(dialogue_panel, 0.0, 0.35)
 	tween.tween_callback(func() -> void: dialogue_panel.visible = false)
 
