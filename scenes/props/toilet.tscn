@@ -1,0 +1,153 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/toilet.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/interactables/interactable.gd" id="2_interactable"]
+[ext_resource type="AudioStream" path="res://assets/audio/door_fridge_close.wav" id="3_sound"]
+[ext_resource type="Texture2D" path="res://assets/models/bar/Bar_Poliigon_ClayCeramicGlossy_5212_Normal.png" id="4_cer_nrm"]
+[ext_resource type="Texture2D" path="res://assets/models/double_door/DoubleDoor_Poliigon_MetalSteelBrushed_7174_BaseColor.jpg" id="5_chrome_alb"]
+
+[sub_resource type="StandardMaterial3D" id="MatCeramic"]
+albedo_color = Color(0.88, 0.89, 0.87, 1)
+roughness = 0.22
+normal_enabled = true
+normal_scale = 0.15
+normal_texture = ExtResource("4_cer_nrm")
+
+[sub_resource type="StandardMaterial3D" id="MatCeramicSeat"]
+albedo_color = Color(0.84, 0.85, 0.83, 1)
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="MatBowlInner"]
+albedo_color = Color(0.55, 0.57, 0.56, 1)
+roughness = 0.2
+
+[sub_resource type="StandardMaterial3D" id="MatWater"]
+transparency = 1
+albedo_color = Color(0.55, 0.72, 0.76, 0.62)
+roughness = 0.08
+metallic = 0.1
+
+[sub_resource type="StandardMaterial3D" id="MatChrome"]
+albedo_color = Color(0.82, 0.84, 0.86, 1)
+albedo_texture = ExtResource("5_chrome_alb")
+metallic = 0.92
+roughness = 0.22
+
+[sub_resource type="CylinderMesh" id="MeshPedestal"]
+top_radius = 0.145
+bottom_radius = 0.175
+height = 0.26
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="MeshBowl"]
+top_radius = 0.21
+bottom_radius = 0.15
+height = 0.18
+radial_segments = 18
+
+[sub_resource type="CylinderMesh" id="MeshBowlInner"]
+top_radius = 0.165
+bottom_radius = 0.11
+height = 0.03
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="MeshWater"]
+top_radius = 0.14
+bottom_radius = 0.14
+height = 0.01
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="MeshTank"]
+size = Vector3(0.4, 0.38, 0.18)
+
+[sub_resource type="BoxMesh" id="MeshTankLid"]
+size = Vector3(0.43, 0.04, 0.21)
+
+[sub_resource type="BoxMesh" id="MeshFlushHandle"]
+size = Vector3(0.08, 0.018, 0.022)
+
+[sub_resource type="TorusMesh" id="MeshSeat"]
+inner_radius = 0.145
+outer_radius = 0.21
+rings = 24
+ring_segments = 12
+
+[sub_resource type="CylinderMesh" id="MeshLid"]
+top_radius = 0.21
+bottom_radius = 0.21
+height = 0.024
+radial_segments = 18
+
+[sub_resource type="BoxShape3D" id="ShapeToilet"]
+size = Vector3(0.44, 0.82, 0.66)
+
+[node name="Toilet" type="Node3D"]
+script = ExtResource("1_script")
+toggle_sound = ExtResource("3_sound")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Pedestal" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.15, 0, 0.13, 0.03)
+mesh = SubResource("MeshPedestal")
+surface_material_override/0 = SubResource("MatCeramic")
+
+[node name="Bowl" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.18, 0, 0.33, 0.07)
+mesh = SubResource("MeshBowl")
+surface_material_override/0 = SubResource("MatCeramic")
+
+[node name="BowlInner" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.16, 0, 0.415, 0.07)
+cast_shadow = 0
+mesh = SubResource("MeshBowlInner")
+surface_material_override/0 = SubResource("MatBowlInner")
+
+[node name="WaterSurface" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.12, 0, 0.418, 0.07)
+cast_shadow = 0
+mesh = SubResource("MeshWater")
+surface_material_override/0 = SubResource("MatWater")
+
+[node name="Seat" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0.45, 0, 0, 0, 1.16, 0, 0.425, 0.07)
+cast_shadow = 0
+mesh = SubResource("MeshSeat")
+surface_material_override/0 = SubResource("MatCeramicSeat")
+
+[node name="Tank" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.59, -0.21)
+mesh = SubResource("MeshTank")
+surface_material_override/0 = SubResource("MatCeramic")
+
+[node name="TankLid" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.79, -0.21)
+mesh = SubResource("MeshTankLid")
+surface_material_override/0 = SubResource("MatCeramic")
+
+[node name="FlushHandle" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.72, -0.17)
+cast_shadow = 0
+mesh = SubResource("MeshFlushHandle")
+surface_material_override/0 = SubResource("MatChrome")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, -0.02)
+shape = SubResource("ShapeToilet")
+
+[node name="Interactable" type="Area3D" parent="Body"]
+script = ExtResource("2_interactable")
+prompt_message = "Subir tapa del baño"
+
+[node name="LidPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, -0.11)
+
+[node name="LidMesh" type="MeshInstance3D" parent="LidPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.16, 0, 0.012, 0.18)
+mesh = SubResource("MeshLid")
+surface_material_override/0 = SubResource("MatCeramicSeat")
+
+[node name="AudioPlayerToilet" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+volume_db = -4.0
+bus = &"SFX"
