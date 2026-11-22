@@ -15,4 +15,5 @@ shape = SubResource("BoxShape3D_7gnvj")
 
 [node name="WallBeige" type="MeshInstance3D" parent="StaticBody3D" unique_id=1718290509]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+cast_shadow = 2
 mesh = ExtResource("1_7gnvj")

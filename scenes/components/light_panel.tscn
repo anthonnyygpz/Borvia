@@ -1,15 +1,54 @@
 [gd_scene format=3 uid="uid://b2qus6f1wa52f"]
 
 [ext_resource type="ArrayMesh" uid="uid://b1qyuwwklubw7" path="res://resources/oxxo/light_panel.res" id="1_fnu1j"]
+[ext_resource type="Script" uid="uid://bn4v5e6br438v" path="res://scenes/components/light_panel.gd" id="2_script"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_20nw5"]
+specular_mode = 2
+albedo_color = Color(0.844, 0.922, 0.883, 1)
+roughness = 0.95
+emission_enabled = true
+emission = Color(0.76, 0.88, 0.82, 1)
+emission_energy_multiplier = 0.75
 
 [node name="Ceiling" type="Node3D" unique_id=4424454]
+script = ExtResource("2_script")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1934582776]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46729887, -0.694436, 0.49129987)
-light_specular = 0.8
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, -1.35, 0.5)
+light_color = Color(0.76, 0.88, 0.82, 1)
+light_energy = 0.52
+light_specular = 0.2
 shadow_enabled = true
-shadow_blur = 0.6
-omni_range = 8.0
+shadow_bias = 0.09
+shadow_normal_bias = 2.0
+shadow_blur = 1.85
+distance_fade_enabled = true
+distance_fade_begin = 13.0
+distance_fade_shadow = 16.0
+distance_fade_length = 3.0
+omni_range = 7.2
+omni_attenuation = 1.35
+
+[node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=1934582777]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.5, -0.05, 0.5)
+light_color = Color(0.76, 0.88, 0.82, 1)
+light_energy = 1.15
+light_specular = 0.35
+shadow_enabled = true
+shadow_bias = 0.045
+shadow_normal_bias = 2.0
+shadow_blur = 1.85
+distance_fade_enabled = true
+distance_fade_begin = 13.0
+distance_fade_shadow = 16.0
+distance_fade_length = 3.0
+spot_range = 6.8
+spot_attenuation = 1.45
+spot_angle = 72.0
+spot_angle_attenuation = 1.6
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1694230184]
+material_override = SubResource("StandardMaterial3D_20nw5")
+cast_shadow = 0
 mesh = ExtResource("1_fnu1j")
