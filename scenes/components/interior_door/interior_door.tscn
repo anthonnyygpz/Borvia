@@ -1,0 +1,255 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/interior_door/interior_door.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/interactables/interactable.gd" id="2_interactable"]
+[ext_resource type="AudioStream" path="res://assets/audio/door_fridge_open.wav" id="3_open_snd"]
+[ext_resource type="AudioStream" path="res://assets/audio/door_fridge_close.wav" id="4_close_snd"]
+[ext_resource type="Texture2D" path="res://assets/models/double_door/DoubleDoor_Poliigon_MetalSteelBrushed_7174_BaseColor.jpg" id="5_steel_alb"]
+[ext_resource type="Texture2D" path="res://assets/models/double_door/DoubleDoor_Poliigon_MetalSteelBrushed_7174_Normal.png" id="6_steel_nrm"]
+[ext_resource type="Texture2D" path="res://assets/models/double_door/DoubleDoor_Poliigon_MetalSteelBrushed_7174_Metallic_1K_jpg-Poliigon_MetalSteelBrushed_7174_Roughness_1K_jpg.png" id="7_steel_rgh"]
+[ext_resource type="Texture2D" path="res://assets/models/bar/Bar_Poliigon_MetalPaintedMatte_7037_Normal.png" id="8_paint_nrm"]
+[ext_resource type="Texture2D" path="res://assets/models/bar/Bar_Poliigon_MetalPaintedMatte_7037_Metallic_1K_jpg.002-Poliigon_MetalPaintedMatte_7037_Roughness_1K_jpg.png" id="9_paint_rgh"]
+
+[sub_resource type="StandardMaterial3D" id="MatDoorPaint"]
+albedo_color = Color(0.28, 0.3, 0.31, 1)
+metallic = 0.12
+roughness = 0.68
+roughness_texture = ExtResource("9_paint_rgh")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 0.35
+normal_texture = ExtResource("8_paint_nrm")
+uv1_scale = Vector3(2, 2, 2)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="MatTrim"]
+albedo_color = Color(0.22, 0.24, 0.25, 1)
+metallic = 0.15
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="MatSteel"]
+albedo_color = Color(0.76, 0.78, 0.8, 1)
+albedo_texture = ExtResource("5_steel_alb")
+metallic = 0.88
+roughness = 0.34
+roughness_texture = ExtResource("7_steel_rgh")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = ExtResource("6_steel_nrm")
+uv1_scale = Vector3(2, 2, 2)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="MatFrame"]
+albedo_color = Color(0.14, 0.15, 0.16, 1)
+metallic = 0.25
+roughness = 0.62
+
+[sub_resource type="StandardMaterial3D" id="MatSignPlate"]
+albedo_color = Color(0.11, 0.12, 0.13, 1)
+metallic = 0.4
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="MeshFrameSide"]
+size = Vector3(0.055, 2.02, 0.145)
+
+[sub_resource type="BoxMesh" id="MeshFrameTop"]
+size = Vector3(1.04, 0.06, 0.145)
+
+[sub_resource type="BoxMesh" id="MeshDoorPanel"]
+size = Vector3(0.945, 1.99, 0.048)
+
+[sub_resource type="BoxMesh" id="MeshTrimTop"]
+size = Vector3(0.74, 0.72, 0.054)
+
+[sub_resource type="BoxMesh" id="MeshTrimBottom"]
+size = Vector3(0.74, 0.52, 0.054)
+
+[sub_resource type="BoxMesh" id="MeshKickPlate"]
+size = Vector3(0.88, 0.24, 0.006)
+
+[sub_resource type="BoxMesh" id="MeshEscutcheon"]
+size = Vector3(0.048, 0.17, 0.012)
+
+[sub_resource type="CylinderMesh" id="MeshHandleNeck"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.045
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="MeshHandleLever"]
+size = Vector3(0.115, 0.018, 0.018)
+
+[sub_resource type="CylinderMesh" id="MeshHinge"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.11
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="MeshSignPlate"]
+size = Vector3(0.34, 0.075, 0.006)
+
+[sub_resource type="BoxShape3D" id="ShapeDoorLeaf"]
+size = Vector3(0.945, 1.99, 0.055)
+
+[node name="InteriorDoor" type="Node3D"]
+script = ExtResource("1_script")
+open_sound = ExtResource("3_open_snd")
+close_sound = ExtResource("4_close_snd")
+
+[node name="DoorFrame" type="Node3D" parent="."]
+
+[node name="FrameLeft" type="MeshInstance3D" parent="DoorFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4925, 1.01, 0)
+cast_shadow = 2
+mesh = SubResource("MeshFrameSide")
+surface_material_override/0 = SubResource("MatFrame")
+
+[node name="FrameRight" type="MeshInstance3D" parent="DoorFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4925, 1.01, 0)
+cast_shadow = 2
+mesh = SubResource("MeshFrameSide")
+surface_material_override/0 = SubResource("MatFrame")
+
+[node name="FrameTop" type="MeshInstance3D" parent="DoorFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.99, 0)
+cast_shadow = 2
+mesh = SubResource("MeshFrameTop")
+surface_material_override/0 = SubResource("MatFrame")
+
+[node name="HingePivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.465, 0, 0)
+
+[node name="DoorLeaf" type="StaticBody3D" parent="HingePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.465, 0.995, 0)
+
+[node name="DoorPanel" type="MeshInstance3D" parent="HingePivot/DoorLeaf"]
+cast_shadow = 2
+mesh = SubResource("MeshDoorPanel")
+surface_material_override/0 = SubResource("MatDoorPaint")
+
+[node name="PanelInsetTop" type="MeshInstance3D" parent="HingePivot/DoorLeaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+cast_shadow = 0
+mesh = SubResource("MeshTrimTop")
+surface_material_override/0 = SubResource("MatTrim")
+
+[node name="PanelInsetBottom" type="MeshInstance3D" parent="HingePivot/DoorLeaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
+cast_shadow = 0
+mesh = SubResource("MeshTrimBottom")
+surface_material_override/0 = SubResource("MatTrim")
+
+[node name="KickPlateFront" type="MeshInstance3D" parent="HingePivot/DoorLeaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, 0.026)
+cast_shadow = 0
+mesh = SubResource("MeshKickPlate")
+surface_material_override/0 = SubResource("MatSteel")
+
+[node name="KickPlateBack" type="MeshInstance3D" parent="HingePivot/DoorLeaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.026)
+cast_shadow = 0
+mesh = SubResource("MeshKickPlate")
+surface_material_override/0 = SubResource("MatSteel")
+
+[node name="HandleFront" type="Node3D" parent="HingePivot/DoorLeaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, -0.04, 0.026)
+
+[node name="Escutcheon" type="MeshInstance3D" parent="HingePivot/DoorLeaf/HandleFront"]
+cast_shadow = 0
+mesh = SubResource("MeshEscutcheon")
+surface_material_override/0 = SubResource("MatSteel")
+
+[node name="Neck" type="MeshInstance3D" parent="HingePivot/DoorLeaf/HandleFront"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.02, 0.022)
+cast_shadow = 0
+mesh = SubResource("MeshHandleNeck")
+surface_material_override/0 = SubResource("MatSteel")
+
+[node name="Lever" type="MeshInstance3D" parent="HingePivot/DoorLeaf/HandleFront"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.048, 0.02, 0.044)
+cast_shadow = 0
+mesh = SubResource("MeshHandleLever")
+surface_material_override/0 = SubResource("MatSteel")
+
+[node name="HandleBack" type="Node3D" parent="HingePivot/DoorLeaf"]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0.36, -0.04, -0.026)
+
+[node name="Escutcheon" type="MeshInstance3D" parent="HingePivot/DoorLeaf/HandleBack"]
+cast_shadow = 0
+mesh = SubResource("MeshEscutcheon")
+surface_material_override/0 = SubResource("MatSteel")
+
+[node name="Neck" type="MeshInstance3D" parent="HingePivot/DoorLeaf/HandleBack"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.02, 0.022)
+cast_shadow = 0
+mesh = SubResource("MeshHandleNeck")
+surface_material_override/0 = SubResource("MatSteel")
+
+[node name="Lever" type="MeshInstance3D" parent="HingePivot/DoorLeaf/HandleBack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048, 0.02, 0.044)
+cast_shadow = 0
+mesh = SubResource("MeshHandleLever")
+surface_material_override/0 = SubResource("MatSteel")
+
+[node name="HingeTop" type="MeshInstance3D" parent="HingePivot/DoorLeaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.456, 0.65, 0.024)
+cast_shadow = 0
+mesh = SubResource("MeshHinge")
+surface_material_override/0 = SubResource("MatSteel")
+
+[node name="HingeBottom" type="MeshInstance3D" parent="HingePivot/DoorLeaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.456, -0.62, 0.024)
+cast_shadow = 0
+mesh = SubResource("MeshHinge")
+surface_material_override/0 = SubResource("MatSteel")
+
+[node name="SignPlateFront" type="Node3D" parent="HingePivot/DoorLeaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0.029)
+visible = false
+
+[node name="Plate" type="MeshInstance3D" parent="HingePivot/DoorLeaf/SignPlateFront"]
+cast_shadow = 0
+mesh = SubResource("MeshSignPlate")
+surface_material_override/0 = SubResource("MatSignPlate")
+
+[node name="LabelSign" type="Label3D" parent="HingePivot/DoorLeaf/SignPlateFront"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.005)
+pixel_size = 0.0018
+shaded = true
+double_sided = false
+modulate = Color(0.86, 0.88, 0.87, 0.95)
+outline_size = 2
+font_size = 17
+uppercase = true
+
+[node name="SignPlateBack" type="Node3D" parent="HingePivot/DoorLeaf"]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0.52, -0.029)
+visible = false
+
+[node name="Plate" type="MeshInstance3D" parent="HingePivot/DoorLeaf/SignPlateBack"]
+cast_shadow = 0
+mesh = SubResource("MeshSignPlate")
+surface_material_override/0 = SubResource("MatSignPlate")
+
+[node name="LabelSign" type="Label3D" parent="HingePivot/DoorLeaf/SignPlateBack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.005)
+pixel_size = 0.0018
+shaded = true
+double_sided = false
+modulate = Color(0.86, 0.88, 0.87, 0.95)
+outline_size = 2
+font_size = 17
+uppercase = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HingePivot/DoorLeaf"]
+shape = SubResource("ShapeDoorLeaf")
+
+[node name="Interactable" type="Area3D" parent="HingePivot/DoorLeaf"]
+script = ExtResource("2_interactable")
+prompt_message = "Abrir puerta"
+
+[node name="AudioPlayerDoor" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+volume_db = -2.0
+bus = &"SFX"
