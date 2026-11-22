@@ -56,6 +56,10 @@
 [ext_resource type="AudioStream" path="res://assets/audio/dialogs/storage_slam_01_employee.mp3" id="54_slam_v1"]
 [ext_resource type="AudioStream" path="res://assets/audio/dialogs/storage_slam_02_employee.mp3" id="55_slam_v2"]
 [ext_resource type="PackedScene" path="res://entities/shadow_entity/shadow_entity.tscn" id="56_shadow_entity"]
+[ext_resource type="Script" path="res://core/horror/store_rules_events.gd" id="57_store_rules"]
+[ext_resource type="AudioStream" path="res://assets/audio/coffee_machine_brew.wav" id="58_microwave_hum"]
+[ext_resource type="AudioStream" path="res://assets/audio/order_notification.wav" id="59_call_ring"]
+[ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_01_manager.mp3" id="60_fake_voice"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2y1c"]
 albedo_color = Color(0.12, 0.12, 0.12, 1)
@@ -662,6 +666,18 @@ transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, 602.0, 120.0, 392.0)
 mountain_watch_mode = true
 mountain_eye_scale = 1.65
 mountain_eye_energy = 5.8
+
+[node name="StoreRulesEvents" type="Node" parent="." unique_id=1910622461 node_paths=PackedStringArray("pos_terminal", "coffee_machine", "microwave", "buyer", "phone_dialogue")]
+script = ExtResource("57_store_rules")
+pos_terminal = NodePath("../Props/PosTerminal")
+coffee_machine = NodePath("../Props/CoffeeMachine")
+microwave = NodePath("../Props/Microwave")
+buyer = NodePath("../Buyer")
+phone_dialogue = NodePath("../PhoneDialogue")
+rule_failure_sound = ExtResource("50_3hn2d")
+microwave_hum_sound = ExtResource("58_microwave_hum")
+fake_call_ring_sound = ExtResource("59_call_ring")
+fake_call_voice_sound = ExtResource("60_fake_voice")
 
 [connection signal="order_completed" from="Buyer" to="UI/OrderList" method="hide_order"]
 [connection signal="order_requested" from="Buyer" to="OrderManager" method="start_order"]
