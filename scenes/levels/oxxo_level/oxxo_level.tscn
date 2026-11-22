@@ -617,8 +617,9 @@ script = ExtResource("38_hagxe")
 
 [node name="OrderList" parent="UI" unique_id=1198643772 instance=ExtResource("39_pijea")]
 
-[node name="PhoneDialogue" parent="." unique_id=1928374650 node_paths=PackedStringArray("power_lever") instance=ExtResource("52_phone_dialogue")]
+[node name="PhoneDialogue" parent="." unique_id=1928374650 node_paths=PackedStringArray("power_lever", "open_sign") instance=ExtResource("52_phone_dialogue")]
 power_lever = NodePath("../Props/PowerLeverStorage")
+open_sign = NodePath("../Props/OpenSign")
 
 [node name="Buyer" parent="." unique_id=883299892 node_paths=PackedStringArray("target_door") instance=ExtResource("40_xlca2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 592, 102.45, 360.5)

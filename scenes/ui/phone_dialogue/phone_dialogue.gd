@@ -12,6 +12,8 @@ const VOICE_TEXT_SYNC_RATIO: float = 0.9
 
 const COLOR_MANAGER := Color(0.95, 0.76, 0.36, 1.0)
 const COLOR_EMPLOYEE := Color(0.76, 0.86, 0.94, 1.0)
+const OBJECTIVE_LIGHTS: String = "OBJETIVO: Enciende las luces en el almacén"
+const OBJECTIVE_OPEN_SIGN: String = "OBJETIVO: Voltea el letrero a \"ABIERTO\" para atender clientes"
 
 const INTRO_LINES: Array[Dictionary] = [
 	{
@@ -57,6 +59,7 @@ const INTRO_LINES: Array[Dictionary] = [
 ]
 
 @export var power_lever: PowerLever
+@export var open_sign: OpenSign
 @export var sfx_call_beep: AudioStream
 @export var voice_lines: Array[AudioStream] = []
 @export var auto_start: bool = true
@@ -84,6 +87,8 @@ var _waiting_to_start: bool = false
 var _start_delay_timer: float = START_DELAY_SECONDS
 var _pulse_time: float = 0.0
 var _lights_already_on: bool = false
+var _store_already_open: bool = false
+var _dialogue_completed: bool = false
 
 
 func _ready() -> void:
@@ -101,6 +106,13 @@ func _ready() -> void:
 		_lights_already_on = power_lever.is_power_on
 		if not power_lever.power_restored.is_connected(_on_power_restored):
 			power_lever.power_restored.connect(_on_power_restored)
+
+	if open_sign == null:
+		open_sign = get_tree().get_first_node_in_group("open_sign") as OpenSign
+	if open_sign:
+		_store_already_open = open_sign.is_open
+		if not open_sign.store_opened.is_connected(_on_store_opened):
+			open_sign.store_opened.connect(_on_store_opened)
 
 	if auto_start:
 		_waiting_to_start = true
@@ -229,6 +241,7 @@ func _end_dialogue() -> void:
 	if not _is_playing:
 		return
 	_is_playing = false
+	_dialogue_completed = true
 	_has_active_voice = false
 	_waiting_post_voice = false
 	if audio_voice and audio_voice.playing:
@@ -237,19 +250,46 @@ func _end_dialogue() -> void:
 	var tween: Tween = _fade_control(dialogue_panel, 0.0, 0.35)
 	tween.tween_callback(func() -> void: dialogue_panel.visible = false)
 
-	if not _lights_already_on and (power_lever == null or not power_lever.is_power_on):
-		label_objective.text = "OBJETIVO: Enciende las luces en el almacén"
-		objective_panel.visible = true
-		_fade_control(objective_panel, 1.0, 0.35)
-
+	_refresh_objective()
 	dialogue_finished.emit()
 
 
 func _on_power_restored(_player: Node3D) -> void:
 	_lights_already_on = true
-	if objective_panel and objective_panel.visible:
-		var tween: Tween = _fade_control(objective_panel, 0.0, 0.45)
-		tween.tween_callback(func() -> void: objective_panel.visible = false)
+	_refresh_objective()
+
+
+func _on_store_opened() -> void:
+	_store_already_open = true
+	_refresh_objective()
+
+
+func _refresh_objective() -> void:
+	if not _dialogue_completed or objective_panel == null:
+		return
+
+	var next_text: String = ""
+	if not _lights_already_on:
+		next_text = OBJECTIVE_LIGHTS
+	elif not _store_already_open:
+		next_text = OBJECTIVE_OPEN_SIGN
+
+	if next_text.is_empty():
+		if objective_panel.visible:
+			var hide_tween: Tween = _fade_control(objective_panel, 0.0, 0.45)
+			hide_tween.tween_callback(func() -> void: objective_panel.visible = false)
+		return
+
+	if objective_panel.visible and label_objective.text != next_text:
+		var swap_tween: Tween = _fade_control(objective_panel, 0.0, 0.25)
+		swap_tween.tween_callback(func() -> void:
+			label_objective.text = next_text
+			_fade_control(objective_panel, 1.0, 0.35)
+		)
+	else:
+		label_objective.text = next_text
+		objective_panel.visible = true
+		_fade_control(objective_panel, 1.0, 0.35)
 
 
 func _play_beep(pitch: float) -> void:
