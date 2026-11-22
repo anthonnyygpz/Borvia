@@ -34,8 +34,8 @@
 [ext_resource type="PackedScene" uid="uid://d3microwv001" path="res://scenes/props/microwave/microwave.tscn" id="22_3dwgh"]
 [ext_resource type="PackedScene" uid="uid://d3posterm001" path="res://scenes/props/pos_terminal/pos_terminal.tscn" id="24_pijea"]
 [ext_resource type="ArrayMesh" uid="uid://bh6j77q2h2w2g" path="res://resources/meshes/bar_corner.res" id="25_jnjco"]
-[ext_resource type="Terrain3DMaterial" uid="uid://ccvn15t8km0ft" path="res://demo/data/M_terrain.tres" id="27_qpao4"]
-[ext_resource type="Terrain3DAssets" uid="uid://dal3jhw6241qg" path="res://demo/data/assets.tres" id="28_tw212"]
+[ext_resource type="Terrain3DMaterial" uid="uid://ccvn15t8km0ft" path="res://resources/terrain/terrain_material.tres" id="27_qpao4"]
+[ext_resource type="Terrain3DAssets" uid="uid://dal3jhw6241qg" path="res://resources/terrain/terrain_assets.tres" id="28_tw212"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu/pause_menu.tscn" id="29_tw212"]
 [ext_resource type="Script" uid="uid://qwislabd2gvs" path="res://core/orders/order_manager.gd" id="38_hagxe"]
 [ext_resource type="PackedScene" path="res://scenes/ui/order_list/order_list.tscn" id="39_pijea"]
@@ -576,7 +576,7 @@ longitude = -1.73
 utc = -6.0
 
 [node name="Terrain3D" type="Terrain3D" parent="." unique_id=878778254 node_paths=PackedStringArray("light_target", "collision_target", "clipmap_target")]
-data_directory = "res://demo/data"
+data_directory = "res://resources/terrain"
 material = ExtResource("27_qpao4")
 assets = ExtResource("28_tw212")
 light_target = NodePath("../Sky3D/SunLight")
