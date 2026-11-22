@@ -21,6 +21,7 @@ enum State {
 
 @onready var visual_root: Node3D = $VisualRoot
 @onready var head_node: Node3D = $VisualRoot/Head
+@onready var jaw_pivot: Node3D = get_node_or_null("VisualRoot/Head/JawPivot")
 @onready var eye_left: MeshInstance3D = $VisualRoot/Head/EyeLeft
 @onready var eye_right: MeshInstance3D = $VisualRoot/Head/EyeRight
 @onready var aura_light: OmniLight3D = $VisualRoot/AuraLight
@@ -170,6 +171,7 @@ func _physics_process(delta: float) -> void:
 	_bob_time += delta
 	if visual_root:
 		visual_root.position.y = sin(_bob_time * 4.5) * 0.04
+	_update_monster_pose(delta)
 
 	match current_state:
 		State.STALKING:
@@ -323,3 +325,17 @@ func _set_eyes_intensity(energy: float) -> void:
 		if eye and eye.material_override is StandardMaterial3D:
 			var mat: StandardMaterial3D = eye.material_override as StandardMaterial3D
 			mat.emission_energy_multiplier = energy
+
+
+func _update_monster_pose(delta: float) -> void:
+	if jaw_pivot == null:
+		return
+	var target_jaw_deg: float = -18.0 + sin(_bob_time * 5.2) * 5.0
+	if current_state == State.HUNTING:
+		target_jaw_deg = -34.0 + sin(_bob_time * 16.0) * 6.0
+	elif current_state == State.JUMPSCARE:
+		target_jaw_deg = -50.0 + sin(_bob_time * 28.0) * 5.0
+	var target_rad: float = deg_to_rad(target_jaw_deg)
+	jaw_pivot.rotation.x = lerpf(jaw_pivot.rotation.x, target_rad, clampf(delta * 14.0, 0.0, 1.0))
+	if head_node:
+		head_node.rotation.z = sin(_bob_time * 2.1) * 0.09
