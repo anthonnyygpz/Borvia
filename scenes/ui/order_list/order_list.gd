@@ -13,6 +13,7 @@ const COLOR_MUTED: Color = Color(0.74, 0.72, 0.68, 0.85)
 @onready var label_progress: Label = %LabelProgress
 @onready var status_dot: Panel = %StatusDot
 @onready var footer_panel: PanelContainer = %FooterPanel
+@onready var label_footer: Label = %FooterPanel/LabelFooter
 @onready var audio_pickup: AudioStreamPlayer = get_node_or_null("AudioPickup")
 @onready var audio_order_notification: AudioStreamPlayer = get_node_or_null("AudioOrderNotification")
 @onready var audio_order_delivered: AudioStreamPlayer = get_node_or_null("AudioOrderDelivered")
@@ -43,6 +44,8 @@ func _connect_order_manager() -> void:
 		OrderManager.instance.product_collected.connect(_on_product_collected)
 		OrderManager.instance.order_started.connect(show_order)
 		OrderManager.instance.order_completed.connect(_on_order_completed)
+		OrderManager.instance.all_products_scanned.connect(_on_all_products_scanned)
+		OrderManager.instance.payment_collected.connect(_on_payment_collected)
 
 
 func show_order(order: Dictionary[String, int]) -> void:
@@ -172,6 +175,29 @@ func _on_product_collected(product_name: String, current_count: int, required_co
 func _on_order_completed() -> void:
 	if footer_panel:
 		footer_panel.visible = true
+	if label_footer:
+		label_footer.text = "Pasar productos por el escáner"
+		label_footer.add_theme_color_override("font_color", COLOR_PARTIAL)
+	_update_header_progress(false)
+
+
+func _on_all_products_scanned(total_amount: int) -> void:
+	if footer_panel:
+		footer_panel.visible = true
+	if label_footer:
+		label_footer.text = "Cobrar $%d en ventanilla" % total_amount
+		label_footer.add_theme_color_override("font_color", COLOR_DONE)
+	_update_header_progress(true)
+
+
+func _on_payment_collected(_amount: int) -> void:
+	if footer_panel:
+		footer_panel.visible = true
+	if label_footer:
+		label_footer.text = "Pagado — Entregar en ventanilla"
+		label_footer.add_theme_color_override("font_color", COLOR_DONE)
+	if audio_order_delivered:
+		audio_order_delivered.play()
 	_update_header_progress(true)
 
 

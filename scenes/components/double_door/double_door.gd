@@ -42,10 +42,24 @@ func _update_prompt() -> void:
 
 	if not is_open:
 		interactable.prompt_message = "Abrir ventanilla"
+	elif _can_charge():
+		var amount: int = OrderManager.instance.get_scanned_total() if OrderManager.instance else 0
+		interactable.prompt_message = "Cobrar $%d" % amount
 	elif _can_deliver():
 		interactable.prompt_message = "Entregar pedido"
 	else:
 		interactable.prompt_message = "Cerrar ventanilla"
+
+
+func _can_charge() -> bool:
+	if not is_open:
+		return false
+	var buyer: Buyer = _find_waiting_buyer()
+	if not buyer or not buyer.is_waiting_order:
+		return false
+	if not OrderManager.instance:
+		return false
+	return OrderManager.instance.is_all_scanned() and not OrderManager.instance.is_paid
 
 
 func _can_deliver() -> bool:
@@ -54,9 +68,9 @@ func _can_deliver() -> bool:
 	var buyer: Buyer = _find_waiting_buyer()
 	if not buyer or not buyer.is_waiting_order:
 		return false
-	if not OrderManager.instance or not OrderManager.instance.is_all_collected():
+	if not OrderManager.instance:
 		return false
-	return true
+	return OrderManager.instance.is_all_scanned() and OrderManager.instance.is_paid
 
 
 func _find_waiting_buyer() -> Buyer:
@@ -67,7 +81,14 @@ func _find_waiting_buyer() -> Buyer:
 	return null
 
 
-func _on_interaction_executed(_player: Node3D) -> void:
+func _on_interaction_executed(player: Node3D) -> void:
+	if _can_charge():
+		OrderManager.instance.collect_payment()
+		if player and player.has_method("play_interact_sound"):
+			player.call("play_interact_sound", 1.15)
+		_update_prompt()
+		return
+
 	if _can_deliver():
 		var buyer: Buyer = _find_waiting_buyer()
 		if buyer:
