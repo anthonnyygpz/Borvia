@@ -4,223 +4,237 @@
 [ext_resource type="AudioStream" path="res://assets/audio/whisper_exalation.wav" id="2_ambient"]
 [ext_resource type="AudioStream" path="res://assets/audio/footsteps_back.wav" id="3_steps"]
 [ext_resource type="AudioStream" path="res://assets/audio/jumpscare.wav" id="4_scare"]
+[ext_resource type="Texture2D" path="res://assets/materials/nahual/nahual_flesh_albedo.png" id="5_flesh_alb"]
+[ext_resource type="Texture2D" path="res://assets/materials/nahual/nahual_flesh_normal.png" id="6_flesh_nrm"]
+[ext_resource type="Texture2D" path="res://assets/materials/nahual/nahual_flesh_roughness.png" id="7_flesh_rgh"]
+[ext_resource type="Texture2D" path="res://assets/materials/nahual/nahual_bone_albedo.png" id="8_bone_alb"]
+[ext_resource type="Texture2D" path="res://assets/materials/nahual/nahual_bone_normal.png" id="9_bone_nrm"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.36
-height = 2.1
+height = 2.15
 
-[sub_resource type="FastNoiseLite" id="NoiseFur"]
-noise_type = 3
-frequency = 0.085
-fractal_octaves = 4
-fractal_lacunarity = 2.2
-
-[sub_resource type="NoiseTexture2D" id="TexFurNormal"]
-width = 256
-height = 256
-seamless = true
-as_normal_map = true
-bump_strength = 5.5
-noise = SubResource("NoiseFur")
-
-[sub_resource type="NoiseTexture2D" id="TexFurRough"]
-width = 256
-height = 256
-seamless = true
-noise = SubResource("NoiseFur")
-
-[sub_resource type="StandardMaterial3D" id="MatNahualHide"]
-albedo_color = Color(0.065, 0.058, 0.055, 1)
-metallic = 0.04
-roughness = 0.86
-roughness_texture = SubResource("TexFurRough")
+[sub_resource type="StandardMaterial3D" id="MatRottenFlesh"]
+albedo_color = Color(0.82, 0.76, 0.74, 1)
+albedo_texture = ExtResource("5_flesh_alb")
+metallic = 0.05
+roughness = 1.0
+roughness_texture = ExtResource("7_flesh_rgh")
 normal_enabled = true
-normal_scale = 1.4
-normal_texture = SubResource("TexFurNormal")
+normal_scale = 2.2
+normal_texture = ExtResource("6_flesh_nrm")
+uv1_scale = Vector3(2.8, 2.8, 2.8)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="MatExposedBone"]
+albedo_color = Color(0.95, 0.9, 0.82, 1)
+albedo_texture = ExtResource("8_bone_alb")
+metallic = 0.04
+roughness = 0.48
+normal_enabled = true
+normal_scale = 1.6
+normal_texture = ExtResource("9_bone_nrm")
+uv1_scale = Vector3(3.2, 3.2, 3.2)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="MatRawMeat"]
+albedo_color = Color(0.26, 0.02, 0.025, 1)
+albedo_texture = ExtResource("5_flesh_alb")
+metallic = 0.08
+roughness = 0.16
+normal_enabled = true
+normal_scale = 2.6
+normal_texture = ExtResource("6_flesh_nrm")
 uv1_scale = Vector3(3.5, 3.5, 3.5)
 uv1_triplanar = true
 
-[sub_resource type="StandardMaterial3D" id="MatNahualMane"]
-albedo_color = Color(0.04, 0.036, 0.035, 1)
-roughness = 0.94
+[sub_resource type="StandardMaterial3D" id="MatBloodClaw"]
+albedo_color = Color(0.28, 0.04, 0.035, 1)
+metallic = 0.12
+roughness = 0.22
 normal_enabled = true
-normal_scale = 1.8
-normal_texture = SubResource("TexFurNormal")
-uv1_scale = Vector3(5, 5, 5)
-uv1_triplanar = true
+normal_scale = 1.2
+normal_texture = ExtResource("9_bone_nrm")
 
-[sub_resource type="StandardMaterial3D" id="MatTornCloth"]
-albedo_color = Color(0.11, 0.1, 0.095, 1)
+[sub_resource type="StandardMaterial3D" id="MatTornShroud"]
+albedo_color = Color(0.08, 0.075, 0.07, 1)
 roughness = 0.96
 cull_mode = 2
 normal_enabled = true
-normal_scale = 0.9
-normal_texture = SubResource("TexFurNormal")
+normal_scale = 1.2
+normal_texture = ExtResource("6_flesh_nrm")
 
-[sub_resource type="StandardMaterial3D" id="MatWetNose"]
-albedo_color = Color(0.03, 0.025, 0.025, 1)
+[sub_resource type="StandardMaterial3D" id="MatHollowBlack"]
+shading_mode = 0
+albedo_color = Color(0.01, 0.005, 0.005, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatBloodyTooth"]
+albedo_color = Color(0.92, 0.85, 0.7, 1)
+albedo_texture = ExtResource("8_bone_alb")
 roughness = 0.18
-
-[sub_resource type="StandardMaterial3D" id="MatEyeSocket"]
-albedo_color = Color(0.015, 0.01, 0.01, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="MatClawBone"]
-albedo_color = Color(0.16, 0.14, 0.12, 1)
-roughness = 0.42
-
-[sub_resource type="StandardMaterial3D" id="MatRazorTooth"]
-albedo_color = Color(0.89, 0.84, 0.72, 1)
-roughness = 0.22
-
-[sub_resource type="StandardMaterial3D" id="MatMouthInside"]
-albedo_color = Color(0.24, 0.025, 0.03, 1)
-roughness = 0.28
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eye_left"]
 shading_mode = 1
-albedo_color = Color(1, 0.07, 0.03, 1)
+albedo_color = Color(1, 0.04, 0.02, 1)
 emission_enabled = true
-emission = Color(1, 0.04, 0.02, 1)
-emission_energy_multiplier = 3.4
+emission = Color(1, 0.02, 0.01, 1)
+emission_energy_multiplier = 4.2
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eye_right"]
 shading_mode = 1
-albedo_color = Color(1, 0.07, 0.03, 1)
+albedo_color = Color(1, 0.04, 0.02, 1)
 emission_enabled = true
-emission = Color(1, 0.04, 0.02, 1)
-emission_energy_multiplier = 3.4
+emission = Color(1, 0.02, 0.01, 1)
+emission_energy_multiplier = 4.2
 
-[sub_resource type="CapsuleMesh" id="MeshChest"]
-radius = 0.22
-height = 0.62
-radial_segments = 16
-
-[sub_resource type="CapsuleMesh" id="MeshWaist"]
-radius = 0.145
+[sub_resource type="CapsuleMesh" id="MeshCavityCore"]
+radius = 0.155
 height = 0.56
 radial_segments = 14
 
-[sub_resource type="SphereMesh" id="MeshPelvis"]
-radius = 0.175
-height = 0.28
-radial_segments = 14
-
-[sub_resource type="SphereMesh" id="MeshShoulder"]
-radius = 0.125
-height = 0.23
-radial_segments = 12
-
-[sub_resource type="CapsuleMesh" id="MeshNeck"]
+[sub_resource type="CapsuleMesh" id="MeshGauntWaist"]
 radius = 0.095
-height = 0.34
-radial_segments = 12
-
-[sub_resource type="CapsuleMesh" id="MeshManeTuft"]
-radius = 0.068
-height = 0.32
-radial_segments = 8
-
-[sub_resource type="BoxMesh" id="MeshRagStrip"]
-size = Vector3(0.22, 0.48, 0.025)
-
-[sub_resource type="CapsuleMesh" id="MeshUpperArm"]
-radius = 0.06
-height = 0.54
-radial_segments = 12
-
-[sub_resource type="CapsuleMesh" id="MeshForearm"]
-radius = 0.046
-height = 0.56
-radial_segments = 12
-
-[sub_resource type="SphereMesh" id="MeshHand"]
-radius = 0.052
-height = 0.11
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="MeshClaw"]
-top_radius = 0.002
-bottom_radius = 0.01
-height = 0.13
-radial_segments = 6
-
-[sub_resource type="CapsuleMesh" id="MeshThigh"]
-radius = 0.1
-height = 0.54
-radial_segments = 12
-
-[sub_resource type="CapsuleMesh" id="MeshShin"]
-radius = 0.062
 height = 0.52
 radial_segments = 12
 
-[sub_resource type="CapsuleMesh" id="MeshHock"]
-radius = 0.044
+[sub_resource type="SphereMesh" id="MeshPelvisBone"]
+radius = 0.16
+height = 0.24
+radial_segments = 12
+
+[sub_resource type="CapsuleMesh" id="MeshRib"]
+radius = 0.018
+height = 0.32
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="MeshSternum"]
+size = Vector3(0.045, 0.36, 0.032)
+
+[sub_resource type="CapsuleMesh" id="MeshClavicle"]
+radius = 0.018
+height = 0.28
+radial_segments = 8
+
+[sub_resource type="SphereMesh" id="MeshVertebra"]
+radius = 0.038
+height = 0.068
+radial_segments = 8
+
+[sub_resource type="CapsuleMesh" id="MeshNeck"]
+radius = 0.072
 height = 0.36
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="MeshRagStrip"]
+size = Vector3(0.18, 0.54, 0.02)
+
+[sub_resource type="CapsuleMesh" id="MeshUpperArm"]
+radius = 0.048
+height = 0.62
+radial_segments = 10
+
+[sub_resource type="CapsuleMesh" id="MeshForearm"]
+radius = 0.038
+height = 0.66
+radial_segments = 10
+
+[sub_resource type="CapsuleMesh" id="MeshBoneRidge"]
+radius = 0.02
+height = 0.52
+radial_segments = 6
+
+[sub_resource type="SphereMesh" id="MeshHand"]
+radius = 0.046
+height = 0.1
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="MeshLongClaw"]
+top_radius = 0.002
+bottom_radius = 0.009
+height = 0.18
+radial_segments = 6
+
+[sub_resource type="CapsuleMesh" id="MeshThigh"]
+radius = 0.082
+height = 0.58
+radial_segments = 12
+
+[sub_resource type="CapsuleMesh" id="MeshShin"]
+radius = 0.052
+height = 0.56
+radial_segments = 10
+
+[sub_resource type="CapsuleMesh" id="MeshHock"]
+radius = 0.038
+height = 0.38
 radial_segments = 10
 
 [sub_resource type="SphereMesh" id="MeshPaw"]
-radius = 0.075
-height = 0.11
+radius = 0.07
+height = 0.1
 radial_segments = 10
 
-[sub_resource type="SphereMesh" id="MeshCranium"]
-radius = 0.165
+[sub_resource type="SphereMesh" id="MeshSkullBone"]
+radius = 0.155
 height = 0.32
-radial_segments = 16
+radial_segments = 14
 
-[sub_resource type="SphereMesh" id="MeshCheek"]
-radius = 0.105
-height = 0.18
-radial_segments = 12
+[sub_resource type="SphereMesh" id="MeshFleshCap"]
+radius = 0.164
+height = 0.28
+radial_segments = 14
 
-[sub_resource type="CapsuleMesh" id="MeshMuzzleBridge"]
-radius = 0.068
+[sub_resource type="CapsuleMesh" id="MeshSnoutBone"]
+radius = 0.062
 height = 0.28
 radial_segments = 12
 
-[sub_resource type="SphereMesh" id="MeshNoseTip"]
-radius = 0.036
-height = 0.056
+[sub_resource type="SphereMesh" id="MeshCheekbone"]
+radius = 0.068
+height = 0.12
 radial_segments = 10
 
-[sub_resource type="SphereMesh" id="MeshSocket"]
-radius = 0.044
-height = 0.064
+[sub_resource type="SphereMesh" id="MeshSocketHollow"]
+radius = 0.048
+height = 0.076
 radial_segments = 10
 
-[sub_resource type="SphereMesh" id="SphereMesh_eye"]
-radius = 0.025
-height = 0.042
-radial_segments = 12
-
-[sub_resource type="CylinderMesh" id="MeshWolfEar"]
-top_radius = 0.006
-bottom_radius = 0.052
-height = 0.21
+[sub_resource type="SphereMesh" id="MeshNasalHollow"]
+radius = 0.028
+height = 0.046
 radial_segments = 8
 
-[sub_resource type="CapsuleMesh" id="MeshJawLower"]
-radius = 0.052
+[sub_resource type="SphereMesh" id="SphereMesh_eye"]
+radius = 0.015
+height = 0.026
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="MeshTatteredEar"]
+top_radius = 0.004
+bottom_radius = 0.044
+height = 0.22
+radial_segments = 7
+
+[sub_resource type="CapsuleMesh" id="MeshJawBone"]
+radius = 0.046
 height = 0.24
 radial_segments = 10
 
-[sub_resource type="CapsuleMesh" id="MeshMouthCav"]
-radius = 0.048
-height = 0.18
-radial_segments = 10
+[sub_resource type="CapsuleMesh" id="MeshTongue"]
+radius = 0.026
+height = 0.22
+radial_segments = 8
 
-[sub_resource type="CylinderMesh" id="MeshCanineFang"]
-top_radius = 0.002
+[sub_resource type="CylinderMesh" id="MeshNeedleFang"]
+top_radius = 0.0015
 bottom_radius = 0.011
-height = 0.074
-radial_segments = 6
+height = 0.086
+radial_segments = 5
 
-[sub_resource type="CylinderMesh" id="MeshIncisor"]
-top_radius = 0.002
-bottom_radius = 0.007
-height = 0.044
+[sub_resource type="CylinderMesh" id="MeshCrookedTooth"]
+top_radius = 0.0015
+bottom_radius = 0.0075
+height = 0.058
 radial_segments = 5
 
 [node name="ShadowEntity" type="CharacterBody3D" unique_id=1400100001]
@@ -229,344 +243,419 @@ collision_mask = 0
 script = ExtResource("1_shadow_script")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1400100002]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.075, 0)
 shape = SubResource("CapsuleShape3D_body")
 
 [node name="VisualRoot" type="Node3D" parent="." unique_id=1400100003]
 
 [node name="Pelvis" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100004]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.08, 0, 0.92, 0.08)
-material_override = SubResource("MatNahualHide")
-mesh = SubResource("MeshPelvis")
+transform = Transform3D(1.1, 0, 0, 0, 0.9, 0, 0, 0, 1, 0, 0.94, 0.08)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshPelvisBone")
 
 [node name="WaistMesh" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100005]
-transform = Transform3D(1, 0, 0, 0, 0.9396926, 0.34202015, 0, -0.34202015, 0.9396926, 0, 1.16, 0.01)
-material_override = SubResource("MatNahualHide")
-mesh = SubResource("MeshWaist")
+transform = Transform3D(1, 0, 0, 0, 0.9396926, 0.34202015, 0, -0.34202015, 0.9396926, 0, 1.18, 0.02)
+material_override = SubResource("MatRottenFlesh")
+mesh = SubResource("MeshGauntWaist")
 
-[node name="TorsoMesh" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100006]
-transform = Transform3D(1.12, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 1.46, -0.11)
-material_override = SubResource("MatNahualHide")
-mesh = SubResource("MeshChest")
+[node name="ChestCavity" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100006]
+transform = Transform3D(1.05, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 1.48, -0.1)
+material_override = SubResource("MatRawMeat")
+mesh = SubResource("MeshCavityCore")
 
-[node name="ShoulderLeft" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100007]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1.56, -0.14)
-material_override = SubResource("MatNahualMane")
-mesh = SubResource("MeshShoulder")
+[node name="Sternum" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100007]
+transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 1.49, -0.26)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshSternum")
 
-[node name="ShoulderRight" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100008]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.56, -0.14)
-material_override = SubResource("MatNahualMane")
-mesh = SubResource("MeshShoulder")
+[node name="ClavicleLeft" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100008]
+transform = Transform3D(-0.17364818, -0.9848077, 0, 0.9848077, -0.17364818, 0, 0, 0, 1, -0.14, 1.66, -0.22)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshClavicle")
 
-[node name="NeckMesh" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100009]
-transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 1.69, -0.24)
-material_override = SubResource("MatNahualHide")
+[node name="ClavicleRight" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100009]
+transform = Transform3D(-0.17364818, 0.9848077, 0, -0.9848077, -0.17364818, 0, 0, 0, 1, 0.14, 1.66, -0.22)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshClavicle")
+
+[node name="RibL1" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100010]
+transform = Transform3D(0.25881904, -0.9659258, 0, 0.8365163, 0.22414386, 0.5, -0.4829629, -0.12940952, 0.8660254, -0.12, 1.6, -0.18)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshRib")
+
+[node name="RibR1" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100011]
+transform = Transform3D(0.25881904, 0.9659258, 0, -0.8365163, 0.22414386, 0.5, 0.4829629, -0.12940952, 0.8660254, 0.12, 1.6, -0.18)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshRib")
+
+[node name="RibL2" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100012]
+transform = Transform3D(0.25881904, -0.9659258, 0, 0.8365163, 0.22414386, 0.5, -0.4829629, -0.12940952, 0.8660254, -0.13, 1.52, -0.16)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshRib")
+
+[node name="RibR2" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100013]
+transform = Transform3D(0.25881904, 0.9659258, 0, -0.8365163, 0.22414386, 0.5, 0.4829629, -0.12940952, 0.8660254, 0.13, 1.52, -0.16)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshRib")
+
+[node name="RibL3" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100014]
+transform = Transform3D(0.25881904, -0.9659258, 0, 0.8365163, 0.22414386, 0.5, -0.4829629, -0.12940952, 0.8660254, -0.12, 1.44, -0.14)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshRib")
+
+[node name="RibR3" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100015]
+transform = Transform3D(0.25881904, 0.9659258, 0, -0.8365163, 0.22414386, 0.5, 0.4829629, -0.12940952, 0.8660254, 0.12, 1.44, -0.14)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshRib")
+
+[node name="RibL4" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100016]
+transform = Transform3D(0.34202015, -0.9396926, 0, 0.81379765, 0.29619813, 0.5, -0.4698463, -0.17101008, 0.8660254, -0.1, 1.36, -0.11)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshRib")
+
+[node name="RibR4" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100017]
+transform = Transform3D(0.34202015, 0.9396926, 0, -0.81379765, 0.29619813, 0.5, 0.4698463, -0.17101008, 0.8660254, 0.1, 1.36, -0.11)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshRib")
+
+[node name="Vertebra1" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.4, 0, 1.72, -0.12)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshVertebra")
+
+[node name="Vertebra2" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.4, 0, 1.6, 0.01)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshVertebra")
+
+[node name="Vertebra3" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.4, 0, 1.46, 0.08)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshVertebra")
+
+[node name="Vertebra4" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.4, 0, 1.32, 0.11)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshVertebra")
+
+[node name="Vertebra5" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.4, 0, 1.18, 0.13)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshVertebra")
+
+[node name="NeckMesh" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100023]
+transform = Transform3D(1, 0, 0, 0, 0.64278764, 0.76604444, 0, -0.76604444, 0.64278764, 0, 1.72, -0.25)
+material_override = SubResource("MatRottenFlesh")
 mesh = SubResource("MeshNeck")
 
-[node name="ManeCenter" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100010]
-transform = Transform3D(1.4, 0, 0, 0, 0.76604444, -0.64278764, 0, 0.64278764, 0.76604444, 0, 1.66, -0.04)
-material_override = SubResource("MatNahualMane")
-mesh = SubResource("MeshManeTuft")
-
-[node name="ManeLeft" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100011]
-transform = Transform3D(0.9396926, 0.34202015, 0, -0.29619813, 0.81379765, -0.5, -0.17101008, 0.4698463, 0.8660254, -0.15, 1.62, -0.08)
-material_override = SubResource("MatNahualMane")
-mesh = SubResource("MeshManeTuft")
-
-[node name="ManeRight" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100012]
-transform = Transform3D(0.9396926, -0.34202015, 0, 0.29619813, 0.81379765, -0.5, 0.17101008, 0.4698463, 0.8660254, 0.15, 1.62, -0.08)
-material_override = SubResource("MatNahualMane")
-mesh = SubResource("MeshManeTuft")
-
-[node name="ManeBack" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100013]
-transform = Transform3D(1.5, 0, 0, 0, 0.5, -0.8660254, 0, 0.8660254, 0.5, 0, 1.48, 0.08)
-material_override = SubResource("MatNahualMane")
-mesh = SubResource("MeshManeTuft")
-
-[node name="RagFront" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100014]
-transform = Transform3D(0.9848077, 0.17364818, 0, -0.17364818, 0.9848077, 0, 0, 0, 1, -0.04, 0.78, -0.07)
-material_override = SubResource("MatTornCloth")
+[node name="RagFront" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100024]
+transform = Transform3D(0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 0, 0, 1, -0.05, 0.74, -0.06)
+material_override = SubResource("MatTornShroud")
 mesh = SubResource("MeshRagStrip")
 
-[node name="RagBack" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100015]
-transform = Transform3D(1, 0, 0, 0, 0.9659258, -0.25881904, 0, 0.25881904, 0.9659258, 0.02, 0.76, 0.22)
-material_override = SubResource("MatTornCloth")
+[node name="RagBack" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100025]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, -0.25881904, 0, 0.25881904, 0.9659258, 0.03, 0.72, 0.2)
+material_override = SubResource("MatTornShroud")
 mesh = SubResource("MeshRagStrip")
 
-[node name="ThighLeft" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100016]
-transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, -0.16, 0.72, 0)
-material_override = SubResource("MatNahualHide")
+[node name="ThighLeft" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100026]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, -0.15, 0.72, 0)
+material_override = SubResource("MatRottenFlesh")
 mesh = SubResource("MeshThigh")
 
-[node name="ShinLeft" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100017]
-transform = Transform3D(1, 0, 0, 0, 0.81915206, -0.57357645, 0, 0.57357645, 0.81915206, -0.17, 0.42, 0.02)
-material_override = SubResource("MatNahualHide")
+[node name="ShinLeft" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100027]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, -0.57357645, 0, 0.57357645, 0.81915206, -0.16, 0.42, 0.02)
+material_override = SubResource("MatRottenFlesh")
 mesh = SubResource("MeshShin")
 
-[node name="HockLeft" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100018]
-transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, -0.17, 0.18, 0.05)
-material_override = SubResource("MatNahualHide")
+[node name="HockLeft" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100028]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, -0.16, 0.18, 0.05)
+material_override = SubResource("MatExposedBone")
 mesh = SubResource("MeshHock")
 
-[node name="PawLeft" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100019]
-transform = Transform3D(1, 0, 0, 0, 0.7, 0, 0, 0, 1.6, -0.17, 0.04, -0.05)
-material_override = SubResource("MatNahualHide")
+[node name="PawLeft" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100029]
+transform = Transform3D(1, 0, 0, 0, 0.7, 0, 0, 0, 1.6, -0.16, 0.04, -0.05)
+material_override = SubResource("MatRottenFlesh")
 mesh = SubResource("MeshPaw")
 
-[node name="ThighRight" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100020]
-transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0.16, 0.72, 0)
-material_override = SubResource("MatNahualHide")
+[node name="ThighRight" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100030]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0.15, 0.72, 0)
+material_override = SubResource("MatRottenFlesh")
 mesh = SubResource("MeshThigh")
 
-[node name="ShinRight" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100021]
-transform = Transform3D(1, 0, 0, 0, 0.81915206, -0.57357645, 0, 0.57357645, 0.81915206, 0.17, 0.42, 0.02)
-material_override = SubResource("MatNahualHide")
+[node name="ShinRight" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100031]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, -0.57357645, 0, 0.57357645, 0.81915206, 0.16, 0.42, 0.02)
+material_override = SubResource("MatRottenFlesh")
 mesh = SubResource("MeshShin")
 
-[node name="HockRight" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100022]
-transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0.17, 0.18, 0.05)
-material_override = SubResource("MatNahualHide")
+[node name="HockRight" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100032]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0.16, 0.18, 0.05)
+material_override = SubResource("MatExposedBone")
 mesh = SubResource("MeshHock")
 
-[node name="PawRight" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100023]
-transform = Transform3D(1, 0, 0, 0, 0.7, 0, 0, 0, 1.6, 0.17, 0.04, -0.05)
-material_override = SubResource("MatNahualHide")
+[node name="PawRight" type="MeshInstance3D" parent="VisualRoot" unique_id=1400100033]
+transform = Transform3D(1, 0, 0, 0, 0.7, 0, 0, 0, 1.6, 0.16, 0.04, -0.05)
+material_override = SubResource("MatRottenFlesh")
 mesh = SubResource("MeshPaw")
 
-[node name="ArmLeft" type="Node3D" parent="VisualRoot" unique_id=1400100024]
-transform = Transform3D(0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 0, 0, 1, -0.27, 1.54, -0.14)
+[node name="ArmLeft" type="Node3D" parent="VisualRoot" unique_id=1400100034]
+transform = Transform3D(0.9396926, 0.34202015, 0, -0.34202015, 0.9396926, 0, 0, 0, 1, -0.26, 1.62, -0.16)
 
-[node name="UpperArm" type="MeshInstance3D" parent="VisualRoot/ArmLeft" unique_id=1400100025]
-transform = Transform3D(1, 0, 0, 0, 0.9396926, -0.34202015, 0, 0.34202015, 0.9396926, 0, -0.23, -0.06)
-material_override = SubResource("MatNahualHide")
+[node name="UpperArm" type="MeshInstance3D" parent="VisualRoot/ArmLeft" unique_id=1400100035]
+transform = Transform3D(1, 0, 0, 0, 0.9396926, -0.34202015, 0, 0.34202015, 0.9396926, 0, -0.26, -0.08)
+material_override = SubResource("MatRottenFlesh")
 mesh = SubResource("MeshUpperArm")
 
-[node name="Forearm" type="MeshInstance3D" parent="VisualRoot/ArmLeft" unique_id=1400100026]
-transform = Transform3D(1, 0, 0, 0, 0.76604444, -0.64278764, 0, 0.64278764, 0.76604444, -0.02, -0.62, -0.26)
-material_override = SubResource("MatNahualHide")
+[node name="Forearm" type="MeshInstance3D" parent="VisualRoot/ArmLeft" unique_id=1400100036]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, -0.02, -0.7, -0.34)
+material_override = SubResource("MatRottenFlesh")
 mesh = SubResource("MeshForearm")
 
-[node name="Hand" type="MeshInstance3D" parent="VisualRoot/ArmLeft" unique_id=1400100027]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, -0.82, -0.44)
-material_override = SubResource("MatNahualHide")
+[node name="UlnaBone" type="MeshInstance3D" parent="VisualRoot/ArmLeft" unique_id=1400100037]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, -0.045, -0.71, -0.35)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshBoneRidge")
+
+[node name="Hand" type="MeshInstance3D" parent="VisualRoot/ArmLeft" unique_id=1400100038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, -0.94, -0.56)
+material_override = SubResource("MatExposedBone")
 mesh = SubResource("MeshHand")
 
-[node name="Claw1" type="MeshInstance3D" parent="VisualRoot/ArmLeft/Hand" unique_id=1400100028]
-transform = Transform3D(1, 0, 0, 0, -0.64278764, 0.76604444, 0, -0.76604444, -0.64278764, -0.028, -0.045, -0.055)
-material_override = SubResource("MatClawBone")
-mesh = SubResource("MeshClaw")
+[node name="Claw1" type="MeshInstance3D" parent="VisualRoot/ArmLeft/Hand" unique_id=1400100039]
+transform = Transform3D(1, 0, 0, 0, -0.57357645, 0.81915206, 0, -0.81915206, -0.57357645, -0.032, -0.05, -0.075)
+material_override = SubResource("MatBloodClaw")
+mesh = SubResource("MeshLongClaw")
 
-[node name="Claw2" type="MeshInstance3D" parent="VisualRoot/ArmLeft/Hand" unique_id=1400100029]
-transform = Transform3D(1, 0, 0, 0, -0.57357645, 0.81915206, 0, -0.81915206, -0.57357645, 0, -0.045, -0.065)
-material_override = SubResource("MatClawBone")
-mesh = SubResource("MeshClaw")
+[node name="Claw2" type="MeshInstance3D" parent="VisualRoot/ArmLeft/Hand" unique_id=1400100040]
+transform = Transform3D(1, 0, 0, 0, -0.5, 0.8660254, 0, -0.8660254, -0.5, 0, -0.055, -0.088)
+material_override = SubResource("MatBloodClaw")
+mesh = SubResource("MeshLongClaw")
 
-[node name="Claw3" type="MeshInstance3D" parent="VisualRoot/ArmLeft/Hand" unique_id=1400100030]
-transform = Transform3D(1, 0, 0, 0, -0.64278764, 0.76604444, 0, -0.76604444, -0.64278764, 0.028, -0.045, -0.055)
-material_override = SubResource("MatClawBone")
-mesh = SubResource("MeshClaw")
+[node name="Claw3" type="MeshInstance3D" parent="VisualRoot/ArmLeft/Hand" unique_id=1400100041]
+transform = Transform3D(1, 0, 0, 0, -0.57357645, 0.81915206, 0, -0.81915206, -0.57357645, 0.032, -0.05, -0.075)
+material_override = SubResource("MatBloodClaw")
+mesh = SubResource("MeshLongClaw")
 
-[node name="ArmRight" type="Node3D" parent="VisualRoot" unique_id=1400100031]
-transform = Transform3D(0.9659258, -0.25881904, 0, 0.25881904, 0.9659258, 0, 0, 0, 1, 0.27, 1.54, -0.14)
+[node name="ArmRight" type="Node3D" parent="VisualRoot" unique_id=1400100042]
+transform = Transform3D(0.9396926, -0.34202015, 0, 0.34202015, 0.9396926, 0, 0, 0, 1, 0.26, 1.62, -0.16)
 
-[node name="UpperArm" type="MeshInstance3D" parent="VisualRoot/ArmRight" unique_id=1400100032]
-transform = Transform3D(1, 0, 0, 0, 0.9396926, -0.34202015, 0, 0.34202015, 0.9396926, 0, -0.23, -0.06)
-material_override = SubResource("MatNahualHide")
+[node name="UpperArm" type="MeshInstance3D" parent="VisualRoot/ArmRight" unique_id=1400100043]
+transform = Transform3D(1, 0, 0, 0, 0.9396926, -0.34202015, 0, 0.34202015, 0.9396926, 0, -0.26, -0.08)
+material_override = SubResource("MatRottenFlesh")
 mesh = SubResource("MeshUpperArm")
 
-[node name="Forearm" type="MeshInstance3D" parent="VisualRoot/ArmRight" unique_id=1400100033]
-transform = Transform3D(1, 0, 0, 0, 0.76604444, -0.64278764, 0, 0.64278764, 0.76604444, 0.02, -0.62, -0.26)
-material_override = SubResource("MatNahualHide")
+[node name="Forearm" type="MeshInstance3D" parent="VisualRoot/ArmRight" unique_id=1400100044]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 0.02, -0.7, -0.34)
+material_override = SubResource("MatRottenFlesh")
 mesh = SubResource("MeshForearm")
 
-[node name="Hand" type="MeshInstance3D" parent="VisualRoot/ArmRight" unique_id=1400100034]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, -0.82, -0.44)
-material_override = SubResource("MatNahualHide")
+[node name="UlnaBone" type="MeshInstance3D" parent="VisualRoot/ArmRight" unique_id=1400100045]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 0.045, -0.71, -0.35)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshBoneRidge")
+
+[node name="Hand" type="MeshInstance3D" parent="VisualRoot/ArmRight" unique_id=1400100046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, -0.94, -0.56)
+material_override = SubResource("MatExposedBone")
 mesh = SubResource("MeshHand")
 
-[node name="Claw1" type="MeshInstance3D" parent="VisualRoot/ArmRight/Hand" unique_id=1400100035]
-transform = Transform3D(1, 0, 0, 0, -0.64278764, 0.76604444, 0, -0.76604444, -0.64278764, -0.028, -0.045, -0.055)
-material_override = SubResource("MatClawBone")
-mesh = SubResource("MeshClaw")
+[node name="Claw1" type="MeshInstance3D" parent="VisualRoot/ArmRight/Hand" unique_id=1400100047]
+transform = Transform3D(1, 0, 0, 0, -0.57357645, 0.81915206, 0, -0.81915206, -0.57357645, -0.032, -0.05, -0.075)
+material_override = SubResource("MatBloodClaw")
+mesh = SubResource("MeshLongClaw")
 
-[node name="Claw2" type="MeshInstance3D" parent="VisualRoot/ArmRight/Hand" unique_id=1400100036]
-transform = Transform3D(1, 0, 0, 0, -0.57357645, 0.81915206, 0, -0.81915206, -0.57357645, 0, -0.045, -0.065)
-material_override = SubResource("MatClawBone")
-mesh = SubResource("MeshClaw")
+[node name="Claw2" type="MeshInstance3D" parent="VisualRoot/ArmRight/Hand" unique_id=1400100048]
+transform = Transform3D(1, 0, 0, 0, -0.5, 0.8660254, 0, -0.8660254, -0.5, 0, -0.055, -0.088)
+material_override = SubResource("MatBloodClaw")
+mesh = SubResource("MeshLongClaw")
 
-[node name="Claw3" type="MeshInstance3D" parent="VisualRoot/ArmRight/Hand" unique_id=1400100037]
-transform = Transform3D(1, 0, 0, 0, -0.64278764, 0.76604444, 0, -0.76604444, -0.64278764, 0.028, -0.045, -0.055)
-material_override = SubResource("MatClawBone")
-mesh = SubResource("MeshClaw")
+[node name="Claw3" type="MeshInstance3D" parent="VisualRoot/ArmRight/Hand" unique_id=1400100049]
+transform = Transform3D(1, 0, 0, 0, -0.57357645, 0.81915206, 0, -0.81915206, -0.57357645, 0.032, -0.05, -0.075)
+material_override = SubResource("MatBloodClaw")
+mesh = SubResource("MeshLongClaw")
 
-[node name="Head" type="Node3D" parent="VisualRoot" unique_id=1400100038]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.82, -0.34)
+[node name="Head" type="Node3D" parent="VisualRoot" unique_id=1400100050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.86, -0.36)
 
-[node name="HeadMesh" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100039]
-transform = Transform3D(1, 0, 0, 0, 0.94, 0, 0, 0, 1.24, 0, 0.02, 0.01)
-material_override = SubResource("MatNahualHide")
-mesh = SubResource("MeshCranium")
+[node name="SkullCrown" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100051]
+transform = Transform3D(0.95, 0, 0, 0, 1, 0, 0, 0, 1.24, 0, 0.03, -0.01)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshSkullBone")
 
-[node name="CheekLeft" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100040]
-transform = Transform3D(1, 0, 0, 0, 0.85, 0, 0, 0, 1.1, -0.1, -0.02, -0.04)
-material_override = SubResource("MatNahualMane")
-mesh = SubResource("MeshCheek")
+[node name="FleshScalp" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100052]
+transform = Transform3D(1, 0, 0, 0, 0.9, 0, 0, 0, 1.15, 0, 0.05, 0.04)
+material_override = SubResource("MatRottenFlesh")
+mesh = SubResource("MeshFleshCap")
 
-[node name="CheekRight" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100041]
-transform = Transform3D(1, 0, 0, 0, 0.85, 0, 0, 0, 1.1, 0.1, -0.02, -0.04)
-material_override = SubResource("MatNahualMane")
-mesh = SubResource("MeshCheek")
+[node name="CheekboneLeft" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100053]
+transform = Transform3D(1, 0, 0, 0, 0.72, 0, 0, 0, 1.25, -0.11, -0.01, -0.09)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshCheekbone")
 
-[node name="SnoutBridge" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100042]
-transform = Transform3D(1.12, 0, 0, 0, -4.371139e-08, -0.82, 0, 1, -3.584334e-08, 0, -0.015, -0.185)
-material_override = SubResource("MatNahualHide")
-mesh = SubResource("MeshMuzzleBridge")
+[node name="CheekboneRight" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100054]
+transform = Transform3D(1, 0, 0, 0, 0.72, 0, 0, 0, 1.25, 0.11, -0.01, -0.09)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshCheekbone")
 
-[node name="NoseTip" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100043]
-transform = Transform3D(1.15, 0, 0, 0, 0.85, 0, 0, 0, 0.9, 0, -0.008, -0.315)
-material_override = SubResource("MatWetNose")
-mesh = SubResource("MeshNoseTip")
+[node name="SnoutBone" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100055]
+transform = Transform3D(1.15, 0, 0, 0, -4.371139e-08, -0.78, 0, 1, -3.4094885e-08, 0, -0.018, -0.185)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshSnoutBone")
 
-[node name="MouthRoof" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100044]
+[node name="NasalCavity" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100056]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 0.7, 0, -0.005, -0.31)
+material_override = SubResource("MatHollowBlack")
+mesh = SubResource("MeshNasalHollow")
+
+[node name="MouthRoof" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100057]
 transform = Transform3D(1.15, 0, 0, 0, -4.371139e-08, -0.5, 0, 1, -2.1855694e-08, 0, -0.056, -0.17)
-material_override = SubResource("MatMouthInside")
-mesh = SubResource("MeshMouthCav")
+material_override = SubResource("MatRawMeat")
+mesh = SubResource("MeshJawBone")
 
-[node name="EarLeft" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100045]
-transform = Transform3D(0.9063078, 0.42261827, 0, -0.42261827, 0.9063078, 0, 0, 0, 1, -0.125, 0.175, 0.04)
-material_override = SubResource("MatNahualMane")
-mesh = SubResource("MeshWolfEar")
+[node name="EarLeft" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100058]
+transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, -0.135, 0.17, 0.05)
+material_override = SubResource("MatRottenFlesh")
+mesh = SubResource("MeshTatteredEar")
 
-[node name="EarRight" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100046]
-transform = Transform3D(0.9063078, -0.42261827, 0, 0.42261827, 0.9063078, 0, 0, 0, 1, 0.125, 0.175, 0.04)
-material_override = SubResource("MatNahualMane")
-mesh = SubResource("MeshWolfEar")
+[node name="EarRight" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100059]
+transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, 0.135, 0.17, 0.05)
+material_override = SubResource("MatRottenFlesh")
+mesh = SubResource("MeshTatteredEar")
 
-[node name="SocketLeft" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100047]
-transform = Transform3D(1, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -0.072, 0.055, -0.155)
-material_override = SubResource("MatEyeSocket")
-mesh = SubResource("MeshSocket")
+[node name="SocketLeft" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100060]
+transform = Transform3D(1.05, 0, 0, 0, 0.9, 0, 0, 0, 0.8, -0.068, 0.052, -0.145)
+material_override = SubResource("MatHollowBlack")
+mesh = SubResource("MeshSocketHollow")
 
-[node name="SocketRight" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100048]
-transform = Transform3D(1, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.072, 0.055, -0.155)
-material_override = SubResource("MatEyeSocket")
-mesh = SubResource("MeshSocket")
+[node name="SocketRight" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100061]
+transform = Transform3D(1.05, 0, 0, 0, 0.9, 0, 0, 0, 0.8, 0.068, 0.052, -0.145)
+material_override = SubResource("MatHollowBlack")
+mesh = SubResource("MeshSocketHollow")
 
-[node name="EyeLeft" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100049]
-transform = Transform3D(1, 0, 0, 0, 0.78, 0, 0, 0, 1, -0.072, 0.055, -0.172)
+[node name="EyeLeft" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, 0.052, -0.178)
 material_override = SubResource("StandardMaterial3D_eye_left")
 mesh = SubResource("SphereMesh_eye")
 
-[node name="EyeRight" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100050]
-transform = Transform3D(1, 0, 0, 0, 0.78, 0, 0, 0, 1, 0.072, 0.055, -0.172)
+[node name="EyeRight" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, 0.052, -0.178)
 material_override = SubResource("StandardMaterial3D_eye_right")
 mesh = SubResource("SphereMesh_eye")
 
-[node name="FangUpperL1" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100051]
-transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -0.052, -0.088, -0.265)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshCanineFang")
+[node name="FangUpperL1" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100064]
+transform = Transform3D(0.9848077, -0.17364818, 0, -0.17364818, -0.9848077, 0, 0, 0, -1, -0.056, -0.092, -0.265)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshNeedleFang")
 
-[node name="FangUpperR1" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100052]
-transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.052, -0.088, -0.265)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshCanineFang")
+[node name="FangUpperR1" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100065]
+transform = Transform3D(0.9848077, 0.17364818, 0, 0.17364818, -0.9848077, 0, 0, 0, -1, 0.056, -0.092, -0.265)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshNeedleFang")
 
-[node name="FangUpperL2" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100053]
-transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -0.062, -0.078, -0.205)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshIncisor")
+[node name="FangUpperL2" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100066]
+transform = Transform3D(1, 0, 0, 0, -0.9848077, 0.17364818, 0, -0.17364818, -0.9848077, -0.068, -0.084, -0.215)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshCrookedTooth")
 
-[node name="FangUpperR2" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100054]
-transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.062, -0.078, -0.205)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshIncisor")
+[node name="FangUpperR2" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100067]
+transform = Transform3D(1, 0, 0, 0, -0.9848077, 0.17364818, 0, -0.17364818, -0.9848077, 0.068, -0.084, -0.215)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshCrookedTooth")
 
-[node name="ToothUpper1" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100055]
-transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -0.032, -0.076, -0.282)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshIncisor")
+[node name="FangUpperL3" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100068]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -0.072, -0.08, -0.165)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshCrookedTooth")
 
-[node name="ToothUpper2" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100056]
-transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -0.011, -0.076, -0.288)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshIncisor")
+[node name="FangUpperR3" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100069]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.072, -0.08, -0.165)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshCrookedTooth")
 
-[node name="ToothUpper3" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100057]
-transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.011, -0.076, -0.288)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshIncisor")
+[node name="ToothUpper1" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100070]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -0.036, -0.08, -0.285)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshCrookedTooth")
 
-[node name="ToothUpper4" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100058]
-transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.032, -0.076, -0.282)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshIncisor")
+[node name="ToothUpper2" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100071]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -0.012, -0.084, -0.292)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshCrookedTooth")
 
-[node name="JawPivot" type="Node3D" parent="VisualRoot/Head" unique_id=1400100059]
-transform = Transform3D(1, 0, 0, 0, 0.9396926, 0.34202015, 0, -0.34202015, 0.9396926, 0, -0.075, -0.075)
+[node name="ToothUpper3" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100072]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.012, -0.082, -0.292)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshCrookedTooth")
 
-[node name="JawMesh" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100060]
-transform = Transform3D(1.05, 0, 0, 0, -4.371139e-08, -0.68, 0, 1, -2.9723745e-08, 0, -0.028, -0.115)
-material_override = SubResource("MatNahualHide")
-mesh = SubResource("MeshJawLower")
+[node name="ToothUpper4" type="MeshInstance3D" parent="VisualRoot/Head" unique_id=1400100073]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.036, -0.08, -0.285)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshCrookedTooth")
 
-[node name="MouthFloor" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100061]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -0.45, 0, 1, -1.9670125e-08, 0, -0.008, -0.1)
-material_override = SubResource("MatMouthInside")
-mesh = SubResource("MeshMouthCav")
+[node name="JawPivot" type="Node3D" parent="VisualRoot/Head" unique_id=1400100074]
+transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, 0, -0.075, -0.07)
 
-[node name="FangLowerL1" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100062]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0.022, -0.188)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshCanineFang")
+[node name="JawMesh" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100075]
+transform = Transform3D(1.08, 0, 0, 0, -4.371139e-08, -0.68, 0, 1, -2.9723745e-08, 0, -0.028, -0.115)
+material_override = SubResource("MatExposedBone")
+mesh = SubResource("MeshJawBone")
 
-[node name="FangLowerR1" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100063]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.044, 0.022, -0.188)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshCanineFang")
+[node name="Tongue" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100076]
+transform = Transform3D(1, 0, 0, 0, 0.25881904, -0.9659258, 0, 0.9659258, 0.25881904, 0.008, -0.01, -0.175)
+material_override = SubResource("MatRawMeat")
+mesh = SubResource("MeshTongue")
 
-[node name="FangLowerL2" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100064]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.054, 0.014, -0.132)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshIncisor")
+[node name="FangLowerL1" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100077]
+transform = Transform3D(0.9848077, 0.17364818, 0, -0.17364818, 0.9848077, 0, 0, 0, 1, -0.048, 0.026, -0.19)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshNeedleFang")
 
-[node name="FangLowerR2" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100065]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.054, 0.014, -0.132)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshIncisor")
+[node name="FangLowerR1" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100078]
+transform = Transform3D(0.9848077, -0.17364818, 0, 0.17364818, 0.9848077, 0, 0, 0, 1, 0.048, 0.026, -0.19)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshNeedleFang")
 
-[node name="ToothLower1" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100066]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.018, 0.012, -0.2)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshIncisor")
+[node name="FangLowerL2" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.058, 0.018, -0.14)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshCrookedTooth")
 
-[node name="ToothLower2" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100067]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.018, 0.012, -0.2)
-material_override = SubResource("MatRazorTooth")
-mesh = SubResource("MeshIncisor")
+[node name="FangLowerR2" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.058, 0.018, -0.14)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshCrookedTooth")
 
-[node name="AuraLight" type="OmniLight3D" parent="VisualRoot" unique_id=1400100068]
+[node name="ToothLower1" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100081]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022, 0.016, -0.205)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshCrookedTooth")
+
+[node name="ToothLower2" type="MeshInstance3D" parent="VisualRoot/Head/JawPivot" unique_id=1400100082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.022, 0.016, -0.205)
+material_override = SubResource("MatBloodyTooth")
+mesh = SubResource("MeshCrookedTooth")
+
+[node name="AuraLight" type="OmniLight3D" parent="VisualRoot" unique_id=1400100083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.6)
-light_color = Color(0.85, 0.06, 0.03, 1)
-light_energy = 0.42
-omni_range = 2.8
+light_color = Color(0.85, 0.05, 0.03, 1)
+light_energy = 0.48
+omni_range = 2.9
 
-[node name="AudioDrone" type="AudioStreamPlayer3D" parent="." unique_id=1400100069]
+[node name="AudioDrone" type="AudioStreamPlayer3D" parent="." unique_id=1400100084]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 stream = ExtResource("2_ambient")
 volume_db = 4.0
 max_distance = 22.0
 bus = &"SFX"
 
-[node name="AudioSteps" type="AudioStreamPlayer3D" parent="." unique_id=1400100070]
+[node name="AudioSteps" type="AudioStreamPlayer3D" parent="." unique_id=1400100085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 stream = ExtResource("3_steps")
 volume_db = 6.0
 max_distance = 24.0
 bus = &"SFX"
 
-[node name="AudioScare" type="AudioStreamPlayer3D" parent="." unique_id=1400100071]
+[node name="AudioScare" type="AudioStreamPlayer3D" parent="." unique_id=1400100086]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 stream = ExtResource("4_scare")
 volume_db = 10.0
