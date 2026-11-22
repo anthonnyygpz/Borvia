@@ -65,8 +65,8 @@ func _enter_mountain_watch() -> void:
 		if eye:
 			eye.scale = Vector3.ONE * mountain_eye_scale
 	if aura_light:
-		aura_light.light_energy = 1.15
-		aura_light.omni_range = 4.6
+		aura_light.light_energy = 0.55
+		aura_light.omni_range = 3.8
 	if audio_drone:
 		audio_drone.stop()
 	if audio_steps:
@@ -232,8 +232,8 @@ func _process_mountain_watch(delta: float) -> void:
 		visual_root.position.y = breath * 0.12
 		visual_root.scale = Vector3(1.0 + breath * 0.055, 1.0 + breath * 0.045, 1.0 + breath * 0.065)
 	if aura_light:
-		aura_light.light_energy = 1.05 + sin(_bob_time * 1.65) * 0.35
-	_set_eyes_intensity(mountain_eye_energy + sin(_bob_time * 1.65) * 1.4)
+		aura_light.light_energy = 0.5 + sin(_bob_time * 1.65) * 0.2
+	_set_eyes_intensity(mountain_eye_energy + sin(_bob_time * 1.65) * 0.9)
 
 
 func _process_behind_peek(delta: float) -> void:

@@ -658,10 +658,10 @@ phone_dialogue = NodePath("../PhoneDialogue")
 monologue_voice_lines = Array[AudioStream]([ExtResource("54_slam_v1"), ExtResource("55_slam_v2")])
 
 [node name="MountainShadowEntity" parent="." unique_id=1910622460 instance=ExtResource("56_shadow_entity")]
-transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 600.5, 108.0, 382.5)
+transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, 602.0, 120.0, 392.0)
 mountain_watch_mode = true
-mountain_eye_scale = 2.0
-mountain_eye_energy = 8.0
+mountain_eye_scale = 1.65
+mountain_eye_energy = 5.8
 
 [connection signal="order_completed" from="Buyer" to="UI/OrderList" method="hide_order"]
 [connection signal="order_requested" from="Buyer" to="OrderManager" method="start_order"]
