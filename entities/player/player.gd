@@ -424,6 +424,9 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if SceneManager.is_input_locked:
+		return
+
 	if event.is_action_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
 		if audio_flashlight:
@@ -468,10 +471,11 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+	var controls_locked: bool = SceneManager.is_input_locked
+	var input_dir: Vector2 = Vector2.ZERO if controls_locked else Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
-	var is_running: bool = Input.is_action_pressed("run")
+	var is_running: bool = false if controls_locked else Input.is_action_pressed("run")
 	var carry_mult: float = BOX_CARRY_SPEED_MULT if not held_box_product.is_empty() else 1.0
 	var target_speed: float = (RUN_SPEED if is_running else SPEED) * carry_mult
 	var target_vx: float = direction.x * target_speed
