@@ -14,6 +14,7 @@
 [ext_resource type="Resource" uid="uid://82xjv4w1xx61" path="res://resources/oxxo/products/cheetos_flamming.tres" id="7_i7v24"]
 [ext_resource type="AudioStream" uid="uid://dx3nub0yb8o5c" path="res://assets/audio/enviroment/ambient-sounds.ogg" id="7_u2y1c"]
 [ext_resource type="Resource" uid="uid://dv71atfur00xk" path="res://resources/oxxo/products/coca_cola_600_ml.tres" id="8_pw6pt"]
+[ext_resource type="PackedScene" uid="uid://d3extflood001" path="res://scenes/components/exterior_floodlight/exterior_floodlight.tscn" id="8_w8500"]
 [ext_resource type="PackedScene" uid="uid://cxmd781vjv6qb" path="res://entities/player/player.tscn" id="10_2cqn6"]
 [ext_resource type="Shader" uid="uid://cvd0x7lon1ur6" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="11_3jq01"]
 [ext_resource type="Script" uid="uid://deo0gxkmk2ahd" path="res://addons/sky_3d/src/Sky3D.gd" id="11_7e52c"]
@@ -28,11 +29,18 @@
 [ext_resource type="PackedScene" path="res://scenes/props/toilet.tscn" id="17_q7ull"]
 [ext_resource type="PackedScene" path="res://scenes/props/bathroom_sink.tscn" id="18_u2y1c"]
 [ext_resource type="Script" uid="uid://b4tkplvh7fq40" path="res://addons/sky_3d/src/SkyDome.gd" id="19_bfiwv"]
+[ext_resource type="PackedScene" uid="uid://dh63i107ffpd0" path="res://scenes/props/dispenser_food/dispenser_food.tscn" id="20_56mh2"]
 [ext_resource type="Script" uid="uid://cjmkcj8hwm7ts" path="res://addons/sky_3d/src/TimeOfDay.gd" id="20_qpao4"]
+[ext_resource type="PackedScene" uid="uid://cr7oxi2xynl0s" path="res://scenes/props/coffee_machine/coffee_machine.tscn" id="21_w8500"]
+[ext_resource type="PackedScene" uid="uid://d3microwv001" path="res://scenes/props/microwave/microwave.tscn" id="22_3dwgh"]
 [ext_resource type="ArrayMesh" uid="uid://bh6j77q2h2w2g" path="res://resources/bar_corner.res" id="25_jnjco"]
 [ext_resource type="Terrain3DMaterial" uid="uid://ccvn15t8km0ft" path="res://demo/data/M_terrain.tres" id="27_qpao4"]
 [ext_resource type="Terrain3DAssets" uid="uid://dal3jhw6241qg" path="res://demo/data/assets.tres" id="28_tw212"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu/pause_menu.tscn" id="29_tw212"]
+[ext_resource type="Script" uid="uid://qwislabd2gvs" path="res://core/orders/order_manager.gd" id="38_hagxe"]
+[ext_resource type="PackedScene" path="res://scenes/ui/order_list/order_list.tscn" id="39_pijea"]
+[ext_resource type="PackedScene" uid="uid://nxt1q2yqtv1v" path="res://entities/buyer/buyer.tscn" id="40_xlca2"]
+[ext_resource type="Resource" path="res://resources/orders/oxxo_catalog.tres" id="41_hwkg3"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2y1c"]
 albedo_color = Color(0.12, 0.12, 0.12, 1)
@@ -114,8 +122,8 @@ shader_parameter/cirrus_absorption = 2.0
 shader_parameter/cirrus_sky_tint_fade = 0.5
 shader_parameter/cirrus_size = 1.0
 shader_parameter/cirrus_uv = Vector2(0.16, 0.11)
-shader_parameter/cirrus_position1 = Vector2(0.25641176, 0.25641176)
-shader_parameter/cirrus_position2 = Vector2(0.25641176, 0.25641176)
+shader_parameter/cirrus_position1 = Vector2(0.43954426, 0.43954426)
+shader_parameter/cirrus_position2 = Vector2(0.43954426, 0.43954426)
 shader_parameter/cirrus_texture = ExtResource("12_oo87l")
 shader_parameter/cumulus_visible = true
 shader_parameter/cumulus_intensity = 0.6
@@ -125,7 +133,7 @@ shader_parameter/cumulus_absorption = 2.0
 shader_parameter/cumulus_noise_freq = 2.7
 shader_parameter/cumulus_sky_tint_fade = 0.0
 shader_parameter/cumulus_size = 0.5
-shader_parameter/cumulus_position = Vector2(6.2821007, 6.2821007)
+shader_parameter/cumulus_position = Vector2(2.1976502, 2.1976502)
 shader_parameter/cumulus_texture = ExtResource("13_nc0g7")
 shader_parameter/cumulus_partial_mie_phase = Vector3(0.957564, 1.042436, 0.412)
 shader_parameter/cumulus_mie_intensity = 1.0
@@ -323,6 +331,9 @@ material_override = SubResource("StandardMaterial3D_6uiqc")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_56mh2")
 
+[node name="ExteriorEntranceLight" parent="Arquitecture/LigthPanels" unique_id=976843328 instance=ExtResource("8_w8500")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 2.55, 5.06)
+
 [node name="BarCorner" type="StaticBody3D" parent="Arquitecture" unique_id=2091976414]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13.046299, 0, -4.8971004)
 
@@ -336,6 +347,7 @@ shape = SubResource("ConcavePolygonShape3D_bfiwv")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.049999, 0, -2.8934004)
 
 [node name="BarLine" type="MeshInstance3D" parent="Arquitecture/BarLine" unique_id=826872678]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0036621094, 0, 0)
 mesh = ExtResource("7_1a0d7")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Arquitecture/BarLine" unique_id=820314336]
@@ -434,18 +446,23 @@ module_count = 3
 
 [node name="Fridge" parent="Props/Fridges" unique_id=1720005844 instance=ExtResource("12_mw10t")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 6.75, 0, -5.85)
+allow_free_pickup = true
 
 [node name="Fridge2" parent="Props/Fridges" unique_id=1025607086 instance=ExtResource("12_mw10t")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 7.8, 0, -5.85)
+allow_free_pickup = true
 
 [node name="Fridge3" parent="Props/Fridges" unique_id=1893045745 instance=ExtResource("12_mw10t")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 8.85, 0, -5.85)
+allow_free_pickup = true
 
 [node name="Fridge4" parent="Props/Fridges" unique_id=1486080032 instance=ExtResource("12_mw10t")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 9.9, 0, -5.85)
+allow_free_pickup = true
 
 [node name="Fridge5" parent="Props/Fridges" unique_id=1150957992 instance=ExtResource("12_mw10t")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 10.950001, 0, -5.85)
+allow_free_pickup = true
 
 [node name="BarCounter" parent="Props" unique_id=1740339266 instance=ExtResource("12_qkbjl")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.010828, 0, 0.9881496)
@@ -461,6 +478,15 @@ transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 13.86, 0
 
 [node name="RackProduct3" parent="Props" unique_id=2123310741 instance=ExtResource("3_bov4l")]
 transform = Transform3D(1.13246855e-07, 0, -1.5, 0, 1.5, 0, 1.5, 0, 1.13246855e-07, -0.02, 0.25, -1.3)
+
+[node name="DispenserFood" parent="Props" unique_id=1631298328 instance=ExtResource("20_56mh2")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 11.55, 1.166, -5.38)
+
+[node name="CoffeeMachine" parent="Props" unique_id=1082937159 instance=ExtResource("21_w8500")]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 13.38, 1.166, -5.22)
+
+[node name="Microwave" parent="Props" unique_id=1042776845 instance=ExtResource("22_3dwgh")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13.55, 1.166, -3.45)
 
 [node name="Player" parent="." unique_id=983806097 instance=ExtResource("10_2cqn6")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 600.5, 101.45, 348)
@@ -527,3 +553,21 @@ top_level = true
 metadata/_edit_lock_ = true
 
 [node name="PauseMenu" parent="." unique_id=932644720 instance=ExtResource("29_tw212")]
+
+[node name="OrderManager" type="Node" parent="." unique_id=348238205]
+script = ExtResource("38_hagxe")
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=772448754]
+
+[node name="OrderList" parent="UI" unique_id=1198643772 instance=ExtResource("39_pijea")]
+
+[node name="Buyer" parent="." unique_id=883299892 node_paths=PackedStringArray("target_door") instance=ExtResource("40_xlca2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 592, 102.45, 360.5)
+catalog = ExtResource("41_hwkg3")
+min_wait_time_at_start = 3.0
+max_wait_time_at_start = 10.0
+target_door = NodePath("../Arquitecture/Doors/DoubleDoor")
+custom_waypoints = Array[Vector3]([Vector3(600.5, 102.45, 358.8), Vector3(600.5, 102.45, 354.05), Vector3(600.5, 102.45, 358.8), Vector3(610, 102.45, 360.5)])
+
+[connection signal="order_completed" from="Buyer" to="UI/OrderList" method="hide_order"]
+[connection signal="order_requested" from="Buyer" to="OrderManager" method="start_order"]

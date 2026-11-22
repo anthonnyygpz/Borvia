@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_catalog")
-products = Array[String](["Coca-Cola 600 ml", "Sabritas", "Croquetas"])
+products = Array[String](["Coca-Cola 600 ml", "Sabritas", "Croquetas", "Café"])
 min_products = 2
 max_products = 3
 max_quantity = 2
