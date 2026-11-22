@@ -17,6 +17,14 @@ func _is_product_needed() -> bool:
 	return false
 
 
+func can_execute_action(player: Node3D) -> bool:
+	var held: String = player.get("held_box_product") if (player != null and "held_box_product" in player) else ""
+	var held_units: int = player.get("held_box_units") if (player != null and "held_box_units" in player) else 0
+	if held == product_name:
+		return shrink != null and shrink.can_refill() and held_units > 0
+	return _is_product_needed() and (shrink == null or not shrink.is_empty())
+
+
 func _update_prompt_for_player(player: Node3D) -> void:
 	var held: String = player.get("held_box_product") if "held_box_product" in player else ""
 	var held_units: int = player.get("held_box_units") if "held_box_units" in player else 0
