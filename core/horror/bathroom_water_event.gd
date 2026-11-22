@@ -204,7 +204,7 @@ func _apply_sanity_drain(amount: float) -> void:
 	sanity_drained.emit(sanity)
 	var pm: ParanormalManager = get_tree().get_first_node_in_group("paranormal_manager") as ParanormalManager
 	if pm:
-		pm.reduce_sanity(amount, "Regla #7: Sal del pasillo del baño cuando se apague la luz.", false)
+		pm.reduce_sanity(amount, "Regla #1: Sal del pasillo del baño cuando se apague la luz.", false)
 
 
 func _play_weird_hallway_sound(player: Node3D) -> void:
