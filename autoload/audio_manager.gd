@@ -7,8 +7,8 @@ var stream_loop: AudioStream
 func _ready() -> void:
 	ambient_player = AudioStreamPlayer.new()
 	
-	stream_intro = load("res://assets/audio/enviroment/ambient-sounds.ogg")
-	stream_loop = load("res://assets/audio/enviroment/ambient-sounds_long.ogg")
+	stream_intro = load("res://assets/audio/ambient_store_intro.ogg")
+	stream_loop = load("res://assets/audio/ambient_store_loop.ogg")
 	
 	# Asegurar que el intro no tenga bucle y el principal sí
 	if stream_intro is AudioStreamOggVorbis:
