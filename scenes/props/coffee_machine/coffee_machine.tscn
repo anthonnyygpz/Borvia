@@ -1,0 +1,225 @@
+[gd_scene format=3 uid="uid://d3coffee9mch01"]
+
+[ext_resource type="Script" path="res://scenes/props/coffee_machine/coffee_machine.gd" id="1_coffee"]
+[ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="2_interactable"]
+[ext_resource type="Script" path="res://core/props/product_source.gd" id="3_source"]
+
+[sub_resource type="StandardMaterial3D" id="MatBodyBlack"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+metallic = 0.2
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="MatSteel"]
+albedo_color = Color(0.68, 0.7, 0.72, 1)
+metallic = 0.82
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="MatRedAccent"]
+albedo_color = Color(0.62, 0.09, 0.08, 1)
+roughness = 0.42
+
+[sub_resource type="StandardMaterial3D" id="MatPaperCup"]
+albedo_color = Color(0.92, 0.89, 0.84, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="MatCupSleeve"]
+albedo_color = Color(0.55, 0.12, 0.08, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="MatLed"]
+albedo_color = Color(0.95, 0.45, 0.12, 1)
+emission_enabled = true
+emission = Color(0.95, 0.42, 0.1, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="StandardMaterial3D" id="MatCoffeeStream"]
+albedo_color = Color(0.14, 0.06, 0.03, 1)
+roughness = 0.15
+
+[sub_resource type="ParticleProcessMaterial" id="MatSteamProcess"]
+direction = Vector3(0, 1, 0)
+spread = 18.0
+initial_velocity_min = 0.12
+initial_velocity_max = 0.26
+gravity = Vector3(0, 0.15, 0)
+scale_min = 0.4
+scale_max = 1.1
+
+[sub_resource type="StandardMaterial3D" id="MatSteamMesh"]
+transparency = 1
+albedo_color = Color(0.92, 0.9, 0.88, 0.28)
+roughness = 1.0
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadSteam"]
+material = SubResource("MatSteamMesh")
+size = Vector2(0.055, 0.055)
+
+[sub_resource type="BoxMesh" id="BoxBase"]
+size = Vector3(0.38, 0.05, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxBackColumn"]
+size = Vector3(0.38, 0.54, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxTopHead"]
+size = Vector3(0.38, 0.16, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxFrontTrim"]
+size = Vector3(0.34, 0.12, 0.02)
+
+[sub_resource type="BoxMesh" id="BoxDripTray"]
+size = Vector3(0.32, 0.015, 0.16)
+
+[sub_resource type="CylinderMesh" id="CylNozzle"]
+top_radius = 0.016
+bottom_radius = 0.012
+height = 0.05
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylCup"]
+top_radius = 0.042
+bottom_radius = 0.03
+height = 0.115
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylCupSleeve"]
+top_radius = 0.041
+bottom_radius = 0.035
+height = 0.05
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylLid"]
+top_radius = 0.044
+bottom_radius = 0.044
+height = 0.014
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="BoxLed"]
+size = Vector3(0.025, 0.012, 0.012)
+
+[sub_resource type="CylinderMesh" id="CylStream"]
+top_radius = 0.004
+bottom_radius = 0.005
+height = 0.22
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxCupHolder"]
+size = Vector3(0.14, 0.18, 0.28)
+
+[sub_resource type="BoxShape3D" id="ShapeBody"]
+size = Vector3(0.56, 0.58, 0.44)
+
+[sub_resource type="BoxShape3D" id="ShapeInteract"]
+size = Vector3(0.95, 0.85, 0.95)
+
+[node name="CoffeeMachine" type="StaticBody3D"]
+script = ExtResource("1_coffee")
+
+[node name="BaseMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+material_override = SubResource("MatBodyBlack")
+mesh = SubResource("BoxBase")
+
+[node name="BackColumn" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, -0.09)
+material_override = SubResource("MatSteel")
+mesh = SubResource("BoxBackColumn")
+
+[node name="TopHead" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
+material_override = SubResource("MatBodyBlack")
+mesh = SubResource("BoxTopHead")
+
+[node name="FrontAccent" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0.205)
+material_override = SubResource("MatRedAccent")
+mesh = SubResource("BoxFrontTrim")
+
+[node name="DripTray" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0.11)
+material_override = SubResource("MatSteel")
+mesh = SubResource("BoxDripTray")
+
+[node name="Nozzle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0.11)
+material_override = SubResource("MatSteel")
+mesh = SubResource("CylNozzle")
+
+[node name="ActiveCup" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.11)
+material_override = SubResource("MatPaperCup")
+mesh = SubResource("CylCup")
+
+[node name="ActiveCupSleeve" type="MeshInstance3D" parent="ActiveCup"]
+material_override = SubResource("MatCupSleeve")
+mesh = SubResource("CylCupSleeve")
+
+[node name="StatusLed" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.46, 0.215)
+material_override = SubResource("MatLed")
+cast_shadow = 0
+mesh = SubResource("BoxLed")
+
+[node name="CoffeeStream" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.11)
+visible = false
+material_override = SubResource("MatCoffeeStream")
+cast_shadow = 0
+mesh = SubResource("CylStream")
+
+[node name="SteamParticles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0.11)
+emitting = false
+amount = 14
+lifetime = 0.85
+process_material = SubResource("MatSteamProcess")
+draw_pass_1 = SubResource("QuadSteam")
+
+[node name="BrewLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0.14)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 0.18
+omni_range = 0.85
+
+[node name="CupOrganizer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.09, -0.02)
+material_override = SubResource("MatBodyBlack")
+mesh = SubResource("BoxCupHolder")
+
+[node name="CupStack1" type="MeshInstance3D" parent="CupOrganizer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, -0.06)
+material_override = SubResource("MatPaperCup")
+mesh = SubResource("CylCup")
+
+[node name="CupStack2" type="MeshInstance3D" parent="CupOrganizer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, -0.06)
+material_override = SubResource("MatPaperCup")
+mesh = SubResource("CylCup")
+
+[node name="LidStack" type="MeshInstance3D" parent="CupOrganizer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.06)
+material_override = SubResource("MatBodyBlack")
+mesh = SubResource("CylLid")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.29, 0)
+shape = SubResource("ShapeBody")
+
+[node name="Interactable" type="Area3D" parent="." node_paths=PackedStringArray("interact_body")]
+script = ExtResource("2_interactable")
+interact_body = NodePath("..")
+prompt_message = "Servir café"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.3, 0.2)
+shape = SubResource("ShapeInteract")
+
+[node name="ProductSource" type="Node3D" parent="Interactable"]
+script = ExtResource("3_source")
+product_name = "Café"
+
+[node name="AudioBrew" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.11)
+volume_db = -8.0
+max_distance = 6.0
+bus = &"SFX"
