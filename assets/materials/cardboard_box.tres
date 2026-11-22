@@ -6,9 +6,10 @@
 
 [resource]
 vertex_color_use_as_albedo = true
-albedo_color = Color(1.6, 1.45, 1.35, 1)
+albedo_color = Color(4.1, 4.3, 4.6, 1)
 albedo_texture = ExtResource("1_gsp41")
-roughness = 0.92
+roughness = 0.86
 roughness_texture = ExtResource("3_pmr1f")
 normal_enabled = true
+normal_scale = 0.65
 normal_texture = ExtResource("2_l7da5")

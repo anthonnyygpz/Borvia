@@ -41,23 +41,23 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "meshes": {
-"Bar_Cube_030": {
+"Bar_Cube_009": {
 "generate/lightmap_uv": 0,
 "generate/lods": 0,
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/BarCorner.res",
-"save_to_file/path": "uid://8g1w6xs7fsm3"
+"save_to_file/fallback_path": "res://resources/bar_corner.res",
+"save_to_file/path": "uid://bh6j77q2h2w2g"
 },
-"Bar_Cube_032": {
+"Bar_Cube_010": {
 "generate/lightmap_uv": 0,
 "generate/lods": 0,
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://resources/BarLine.res",
-"save_to_file/path": "uid://cj7dgfo6bc5jk"
+"save_to_file/fallback_path": "res://resources/bar_line.res",
+"save_to_file/path": "uid://bfk5sdt1chlfv"
 }
 }
 }
