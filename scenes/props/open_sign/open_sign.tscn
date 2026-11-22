@@ -3,26 +3,84 @@
 [ext_resource type="Script" path="res://scenes/props/open_sign/open_sign.gd" id="1_open_sign_script"]
 [ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="2_interactable"]
 [ext_resource type="AudioStream" path="res://assets/audio/flashlight_clicking_on.wav" id="3_switch_sfx"]
+[ext_resource type="FontFile" path="res://assets/fonts/Cinzel-Regular.ttf" id="4_font_main"]
+[ext_resource type="FontFile" path="res://assets/fonts/CrimsonText-Regular.ttf" id="5_font_sub"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
-size = Vector3(0.06, 0.36, 0.58)
+size = Vector3(0.08, 0.36, 0.58)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_frame"]
-albedo_color = Color(0.12, 0.13, 0.15, 1)
-metallic = 0.75
-roughness = 0.35
+[sub_resource type="StandardMaterial3D" id="MatFrame"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+metallic = 0.72
+roughness = 0.38
 
-[sub_resource type="BoxMesh" id="BoxMesh_frame"]
-size = Vector3(0.04, 0.34, 0.56)
+[sub_resource type="StandardMaterial3D" id="MatChrome"]
+albedo_color = Color(0.76, 0.78, 0.8, 1)
+metallic = 0.9
+roughness = 0.22
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_board"]
-albedo_color = Color(0.24, 0.04, 0.04, 1)
+[sub_resource type="StandardMaterial3D" id="MatBoard"]
+albedo_color = Color(0.03, 0.03, 0.04, 1)
+metallic = 0.15
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="MatNeon"]
+albedo_color = Color(1, 0.22, 0.18, 1)
+roughness = 0.18
 emission_enabled = true
-emission = Color(0.98, 0.18, 0.18, 1)
-emission_energy_multiplier = 0.55
+emission = Color(1, 0.16, 0.14, 1)
+emission_energy_multiplier = 2.8
 
-[sub_resource type="BoxMesh" id="BoxMesh_board"]
-size = Vector3(0.048, 0.28, 0.5)
+[sub_resource type="StandardMaterial3D" id="MatGlass"]
+transparency = 1
+albedo_color = Color(0.95, 0.97, 1, 0.09)
+metallic = 0.1
+roughness = 0.08
+
+[sub_resource type="BoxMesh" id="MeshBackplate"]
+size = Vector3(0.022, 0.29, 0.52)
+
+[sub_resource type="BoxMesh" id="MeshRailH"]
+size = Vector3(0.042, 0.022, 0.56)
+
+[sub_resource type="BoxMesh" id="MeshRailV"]
+size = Vector3(0.042, 0.33, 0.022)
+
+[sub_resource type="CylinderMesh" id="MeshNeonH"]
+top_radius = 0.0055
+bottom_radius = 0.0055
+height = 0.47
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="MeshNeonV"]
+top_radius = 0.0055
+bottom_radius = 0.0055
+height = 0.24
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="MeshGlass"]
+size = Vector3(0.006, 0.285, 0.515)
+
+[sub_resource type="CylinderMesh" id="MeshCord"]
+top_radius = 0.003
+bottom_radius = 0.003
+height = 0.24
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="MeshHook"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.05
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="MeshEyelet"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.018
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="MeshSwitchBox"]
+size = Vector3(0.024, 0.048, 0.028)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_interact"]
 size = Vector3(1.5, 1.5, 1.5)
@@ -33,50 +91,130 @@ script = ExtResource("1_open_sign_script")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("BoxShape3D_body")
 
+[node name="WallMount" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.32, 0)
+
+[node name="HookPeg" type="MeshInstance3D" parent="WallMount"]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.02, 0, 0)
+material_override = SubResource("MatChrome")
+mesh = SubResource("MeshHook")
+
 [node name="SignPivot" type="Node3D" parent="."]
 
-[node name="FrameMesh" type="MeshInstance3D" parent="SignPivot"]
-material_override = SubResource("StandardMaterial3D_frame")
-mesh = SubResource("BoxMesh_frame")
+[node name="CordLeft" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 0, 0.24, -0.09)
+material_override = SubResource("MatChrome")
+mesh = SubResource("MeshCord")
+
+[node name="CordRight" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0.24, 0.09)
+material_override = SubResource("MatChrome")
+mesh = SubResource("MeshCord")
+
+[node name="EyeletLeft" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.168, -0.17)
+material_override = SubResource("MatChrome")
+mesh = SubResource("MeshEyelet")
+
+[node name="EyeletRight" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.168, 0.17)
+material_override = SubResource("MatChrome")
+mesh = SubResource("MeshEyelet")
 
 [node name="BoardMesh" type="MeshInstance3D" parent="SignPivot"]
-material_override = SubResource("StandardMaterial3D_board")
-mesh = SubResource("BoxMesh_board")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.005, 0, 0)
+material_override = SubResource("MatBoard")
+mesh = SubResource("MeshBackplate")
+
+[node name="FrameTop" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.155, 0)
+material_override = SubResource("MatFrame")
+mesh = SubResource("MeshRailH")
+
+[node name="FrameBottom" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.155, 0)
+material_override = SubResource("MatFrame")
+mesh = SubResource("MeshRailH")
+
+[node name="FrameLeft" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.27)
+material_override = SubResource("MatFrame")
+mesh = SubResource("MeshRailV")
+
+[node name="FrameRight" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.27)
+material_override = SubResource("MatFrame")
+mesh = SubResource("MeshRailV")
+
+[node name="NeonTop" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.012, 0.122, 0)
+material_override = SubResource("MatNeon")
+cast_shadow = 0
+mesh = SubResource("MeshNeonH")
+
+[node name="NeonBottom" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.012, -0.122, 0)
+material_override = SubResource("MatNeon")
+cast_shadow = 0
+mesh = SubResource("MeshNeonH")
+
+[node name="NeonLeft" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012, 0, -0.236)
+material_override = SubResource("MatNeon")
+cast_shadow = 0
+mesh = SubResource("MeshNeonV")
+
+[node name="NeonRight" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012, 0, 0.236)
+material_override = SubResource("MatNeon")
+cast_shadow = 0
+mesh = SubResource("MeshNeonV")
+
+[node name="GlassCover" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0, 0)
+material_override = SubResource("MatGlass")
+cast_shadow = 0
+mesh = SubResource("MeshGlass")
+
+[node name="SwitchBox" type="MeshInstance3D" parent="SignPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.182, 0.22)
+material_override = SubResource("MatFrame")
+mesh = SubResource("MeshSwitchBox")
 
 [node name="LabelStatus3D" type="Label3D" parent="SignPivot"]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.028, 0.035, 0)
-pixel_size = 0.0018
-modulate = Color(0.98, 0.18, 0.18, 1)
-outline_modulate = Color(0, 0, 0, 0.95)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.014, 0.024, 0)
+pixel_size = 0.0017
+shaded = false
+modulate = Color(1, 0.24, 0.2, 1)
+outline_modulate = Color(0.25, 0.02, 0.02, 0.85)
 text = "CERRADO"
-font_size = 42
-outline_size = 10
-
-[node name="LabelSub3D" type="Label3D" parent="SignPivot"]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.028, -0.065, 0)
-pixel_size = 0.0013
-modulate = Color(1, 0.85, 0.45, 1)
-outline_modulate = Color(0, 0, 0, 0.95)
-text = "ACTIVA CON [E] PARA ABRIR"
-font_size = 22
+font = ExtResource("4_font_main")
+font_size = 44
 outline_size = 6
 
+[node name="LabelSub3D" type="Label3D" parent="SignPivot"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.014, -0.068, 0)
+pixel_size = 0.0012
+shaded = false
+modulate = Color(0.95, 0.72, 0.65, 0.9)
+outline_modulate = Color(0, 0, 0, 0.8)
+text = "TURNO NOCTURNO"
+font = ExtResource("5_font_sub")
+font_size = 24
+outline_size = 4
+
 [node name="LabelHint3D" type="Label3D" parent="."]
+visible = false
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.04, 0.34, 0)
 pixel_size = 0.0016
 billboard = 2
-modulate = Color(1, 0.88, 0.25, 1)
-outline_modulate = Color(0, 0, 0, 0.95)
-text = "▼ CARTEL DE TIENDA [E] ▼
-(Actívalo para que vengan clientes)"
-font_size = 24
-outline_size = 8
+text = ""
 
 [node name="SignLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0, 0)
-light_color = Color(0.98, 0.18, 0.18, 1)
-light_energy = 0.65
-omni_range = 2.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0, 0)
+light_color = Color(1, 0.2, 0.16, 1)
+light_energy = 0.75
+omni_range = 2.6
 
 [node name="AudioSwitch" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("3_switch_sfx")
@@ -87,7 +225,7 @@ bus = &"SFX"
 [node name="Interactable" type="Area3D" parent="." node_paths=PackedStringArray("interact_body")]
 script = ExtResource("2_interactable")
 interact_body = NodePath("..")
-prompt_message = "Cambiar cartel a ABIERTO (Recibir clientes)"
+prompt_message = "Voltear letrero a ABIERTO"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
 shape = SubResource("BoxShape3D_interact")

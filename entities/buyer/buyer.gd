@@ -203,9 +203,15 @@ func _bind_open_sign() -> void:
 
 func _on_store_opened() -> void:
 	is_store_open = true
-	is_waiting = false
-	visible = true
-	current_waypoint_index = 0
+	if not waypoints.is_empty():
+		is_waiting = true
+		current_waypoint_index = start_waypoint_index
+		wait_timer = randf_range(2.0, 8.0)
+		visible = false
+	else:
+		is_waiting = false
+		visible = true
+		current_waypoint_index = 0
 
 
 func _init_materials() -> void:
@@ -267,7 +273,9 @@ func _is_window_open() -> bool:
 func can_deliver() -> bool:
 	if not is_waiting_order:
 		return false
-	if not OrderManager.instance or not OrderManager.instance.is_all_collected():
+	if not OrderManager.instance:
+		return false
+	if not OrderManager.instance.is_all_scanned() or not OrderManager.instance.is_paid:
 		return false
 	if target_door and "is_open" in target_door:
 		return target_door.is_open
