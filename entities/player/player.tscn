@@ -53,7 +53,7 @@ spot_angle = 54.0
 spot_angle_attenuation = 1.8
 
 [node name="HeldBox" type="Node3D" parent="Camera3D" unique_id=995502269]
-transform = Transform3D(0.330749, 0.024044, 0.111925, -0.041955, 0.343843, 0.050117, -0.106513, -0.060777, 0.327813, 0.26, -0.3, -0.52)
+transform = Transform3D(0.398, 0.012, -0.028, -0.008, 0.354, 0.068, 0.028, -0.064, 0.372, 0.02, -0.35, -0.54)
 visible = false
 
 [node name="BoxMesh" type="MeshInstance3D" parent="Camera3D/HeldBox" unique_id=995502270]
