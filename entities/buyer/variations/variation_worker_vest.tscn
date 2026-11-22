@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://d3bvar05work01"]
+
+[ext_resource type="Script" path="res://entities/buyer/buyer_variation.gd" id="1_var"]
+
+[sub_resource type="StandardMaterial3D" id="MatVest"]
+albedo_color = Color(0.82, 0.46, 0.08, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatReflective"]
+albedo_color = Color(0.86, 0.9, 0.82, 1)
+metallic = 0.45
+roughness = 0.22
+emission_enabled = true
+emission = Color(0.65, 0.72, 0.58, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="MatHardHat"]
+albedo_color = Color(0.88, 0.74, 0.14, 1)
+roughness = 0.32
+
+[sub_resource type="SphereMesh" id="MeshHatShell"]
+radius = 0.134
+height = 0.18
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CylinderMesh" id="MeshHatBrim"]
+top_radius = 0.148
+bottom_radius = 0.152
+height = 0.016
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="MeshVestBody"]
+top_radius = 0.214
+bottom_radius = 0.18
+height = 0.46
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="MeshReflectBand"]
+top_radius = 0.205
+bottom_radius = 0.195
+height = 0.048
+radial_segments = 16
+
+[node name="VariationWorkerVest" type="Node3D"]
+script = ExtResource("1_var")
+height_scale = 1.04
+width_scale = 1.06
+hide_default_hair = false
+hide_lapels = true
+
+[node name="HeadAttachments" type="Node3D" parent="."]
+
+[node name="HardHatShell" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 0.95, 0, 0, 0, 1.06, 0, 0.275, 0)
+material_override = SubResource("MatHardHat")
+mesh = SubResource("MeshHatShell")
+
+[node name="HardHatBrim" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.12, 0, 0.24, -0.015)
+material_override = SubResource("MatHardHat")
+mesh = SubResource("MeshHatBrim")
+
+[node name="TorsoAttachments" type="Node3D" parent="."]
+
+[node name="SafetyVest" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1.06, 0, 0, 0, 1, 0, 0, 0, 0.71, 0, 0.33, 0)
+material_override = SubResource("MatVest")
+mesh = SubResource("MeshVestBody")
+
+[node name="ReflectiveBandLow" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1.07, 0, 0, 0, 1, 0, 0, 0, 0.73, 0, 0.21, 0)
+material_override = SubResource("MatReflective")
+mesh = SubResource("MeshReflectBand")
+
+[node name="ReflectiveBandHigh" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1.07, 0, 0, 0, 1, 0, 0, 0, 0.73, 0, 0.36, 0)
+material_override = SubResource("MatReflective")
+mesh = SubResource("MeshReflectBand")

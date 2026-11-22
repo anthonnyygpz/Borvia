@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://d3bvar03bean01"]
+
+[ext_resource type="Script" path="res://entities/buyer/buyer_variation.gd" id="1_var"]
+
+[sub_resource type="StandardMaterial3D" id="MatBeanie"]
+albedo_color = Color(0.28, 0.14, 0.14, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="MatScarf"]
+albedo_color = Color(0.32, 0.3, 0.26, 1)
+roughness = 0.92
+
+[sub_resource type="SphereMesh" id="MeshBeanieTop"]
+radius = 0.128
+height = 0.22
+radial_segments = 16
+rings = 8
+
+[sub_resource type="TorusMesh" id="MeshBeanieCuff"]
+inner_radius = 0.105
+outer_radius = 0.134
+rings = 16
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="MeshScarfWrap"]
+inner_radius = 0.072
+outer_radius = 0.118
+rings = 16
+ring_segments = 8
+
+[sub_resource type="BoxMesh" id="MeshScarfTail"]
+size = Vector3(0.085, 0.26, 0.028)
+
+[node name="VariationBeanieScarf" type="Node3D"]
+script = ExtResource("1_var")
+height_scale = 0.96
+width_scale = 0.98
+hide_default_hair = true
+hide_lapels = false
+
+[node name="HeadAttachments" type="Node3D" parent="."]
+
+[node name="BeanieTop" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(0.98, 0, 0, 0, 1.05, 0, 0, 0, 1.02, 0, 0.285, 0.01)
+material_override = SubResource("MatBeanie")
+mesh = SubResource("MeshBeanieTop")
+
+[node name="BeanieCuff" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.245, 0.004)
+material_override = SubResource("MatBeanie")
+mesh = SubResource("MeshBeanieCuff")
+
+[node name="TorsoAttachments" type="Node3D" parent="."]
+
+[node name="ScarfWrap" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1.02, 0, 0.585, -0.008)
+material_override = SubResource("MatScarf")
+mesh = SubResource("MeshScarfWrap")
+
+[node name="ScarfTail" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(0.9848077, 0.17364818, 0, -0.17364818, 0.9848077, 0, 0, 0, 1, 0.055, 0.44, -0.145)
+material_override = SubResource("MatScarf")
+mesh = SubResource("MeshScarfTail")

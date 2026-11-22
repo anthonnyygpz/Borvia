@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://d3bvar06coat01"]
+
+[ext_resource type="Script" path="res://entities/buyer/buyer_variation.gd" id="1_var"]
+
+[sub_resource type="StandardMaterial3D" id="MatHat"]
+albedo_color = Color(0.11, 0.1, 0.09, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="MatHatBand"]
+albedo_color = Color(0.28, 0.1, 0.08, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="MatBeard"]
+albedo_color = Color(0.12, 0.09, 0.07, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MatCoat"]
+albedo_color = Color(0.16, 0.15, 0.14, 1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="MeshHatCrown"]
+top_radius = 0.105
+bottom_radius = 0.122
+height = 0.115
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="MeshHatBrim"]
+top_radius = 0.195
+bottom_radius = 0.195
+height = 0.012
+radial_segments = 18
+
+[sub_resource type="CylinderMesh" id="MeshHatBand"]
+top_radius = 0.124
+bottom_radius = 0.124
+height = 0.024
+radial_segments = 16
+
+[sub_resource type="SphereMesh" id="MeshBeard"]
+radius = 0.088
+height = 0.125
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CylinderMesh" id="MeshCoatSkirt"]
+top_radius = 0.185
+bottom_radius = 0.225
+height = 0.42
+radial_segments = 16
+
+[node name="VariationCoatHat" type="Node3D"]
+script = ExtResource("1_var")
+height_scale = 1.06
+width_scale = 1.02
+hide_default_hair = false
+hide_lapels = false
+shirt_mesh_paths = Array[NodePath]([NodePath("TorsoAttachments/CoatSkirt")])
+hair_mesh_paths = Array[NodePath]([NodePath("HeadAttachments/BeardMesh")])
+
+[node name="HeadAttachments" type="Node3D" parent="."]
+
+[node name="HatBrim" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.06, 0, 0.258, 0)
+material_override = SubResource("MatHat")
+mesh = SubResource("MeshHatBrim")
+
+[node name="HatCrown" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.06, 0, 0.315, 0)
+material_override = SubResource("MatHat")
+mesh = SubResource("MeshHatCrown")
+
+[node name="HatBand" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.06, 0, 0.272, 0)
+material_override = SubResource("MatHatBand")
+mesh = SubResource("MeshHatBand")
+
+[node name="BeardMesh" type="MeshInstance3D" parent="HeadAttachments"]
+transform = Transform3D(0.92, 0, 0, 0, 0.9, 0, 0, 0, 0.85, 0, 0.115, -0.042)
+material_override = SubResource("MatBeard")
+mesh = SubResource("MeshBeard")
+
+[node name="TorsoAttachments" type="Node3D" parent="."]
+
+[node name="CoatSkirt" type="MeshInstance3D" parent="TorsoAttachments"]
+transform = Transform3D(1.06, 0, 0, 0, 1, 0, 0, 0, 0.74, 0, -0.2, 0)
+material_override = SubResource("MatCoat")
+mesh = SubResource("MeshCoatSkirt")
