@@ -37,6 +37,8 @@ var _stare_warning_sent: bool = false
 var _seen_by_player: bool = false
 var _vanish_delay_timer: float = 0.0
 var _behind_distance: float = 1.95
+var _twitch_timer: float = 0.4
+var _twitch_roll: float = 0.0
 
 
 func _ready() -> void:
@@ -330,12 +332,17 @@ func _set_eyes_intensity(energy: float) -> void:
 func _update_monster_pose(delta: float) -> void:
 	if jaw_pivot == null:
 		return
-	var target_jaw_deg: float = -18.0 + sin(_bob_time * 5.2) * 5.0
+	var target_jaw_deg: float = -24.0 + sin(_bob_time * 6.5) * 6.0
 	if current_state == State.HUNTING:
-		target_jaw_deg = -34.0 + sin(_bob_time * 16.0) * 6.0
+		target_jaw_deg = -40.0 + sin(_bob_time * 18.0) * 7.0
 	elif current_state == State.JUMPSCARE:
-		target_jaw_deg = -50.0 + sin(_bob_time * 28.0) * 5.0
+		target_jaw_deg = -56.0 + sin(_bob_time * 32.0) * 6.0
 	var target_rad: float = deg_to_rad(target_jaw_deg)
-	jaw_pivot.rotation.x = lerpf(jaw_pivot.rotation.x, target_rad, clampf(delta * 14.0, 0.0, 1.0))
+	jaw_pivot.rotation.x = lerpf(jaw_pivot.rotation.x, target_rad, clampf(delta * 16.0, 0.0, 1.0))
+
+	_twitch_timer -= delta
+	if _twitch_timer <= 0.0:
+		_twitch_timer = randf_range(0.18, 1.1)
+		_twitch_roll = randf_range(-0.34, 0.34) if randf() < 0.65 else 0.0
 	if head_node:
-		head_node.rotation.z = sin(_bob_time * 2.1) * 0.09
+		head_node.rotation.z = lerpf(head_node.rotation.z, _twitch_roll, clampf(delta * 18.0, 0.0, 1.0))
