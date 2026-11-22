@@ -310,6 +310,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.995713, 2.9881783, -6.98893
 [node name="LigthPanelAisle2" parent="Arquitecture/LigthPanels" unique_id=1479698610 instance=ExtResource("5_nc0g7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.995713, 2.9881783, -6.988934)
 
+[node name="LightPanelBathroom" parent="Arquitecture/LigthPanels" unique_id=1479698611 instance=ExtResource("5_nc0g7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.65, 2.9881783, -7.15)
+spot_base_energy = 0.9
+omni_base_energy = 0.42
+
 [node name="StorageEmergencyLight" type="OmniLight3D" parent="Arquitecture/LigthPanels" unique_id=2122779166]
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -5.82, 2.45, -4.9)
 light_color = Color(0.92, 0.11, 0.08, 1)
@@ -612,7 +617,7 @@ footstep_sound = ExtResource("44_7lfq4")
 [node name="BathroomWaterEvent" type="Node3D" parent="." unique_id=1910622458 node_paths=PackedStringArray("bathroom_sink", "hallway_lights", "architecture_root")]
 script = ExtResource("46_tggsn")
 bathroom_sink = NodePath("../Props/BathroomSink")
-hallway_lights = [NodePath("../Arquitecture/LigthPanels/LigthPanelAisleAisle"), NodePath("../Arquitecture/LigthPanels/LigthPanelAisle2")]
+hallway_lights = [NodePath("../Arquitecture/LigthPanels/LigthPanelAisleAisle"), NodePath("../Arquitecture/LigthPanels/LigthPanelAisle2"), NodePath("../Arquitecture/LigthPanels/LightPanelBathroom")]
 architecture_root = NodePath("../Arquitecture")
 whisper_sound = ExtResource("47_7kl7k")
 weird_knock_sound = ExtResource("48_bc5bd")
