@@ -20,12 +20,12 @@ func execute(_target: Node, _player: Node3D) -> void:
 	if not target:
 		return
 
-	var particles = particles_prefab.instantiate()
+	var particles: Node = particles_prefab.instantiate()
 	target.add_child(particles)
 
 	if particles is GPUParticles3D:
-		particles.emitting = true
-		particles.one_shot = true
+		var gpu_particles: GPUParticles3D = particles as GPUParticles3D
+		gpu_particles.emitting = true
+		gpu_particles.one_shot = true
 
-	# Auto-destruir
 	target.get_tree().create_timer(duration_particles).timeout.connect(particles.queue_free)
