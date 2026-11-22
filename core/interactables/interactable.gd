@@ -6,6 +6,8 @@ signal interaction_executed(player: Node3D)
 @export var prompt_label: Label3D
 @export var interact_body: CollisionObject3D
 @export var prompt_message: String = ""
+@export var show_world_prompt: bool = false
+@export var action_enabled: bool = true
 
 var player_in_range: bool = false
 var player_looking: bool = false
@@ -53,8 +55,15 @@ func can_interact_with(collider: Node) -> bool:
 	return get_parent() == collider
 
 
+func can_execute_action(_player: Node3D) -> bool:
+	return action_enabled
+
+
 func _update_prompt() -> void:
 	if not prompt_label:
+		return
+	if not show_world_prompt:
+		prompt_label.visible = false
 		return
 
 	if not player_in_range and not player_looking:

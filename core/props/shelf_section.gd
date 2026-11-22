@@ -39,6 +39,18 @@ func can_interact_with(collider: Node) -> bool:
 	return super.can_interact_with(collider)
 
 
+func can_execute_action(player: Node3D) -> bool:
+	if not interaction_enabled:
+		return false
+	var held: String = player.get("held_box_product") if (player != null and "held_box_product" in player) else ""
+	var held_units: int = player.get("held_box_units") if (player != null and "held_box_units" in player) else 0
+	if _matches_product(held, product_name):
+		return current_stock < max_stock and held_units > 0
+	if not held.is_empty() and held_units > 0:
+		return false
+	return _is_product_needed() and current_stock > 0
+
+
 func _update_visuals() -> void:
 	if not shelf_filler:
 		return

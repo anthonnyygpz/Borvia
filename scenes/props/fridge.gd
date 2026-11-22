@@ -109,7 +109,7 @@ const BASE_VISIBILITY_DISTANCE := 15.0
 		initial_stock_ratio = next
 		_request_rebuild()
 
-@export var allow_free_pickup: bool = true:
+@export var allow_free_pickup: bool = false:
 	set(value):
 		if allow_free_pickup == value:
 			return

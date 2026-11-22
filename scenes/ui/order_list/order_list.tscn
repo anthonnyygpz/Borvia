@@ -4,32 +4,62 @@
 [ext_resource type="AudioStream" path="res://assets/audio/pickup_object.wav" id="2_audio_pickup"]
 [ext_resource type="AudioStream" path="res://assets/audio/order_notification.wav" id="3_audio_notify"]
 [ext_resource type="AudioStream" path="res://assets/audio/money_pickup.wav" id="4_audio_money"]
+[ext_resource type="FontFile" path="res://assets/fonts/Cinzel-Regular.ttf" id="5_font_title"]
+[ext_resource type="FontFile" path="res://assets/fonts/CrimsonText-Regular.ttf" id="6_font_body"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_order"]
-bg_color = Color(0.08, 0.09, 0.12, 0.92)
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.04, 0.04, 0.05, 0.78)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84, 0.78, 0.66, 0.36)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dot"]
+bg_color = Color(0.92, 0.68, 0.3, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_footer"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.12, 0.24, 0.16, 0.55)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.25, 0.28, 0.35, 0.8)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_left = 10
-corner_radius_bottom_right = 10
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 8
+border_color = Color(0.45, 0.82, 0.56, 0.35)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [node name="OrderList" type="PanelContainer"]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -320.0
+offset_left = -316.0
 offset_top = 24.0
 offset_right = -24.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_order")
 script = ExtResource("1_order_list")
+item_font = ExtResource("6_font_body")
 
 [node name="MarginContainerContent" type="MarginContainer" parent="."]
 layout_mode = 2
@@ -37,25 +67,69 @@ mouse_filter = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_bottom = 14
 
 [node name="VBoxContainerOrder" type="VBoxContainer" parent="MarginContainerContent"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 8
 
-[node name="LabelTitle" type="Label" parent="MarginContainerContent/VBoxContainerOrder"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Pedido"
-
-[node name="HSeparator" type="HSeparator" parent="MarginContainerContent/VBoxContainerOrder"]
+[node name="HBoxHeader" type="HBoxContainer" parent="MarginContainerContent/VBoxContainerOrder"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="StatusDot" type="Panel" parent="MarginContainerContent/VBoxContainerOrder/HBoxHeader"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(7, 7)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dot")
+
+[node name="LabelTitle" type="Label" parent="MarginContainerContent/VBoxContainerOrder/HBoxHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.89, 0.82, 0.95)
+theme_override_fonts/font = ExtResource("5_font_title")
+theme_override_font_sizes/font_size = 15
+text = "PEDIDO EN VENTANILLA"
+
+[node name="LabelProgress" type="Label" parent="MarginContainerContent/VBoxContainerOrder/HBoxHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.72, 0.68, 0.85)
+theme_override_fonts/font = ExtResource("6_font_body")
+theme_override_font_sizes/font_size = 16
+text = "0/0"
+horizontal_alignment = 2
+
+[node name="DividerLine" type="ColorRect" parent="MarginContainerContent/VBoxContainerOrder"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.85, 0.82, 0.76, 0.16)
 
 [node name="VBoxContainerProducts" type="VBoxContainer" parent="MarginContainerContent/VBoxContainerOrder"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="FooterPanel" type="PanelContainer" parent="MarginContainerContent/VBoxContainerOrder"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_footer")
+
+[node name="LabelFooter" type="Label" parent="MarginContainerContent/VBoxContainerOrder/FooterPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.88, 0.65, 0.96)
+theme_override_fonts/font = ExtResource("6_font_body")
+theme_override_font_sizes/font_size = 16
+text = "Listo — Entregar en ventanilla"
+horizontal_alignment = 1
 
 [node name="AudioPickup" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_audio_pickup")
