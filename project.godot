@@ -15,6 +15,11 @@ run/main_scene="uid://fbyuvc6sjlil"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[audio]
+
+driver/mix_rate=48000
+driver/output_latency=10
+
 [autoload]
 
 SceneManager="*res://autoload/scene_manager.gd"
