@@ -40,18 +40,19 @@ var _phase_offset: float = 0.0
 var _forced_off: bool = false
 
 
-func set_forced_off(off: bool) -> void:
+func set_forced_off(off: bool, play_sound: bool = true) -> void:
 	if _forced_off == off:
 		return
 	_forced_off = off
 	if _forced_off:
-		if audio_flicker and audio_flicker.stream:
+		if play_sound and audio_flicker and audio_flicker.stream:
 			audio_flicker.pitch_scale = _rng.randf_range(0.75, 0.9)
 			audio_flicker.play()
 		_apply_multiplier(0.0)
 	else:
 		_apply_multiplier(1.0)
-		_start_flicker_burst()
+		if play_sound:
+			_start_flicker_burst()
 
 
 func _ready() -> void:
