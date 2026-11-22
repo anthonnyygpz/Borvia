@@ -85,6 +85,14 @@ theme_override_font_sizes/font_size = 28
 text = "PANTALLA"
 flat = true
 
+[node name="ButtonTabGraphics" type="Button" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/HBoxTabs" unique_id=951778190]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 28
+text = "GRÁFICOS"
+flat = true
+
 [node name="ButtonTabAudio" type="Button" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/HBoxTabs" unique_id=755326847]
 unique_name_in_owner = true
 layout_mode = 2
@@ -169,6 +177,204 @@ theme_override_font_sizes/font_size = 24
 text = "Sincronización Vertical (VSync)"
 
 [node name="CheckButtonVsync" type="CheckButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelVideo/RowVSync" unique_id=1447100627]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+text = "Activado"
+
+[node name="PanelGraphics" type="VBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent" unique_id=708263090]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="RowHardware" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics" unique_id=708263091]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LabelHardwareInfo" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowHardware" unique_id=708263092]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.75, 0.75, 0.8, 1)
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 18
+text = "Detectando hardware..."
+autowrap_mode = 3
+
+[node name="ButtonAutoDetect" type="Button" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowHardware" unique_id=708263093]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+text = "Detectar Óptimos"
+
+[node name="SeparatorGraphics" type="HSeparator" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics" unique_id=708263094]
+layout_mode = 2
+
+[node name="RowPreset" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics" unique_id=708263095]
+layout_mode = 2
+
+[node name="LabelPreset" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowPreset" unique_id=708263096]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Calidad General"
+
+[node name="OptionButtonGraphicsPreset" type="OptionButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowPreset" unique_id=708263097]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+
+[node name="RowRenderScale" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics" unique_id=708263098]
+layout_mode = 2
+
+[node name="LabelRenderScale" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowRenderScale" unique_id=708263099]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Escala de Resolución 3D"
+
+[node name="SliderRenderScale" type="HSlider" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowRenderScale" unique_id=708263100]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 50.0
+max_value = 100.0
+step = 5.0
+value = 100.0
+
+[node name="LabelRenderScaleVal" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowRenderScale" unique_id=708263101]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 22
+text = "100%"
+horizontal_alignment = 2
+
+[node name="RowMsaa" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics" unique_id=708263102]
+layout_mode = 2
+
+[node name="LabelMsaa" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowMsaa" unique_id=708263103]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Antialiasing (MSAA 3D)"
+
+[node name="OptionButtonMsaa" type="OptionButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowMsaa" unique_id=708263104]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+
+[node name="RowShadows" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics" unique_id=708263105]
+layout_mode = 2
+
+[node name="LabelShadows" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowShadows" unique_id=708263106]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Calidad de Sombras"
+
+[node name="OptionButtonShadowQuality" type="OptionButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowShadows" unique_id=708263107]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+
+[node name="RowTerrain" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics" unique_id=708263108]
+layout_mode = 2
+
+[node name="LabelTerrain" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowTerrain" unique_id=708263109]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Detalle del Terreno"
+
+[node name="OptionButtonTerrainQuality" type="OptionButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowTerrain" unique_id=708263110]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+
+[node name="RowFpsLimit" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics" unique_id=708263111]
+layout_mode = 2
+
+[node name="LabelFpsLimit" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowFpsLimit" unique_id=708263112]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Límite de FPS"
+
+[node name="OptionButtonFpsLimit" type="OptionButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowFpsLimit" unique_id=708263113]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+
+[node name="RowShowFps" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics" unique_id=708263120]
+layout_mode = 2
+
+[node name="LabelShowFps" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowShowFps" unique_id=708263121]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Mostrar FPS en pantalla"
+
+[node name="CheckButtonShowFps" type="CheckButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowShowFps" unique_id=708263122]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+text = "Activado"
+
+[node name="RowGlow" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics" unique_id=708263114]
+layout_mode = 2
+
+[node name="LabelGlow" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowGlow" unique_id=708263115]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Brillo (Glow / Bloom)"
+
+[node name="CheckButtonGlow" type="CheckButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowGlow" unique_id=708263116]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 20
+text = "Activado"
+
+[node name="RowSsao" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics" unique_id=708263117]
+layout_mode = 2
+
+[node name="LabelSsao" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowSsao" unique_id=708263118]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Oclusión Ambiental (SSAO)"
+
+[node name="CheckButtonSsao" type="CheckButton" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelGraphics/RowSsao" unique_id=708263119]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_i64by")
