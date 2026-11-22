@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" uid="uid://dakq2su3vsnh4" path="res://assets/audio/player/footsteps-sound.wav" id="4_steps"]
 [ext_resource type="AudioStream" uid="uid://ddkb6alyrhl8c" path="res://assets/audio/drop_cardboard.wav" id="5_cardboard"]
 [ext_resource type="AudioStream" uid="uid://cjrsbtnfc33jh" path="res://assets/audio/flashlight_clicking_on.wav" id="6_flashlight"]
+[ext_resource type="Script" path="res://core/lighting/flashlight_controller.gd" id="7_flashlight_ctrl"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_1xr4p"]
 height = 1.8374023
@@ -26,13 +27,30 @@ cull_mask = 1047551
 target_position = Vector3(0, 0, -3)
 
 [node name="Flashlight" type="SpotLight3D" parent="Camera3D" unique_id=294284690 groups=["flashlight"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.14, -0.08)
 visible = false
-light_color = Color(1, 0.92, 0.75, 1)
-light_energy = 4.0
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 5.5
+light_specular = 0.65
 shadow_enabled = true
-spot_range = 12.0
-spot_attenuation = 0.7
-spot_angle = 32.0
+shadow_bias = 0.03
+shadow_normal_bias = 1.5
+shadow_blur = 1.4
+spot_range = 22.0
+spot_attenuation = 1.15
+spot_angle = 30.0
+spot_angle_attenuation = 0.55
+script = ExtResource("7_flashlight_ctrl")
+
+[node name="FlashlightSpill" type="SpotLight3D" parent="Camera3D/Flashlight" unique_id=294284691]
+light_color = Color(0.92, 0.95, 1, 1)
+light_energy = 0.75
+light_specular = 0.2
+shadow_enabled = false
+spot_range = 10.5
+spot_attenuation = 1.65
+spot_angle = 54.0
+spot_angle_attenuation = 1.8
 
 [node name="HeldBox" type="Node3D" parent="Camera3D" unique_id=995502269]
 transform = Transform3D(0.330749, 0.024044, 0.111925, -0.041955, 0.343843, 0.050117, -0.106513, -0.060777, 0.327813, 0.26, -0.3, -0.52)
@@ -45,21 +63,27 @@ mesh = ExtResource("2_box")
 
 [node name="LabelTop" type="Label3D" parent="Camera3D/HeldBox/BoxMesh" unique_id=995502271]
 transform = Transform3D(2.471597, 0, 0, 0, -1.080369e-07, 2.547543, 0, -2.471597, -1.113566e-07, -1, 2.100695, -1)
-pixel_size = 0.003
+pixel_size = 0.0024
+shaded = true
 double_sided = false
-modulate = Color(0.1, 0.1, 0.1, 1)
-outline_modulate = Color(1, 1, 1, 0.95)
-font_size = 44
+modulate = Color(0.11, 0.07, 0.04, 0.94)
+outline_modulate = Color(0.92, 0.82, 0.68, 0.55)
+font_size = 42
+outline_size = 6
+uppercase = true
 autowrap_mode = 2
 width = 240.0
 
 [node name="LabelBack" type="Label3D" parent="Camera3D/HeldBox/BoxMesh" unique_id=995502272]
 transform = Transform3D(2.471597, 0, 0, 0, 2.547543, 0, 0, 0, 2.471597, -1, 1.158105, 0.038071)
-pixel_size = 0.003
+pixel_size = 0.0024
+shaded = true
 double_sided = false
-modulate = Color(0.1, 0.1, 0.1, 1)
-outline_modulate = Color(1, 1, 1, 0.95)
-font_size = 44
+modulate = Color(0.11, 0.07, 0.04, 0.94)
+outline_modulate = Color(0.92, 0.82, 0.68, 0.55)
+font_size = 42
+outline_size = 6
+uppercase = true
 autowrap_mode = 2
 width = 240.0
 

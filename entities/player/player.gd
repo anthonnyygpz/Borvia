@@ -1,10 +1,22 @@
 extends CharacterBody3D
 
-const SPEED = 5.0
-const RUN_SPEED = 7.0
-const JUMP_VELOCITY = 4.5
-const MOUSE_SENSITIVITY = 0.002
-const MAX_PITCH_DEGREES = 80.0
+const SPEED: float = 5.0
+const RUN_SPEED: float = 7.0
+const MOUSE_SENSITIVITY: float = 0.002
+const MAX_PITCH_DEGREES: float = 80.0
+
+const BOB_WALK_FREQ: float = 5.2
+const BOB_RUN_FREQ: float = 7.4
+const BOB_WALK_AMP_Y: float = 0.036
+const BOB_RUN_AMP_Y: float = 0.062
+const BOB_WALK_AMP_X: float = 0.022
+const BOB_RUN_AMP_X: float = 0.04
+const BOB_WALK_ROLL: float = 0.011
+const BOB_RUN_ROLL: float = 0.022
+const STRAFE_TILT: float = 0.016
+const IDLE_BREATH_FREQ: float = 1.6
+const IDLE_BREATH_AMP: float = 0.004
+const BOB_SMOOTH_SPEED: float = 10.0
 
 @onready var camera: Camera3D = $Camera3D
 @onready var flashlight: SpotLight3D = $Camera3D/Flashlight
@@ -28,6 +40,10 @@ var _held_box_default_pos: Vector3 = Vector3(0.26, -0.3, -0.52)
 
 var color_normal: Color = Color.WHITE
 var color_interact: Color = Color.RED
+
+var _camera_base_pos: Vector3 = Vector3.ZERO
+var _bob_time: float = 0.0
+var _idle_time: float = 0.0
 
 
 func play_interact_sound(pitch: float = 1.0) -> void:
@@ -192,6 +208,7 @@ func _clear_interactable() -> void:
 func _ready() -> void:
 	GameSettings.ensure_initialized()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	_camera_base_pos = camera.position
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -223,39 +240,56 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	# Add the gravity.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	# Handle Jump.
-	if Input.is_action_just_pressed("jump") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
+	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+	var direction: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
-	# Get the input direction and handle the deceleration/deceleration.
-	# As good practice, you should replace UI actions with custom gameplay actions.
-	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
-	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-
-	var current_speed := SPEED
-	if Input.is_action_pressed("run"):
-		current_speed = RUN_SPEED
+	var is_running: bool = Input.is_action_pressed("run")
+	var current_speed: float = RUN_SPEED if is_running else SPEED
 
 	if direction:
 		velocity.x = direction.x * current_speed
 		velocity.z = direction.z * current_speed
 	else:
-		velocity.x = move_toward(velocity.x, 0, current_speed)
-		velocity.z = move_toward(velocity.z, 0, current_speed)
+		velocity.x = move_toward(velocity.x, 0.0, current_speed)
+		velocity.z = move_toward(velocity.z, 0.0, current_speed)
 
-	# Audio de pasos
-	if direction and is_on_floor():
+	var is_moving_on_floor: bool = direction.length_squared() > 0.001 and is_on_floor()
+	if is_moving_on_floor:
+		audio_steps.pitch_scale = 1.28 if is_running else 1.0
 		if not audio_steps.playing:
 			audio_steps.play()
 	else:
 		audio_steps.stop()
 
-	# Detener pasos si estamos saltando o cayendo
-	if not is_on_floor():
-		audio_steps.stop()
-
 	move_and_slide()
+	_update_camera_headbob(delta, input_dir, is_running)
+
+
+func _update_camera_headbob(delta: float, input_dir: Vector2, is_running: bool) -> void:
+	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
+	var smooth: float = 1.0 - exp(-BOB_SMOOTH_SPEED * delta)
+
+	var target_pos: Vector3 = _camera_base_pos
+	var target_roll: float = -input_dir.x * STRAFE_TILT
+
+	if is_on_floor() and horiz_speed > 0.2:
+		var speed_factor: float = clampf(horiz_speed / SPEED, 0.0, 1.4)
+		var freq: float = BOB_RUN_FREQ if is_running else BOB_WALK_FREQ
+		var amp_y: float = BOB_RUN_AMP_Y if is_running else BOB_WALK_AMP_Y
+		var amp_x: float = BOB_RUN_AMP_X if is_running else BOB_WALK_AMP_X
+		var roll_amp: float = BOB_RUN_ROLL if is_running else BOB_WALK_ROLL
+
+		_bob_time += delta * freq
+		var bob_x: float = cos(_bob_time) * amp_x * minf(speed_factor, 1.0)
+		var bob_y: float = -absf(sin(_bob_time)) * amp_y * minf(speed_factor, 1.0)
+		target_pos += Vector3(bob_x, bob_y, 0.0)
+		target_roll += cos(_bob_time) * roll_amp * minf(speed_factor, 1.0)
+	else:
+		_idle_time += delta * IDLE_BREATH_FREQ
+		target_pos.y += sin(_idle_time) * IDLE_BREATH_AMP
+
+	camera.position = camera.position.lerp(target_pos, smooth)
+	camera.rotation.z = lerpf(camera.rotation.z, target_roll, smooth)
