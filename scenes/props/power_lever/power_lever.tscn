@@ -5,58 +5,151 @@
 [ext_resource type="Script" path="res://scenes/props/power_lever/power_lever_interactable.gd" id="3_20niv"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_j7ymq"]
-size = Vector3(0.42, 0.62, 0.16)
+size = Vector3(0.42, 0.62, 0.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7t2rk"]
-albedo_color = Color(0.18, 0.2, 0.22, 1)
-metallic = 0.85
-roughness = 0.35
+[sub_resource type="StandardMaterial3D" id="MatCabinetSteel"]
+albedo_color = Color(0.24, 0.26, 0.27, 1)
+metallic = 0.72
+roughness = 0.48
 
-[sub_resource type="BoxMesh" id="BoxMesh_abm63"]
-size = Vector3(0.4, 0.58, 0.12)
+[sub_resource type="StandardMaterial3D" id="MatDarkTrim"]
+albedo_color = Color(0.11, 0.12, 0.13, 1)
+metallic = 0.65
+roughness = 0.55
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ycivb"]
-albedo_color = Color(0.1, 0.11, 0.12, 1)
-metallic = 0.5
-roughness = 0.6
+[sub_resource type="StandardMaterial3D" id="MatConduitGalv"]
+albedo_color = Color(0.46, 0.48, 0.5, 1)
+metallic = 0.82
+roughness = 0.36
 
-[sub_resource type="BoxMesh" id="BoxMesh_go7sj"]
-size = Vector3(0.34, 0.5, 0.015)
+[sub_resource type="StandardMaterial3D" id="MatSlotInterior"]
+albedo_color = Color(0.025, 0.025, 0.03, 1)
+roughness = 0.92
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mrosq"]
-albedo_color = Color(0.03, 0.03, 0.03, 1)
-roughness = 0.9
+[sub_resource type="StandardMaterial3D" id="MatHazardYellow"]
+albedo_color = Color(0.86, 0.68, 0.08, 1)
+metallic = 0.15
+roughness = 0.52
 
-[sub_resource type="BoxMesh" id="BoxMesh_d3it4"]
-size = Vector3(0.045, 0.22, 0.01)
+[sub_resource type="StandardMaterial3D" id="MatChromeSteel"]
+albedo_color = Color(0.76, 0.78, 0.8, 1)
+metallic = 0.92
+roughness = 0.22
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4np63"]
+[sub_resource type="StandardMaterial3D" id="MatRubberGrip"]
+albedo_color = Color(0.68, 0.09, 0.08, 1)
+metallic = 0.05
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="MatRubberCap"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatLedDefault"]
 albedo_color = Color(0.15, 0.95, 0.25, 1)
+roughness = 0.18
 emission_enabled = true
 emission = Color(0.15, 0.95, 0.25, 1)
-emission_energy_multiplier = 1.2
+emission_energy_multiplier = 1.4
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_ffvgk"]
-top_radius = 0.02
-bottom_radius = 0.02
-height = 0.015
+[sub_resource type="BoxMesh" id="MeshCabinetBody"]
+size = Vector3(0.38, 0.56, 0.13)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_de27k"]
-albedo_color = Color(0.75, 0.75, 0.75, 1)
-metallic = 0.95
-roughness = 0.2
+[sub_resource type="BoxMesh" id="MeshMountTab"]
+size = Vector3(0.3, 0.045, 0.012)
 
-[sub_resource type="BoxMesh" id="BoxMesh_iowgf"]
-size = Vector3(0.016, 0.16, 0.016)
+[sub_resource type="CylinderMesh" id="MeshBolt"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.014
+radial_segments = 6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4o4df"]
-albedo_color = Color(0.85, 0.12, 0.12, 1)
-roughness = 0.4
+[sub_resource type="BoxMesh" id="MeshBezelH"]
+size = Vector3(0.395, 0.022, 0.022)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_j4kn1"]
-top_radius = 0.02
-bottom_radius = 0.02
-height = 0.05
+[sub_resource type="BoxMesh" id="MeshBezelV"]
+size = Vector3(0.022, 0.575, 0.022)
+
+[sub_resource type="BoxMesh" id="MeshPanelFace"]
+size = Vector3(0.34, 0.52, 0.012)
+
+[sub_resource type="CylinderMesh" id="MeshHinge"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.055
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="MeshDoorLatch"]
+size = Vector3(0.024, 0.07, 0.032)
+
+[sub_resource type="CylinderMesh" id="MeshConduitTop"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 1.55
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="MeshConduitBottom"]
+top_radius = 0.016
+bottom_radius = 0.016
+height = 0.45
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="MeshConduitNut"]
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.026
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="MeshPipeClamp"]
+size = Vector3(0.085, 0.024, 0.042)
+
+[sub_resource type="BoxMesh" id="MeshHazardPlate"]
+size = Vector3(0.28, 0.085, 0.006)
+
+[sub_resource type="BoxMesh" id="MeshHazardStripe"]
+size = Vector3(0.282, 0.012, 0.007)
+
+[sub_resource type="BoxMesh" id="MeshSlotBezel"]
+size = Vector3(0.075, 0.245, 0.014)
+
+[sub_resource type="BoxMesh" id="MeshSlotCutout"]
+size = Vector3(0.044, 0.21, 0.016)
+
+[sub_resource type="CylinderMesh" id="MeshLedBezel"]
+top_radius = 0.026
+bottom_radius = 0.03
+height = 0.016
+radial_segments = 14
+
+[sub_resource type="SphereMesh" id="MeshLedDome"]
+radius = 0.018
+height = 0.028
+radial_segments = 14
+rings = 8
+
+[sub_resource type="CylinderMesh" id="MeshLeverHub"]
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.042
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="MeshLeverArm"]
+size = Vector3(0.012, 0.165, 0.016)
+
+[sub_resource type="BoxMesh" id="MeshLeverCrossbar"]
+size = Vector3(0.056, 0.016, 0.018)
+
+[sub_resource type="CylinderMesh" id="MeshLeverGrip"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.115
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="MeshGripCap"]
+top_radius = 0.021
+bottom_radius = 0.021
+height = 0.012
+radial_segments = 14
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_38q12"]
 size = Vector3(1.4, 1.4, 1.4)
@@ -65,74 +158,248 @@ size = Vector3(1.4, 1.4, 1.4)
 script = ExtResource("1_e1r4v")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=649002024]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.09)
 shape = SubResource("BoxShape3D_j7ymq")
 
 [node name="PanelBase" type="MeshInstance3D" parent="." unique_id=1379744934]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
-material_override = SubResource("StandardMaterial3D_7t2rk")
-mesh = SubResource("BoxMesh_abm63")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.065)
+material_override = SubResource("MatCabinetSteel")
+mesh = SubResource("MeshCabinetBody")
+
+[node name="MountTabTop" type="MeshInstance3D" parent="." unique_id=1379744935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.302, 0.008)
+material_override = SubResource("MatConduitGalv")
+mesh = SubResource("MeshMountTab")
+
+[node name="MountTabBottom" type="MeshInstance3D" parent="." unique_id=1379744936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.302, 0.008)
+material_override = SubResource("MatConduitGalv")
+mesh = SubResource("MeshMountTab")
+
+[node name="BoltTL" type="MeshInstance3D" parent="." unique_id=1379744937]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.115, 0.302, 0.016)
+material_override = SubResource("MatChromeSteel")
+mesh = SubResource("MeshBolt")
+
+[node name="BoltTR" type="MeshInstance3D" parent="." unique_id=1379744938]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.115, 0.302, 0.016)
+material_override = SubResource("MatChromeSteel")
+mesh = SubResource("MeshBolt")
+
+[node name="BoltBL" type="MeshInstance3D" parent="." unique_id=1379744939]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.115, -0.302, 0.016)
+material_override = SubResource("MatChromeSteel")
+mesh = SubResource("MeshBolt")
+
+[node name="BoltBR" type="MeshInstance3D" parent="." unique_id=1379744940]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.115, -0.302, 0.016)
+material_override = SubResource("MatChromeSteel")
+mesh = SubResource("MeshBolt")
+
+[node name="BezelTop" type="MeshInstance3D" parent="." unique_id=1379744941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.278, 0.132)
+material_override = SubResource("MatCabinetSteel")
+mesh = SubResource("MeshBezelH")
+
+[node name="BezelBottom" type="MeshInstance3D" parent="." unique_id=1379744942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.278, 0.132)
+material_override = SubResource("MatCabinetSteel")
+mesh = SubResource("MeshBezelH")
+
+[node name="BezelLeft" type="MeshInstance3D" parent="." unique_id=1379744943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.186, 0, 0.132)
+material_override = SubResource("MatCabinetSteel")
+mesh = SubResource("MeshBezelV")
+
+[node name="BezelRight" type="MeshInstance3D" parent="." unique_id=1379744944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.186, 0, 0.132)
+material_override = SubResource("MatCabinetSteel")
+mesh = SubResource("MeshBezelV")
 
 [node name="PanelFace" type="MeshInstance3D" parent="." unique_id=1534430757]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.125)
-material_override = SubResource("StandardMaterial3D_ycivb")
-mesh = SubResource("BoxMesh_go7sj")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.128)
+material_override = SubResource("MatDarkTrim")
+mesh = SubResource("MeshPanelFace")
 
-[node name="LeverSlot" type="MeshInstance3D" parent="." unique_id=1010276960]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, -0.06, 0.134)
-material_override = SubResource("StandardMaterial3D_mrosq")
-mesh = SubResource("BoxMesh_d3it4")
+[node name="HingeTop" type="MeshInstance3D" parent="." unique_id=1534430758]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.198, 0.18, 0.125)
+material_override = SubResource("MatConduitGalv")
+mesh = SubResource("MeshHinge")
+
+[node name="HingeBottom" type="MeshInstance3D" parent="." unique_id=1534430759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.198, -0.18, 0.125)
+material_override = SubResource("MatConduitGalv")
+mesh = SubResource("MeshHinge")
+
+[node name="DoorLatch" type="MeshInstance3D" parent="." unique_id=1534430760]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.198, 0, 0.125)
+material_override = SubResource("MatChromeSteel")
+mesh = SubResource("MeshDoorLatch")
+
+[node name="ConduitTop" type="MeshInstance3D" parent="." unique_id=1534430761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 1.05, 0.055)
+material_override = SubResource("MatConduitGalv")
+mesh = SubResource("MeshConduitTop")
+
+[node name="ConduitTop2" type="MeshInstance3D" parent="." unique_id=1534430762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 1.05, 0.055)
+material_override = SubResource("MatConduitGalv")
+mesh = SubResource("MeshConduitTop")
+
+[node name="ConduitNutTop" type="MeshInstance3D" parent="." unique_id=1534430763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 0.292, 0.055)
+material_override = SubResource("MatChromeSteel")
+mesh = SubResource("MeshConduitNut")
+
+[node name="ConduitNutTop2" type="MeshInstance3D" parent="." unique_id=1534430764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 0.292, 0.055)
+material_override = SubResource("MatChromeSteel")
+mesh = SubResource("MeshConduitNut")
+
+[node name="ConduitClamp" type="MeshInstance3D" parent="." unique_id=1534430765]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 0.92, 0.04)
+material_override = SubResource("MatDarkTrim")
+mesh = SubResource("MeshPipeClamp")
+
+[node name="ConduitClamp2" type="MeshInstance3D" parent="." unique_id=1534430766]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 0.92, 0.04)
+material_override = SubResource("MatDarkTrim")
+mesh = SubResource("MeshPipeClamp")
+
+[node name="ConduitBottom" type="MeshInstance3D" parent="." unique_id=1534430767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0.055)
+material_override = SubResource("MatConduitGalv")
+mesh = SubResource("MeshConduitBottom")
+
+[node name="ConduitNutBottom" type="MeshInstance3D" parent="." unique_id=1534430768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.292, 0.055)
+material_override = SubResource("MatChromeSteel")
+mesh = SubResource("MeshConduitNut")
+
+[node name="HazardPlate" type="MeshInstance3D" parent="." unique_id=1534430769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0.136)
+material_override = SubResource("MatHazardYellow")
+mesh = SubResource("MeshHazardPlate")
+
+[node name="HazardStripeTop" type="MeshInstance3D" parent="." unique_id=1534430770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.214, 0.137)
+material_override = SubResource("MatSlotInterior")
+mesh = SubResource("MeshHazardStripe")
+
+[node name="HazardStripeBottom" type="MeshInstance3D" parent="." unique_id=1534430771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.136, 0.137)
+material_override = SubResource("MatSlotInterior")
+mesh = SubResource("MeshHazardStripe")
 
 [node name="WarningLabel" type="Label3D" parent="." unique_id=1498659041]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.138)
-pixel_size = 0.0018
-modulate = Color(1, 0.85, 0.1, 1)
-outline_modulate = Color(0, 0, 0, 0.95)
-text = "⚡ PANEL DE CONTROL ⚡
-120V / 240V"
-font_size = 28
-outline_size = 8
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0.141)
+pixel_size = 0.0014
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_modulate = Color(0.9, 0.72, 0.1, 0.6)
+text = "ALTO VOLTAJE
+INTERRUPTOR GENERAL 240V"
+font_size = 24
+outline_size = 2
 
 [node name="StatusLabel" type="Label3D" parent="." unique_id=48325135]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.138)
-pixel_size = 0.0018
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0.138)
+pixel_size = 0.0015
 modulate = Color(0.2, 0.95, 0.3, 1)
 outline_modulate = Color(0, 0, 0, 0.95)
 text = "ENERGÍA ACTIVA"
-font_size = 24
+font_size = 22
 outline_size = 6
 
+[node name="SlotFrame" type="MeshInstance3D" parent="." unique_id=1010276959]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, -0.075, 0.136)
+material_override = SubResource("MatConduitGalv")
+mesh = SubResource("MeshSlotBezel")
+
+[node name="LeverSlot" type="MeshInstance3D" parent="." unique_id=1010276960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, -0.075, 0.139)
+material_override = SubResource("MatSlotInterior")
+mesh = SubResource("MeshSlotCutout")
+
+[node name="LabelOn" type="Label3D" parent="." unique_id=1010276961]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0.015, 0.138)
+pixel_size = 0.0014
+modulate = Color(0.75, 0.92, 0.78, 0.95)
+outline_modulate = Color(0, 0, 0, 0.9)
+text = "ON"
+font_size = 22
+outline_size = 4
+
+[node name="LabelOff" type="Label3D" parent="." unique_id=1010276962]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, -0.165, 0.138)
+pixel_size = 0.0014
+modulate = Color(0.95, 0.45, 0.45, 0.95)
+outline_modulate = Color(0, 0, 0, 0.9)
+text = "OFF"
+font_size = 22
+outline_size = 4
+
+[node name="LedBezel" type="MeshInstance3D" parent="." unique_id=1999954876]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.085, -0.075, 0.138)
+material_override = SubResource("MatChromeSteel")
+mesh = SubResource("MeshLedBezel")
+
 [node name="StatusLed" type="MeshInstance3D" parent="." unique_id=1999954877]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.08, -0.06, 0.138)
-material_override = SubResource("StandardMaterial3D_4np63")
-mesh = SubResource("CylinderMesh_ffvgk")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.075, 0.145)
+material_override = SubResource("MatLedDefault")
+mesh = SubResource("MeshLedDome")
 
 [node name="LedLight" type="OmniLight3D" parent="." unique_id=1701829085]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, -0.06, 0.22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.075, 0.24)
 light_color = Color(0.15, 0.95, 0.25, 1)
 light_energy = 0.4
-omni_range = 1.6
+omni_range = 1.8
 
 [node name="LeverPivot" type="Node3D" parent="." unique_id=530952500]
-transform = Transform3D(1, 0, 0, 0, 0.7880108, -0.6156615, 0, 0.6156615, 0.7880108, 0.04, -0.06, 0.135)
+transform = Transform3D(1, 0, 0, 0, 0.7431448, -0.6691306, 0, 0.6691306, 0.7431448, 0.055, -0.075, 0.142)
 
-[node name="LeverArm" type="MeshInstance3D" parent="LeverPivot" unique_id=1030798698]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.008)
-material_override = SubResource("StandardMaterial3D_de27k")
-mesh = SubResource("BoxMesh_iowgf")
+[node name="LeverHub" type="MeshInstance3D" parent="LeverPivot" unique_id=1030798697]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("MatDarkTrim")
+mesh = SubResource("MeshLeverHub")
+
+[node name="LeverArmLeft" type="MeshInstance3D" parent="LeverPivot" unique_id=1030798698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.082, 0.012)
+material_override = SubResource("MatChromeSteel")
+mesh = SubResource("MeshLeverArm")
+
+[node name="LeverArmRight" type="MeshInstance3D" parent="LeverPivot" unique_id=1030798699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.082, 0.012)
+material_override = SubResource("MatChromeSteel")
+mesh = SubResource("MeshLeverArm")
+
+[node name="LeverCrossbar" type="MeshInstance3D" parent="LeverPivot" unique_id=1030798700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.014)
+material_override = SubResource("MatDarkTrim")
+mesh = SubResource("MeshLeverCrossbar")
 
 [node name="LeverGrip" type="MeshInstance3D" parent="LeverPivot" unique_id=1985324159]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.155, 0.008)
-material_override = SubResource("StandardMaterial3D_4o4df")
-mesh = SubResource("CylinderMesh_j4kn1")
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.166, 0.026)
+material_override = SubResource("MatRubberGrip")
+mesh = SubResource("MeshLeverGrip")
+
+[node name="GripCapLeft" type="MeshInstance3D" parent="LeverPivot" unique_id=1985324160]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.06, 0.166, 0.026)
+material_override = SubResource("MatRubberCap")
+mesh = SubResource("MeshGripCap")
+
+[node name="GripCapRight" type="MeshInstance3D" parent="LeverPivot" unique_id=1985324161]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.06, 0.166, 0.026)
+material_override = SubResource("MatRubberCap")
+mesh = SubResource("MeshGripCap")
 
 [node name="AudioPlayer" type="AudioStreamPlayer3D" parent="." unique_id=393626450]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.14)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
 stream = ExtResource("2_0d70w")
 max_distance = 25.0
+bus = &"SFX"
 
 [node name="PowerLeverInteractable" type="Area3D" parent="." unique_id=1862991850 node_paths=PackedStringArray("interact_body")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.16)
 script = ExtResource("3_20niv")
 interact_body = NodePath("..")
 

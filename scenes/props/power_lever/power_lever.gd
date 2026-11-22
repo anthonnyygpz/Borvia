@@ -6,9 +6,10 @@ signal power_cut
 
 @export var is_power_on: bool = true
 @export var allow_toggle: bool = false
+@export var lights_container: Node3D
 @export var controlled_lights: Array[LightPanel] = []
-@export var lever_up_angle: float = 38.0
-@export var lever_down_angle: float = -38.0
+@export var lever_up_angle: float = 42.0
+@export var lever_down_angle: float = -42.0
 
 @onready var lever_pivot: Node3D = $LeverPivot
 @onready var status_led: MeshInstance3D = $StatusLed
@@ -26,7 +27,7 @@ func _ready() -> void:
 	if interactable:
 		interactable.show_world_prompt = false
 	_apply_visual_state(false)
-	call_deferred("_sync_controlled_lights")
+	call_deferred("_sync_controlled_lights", false)
 
 
 func toggle_power(player: Node3D = null) -> void:
@@ -94,20 +95,46 @@ func _apply_visual_state(animate: bool) -> void:
 
 	if interactable:
 		if allow_toggle:
-			interactable.prompt_message = "Apagar luz del almacén" if is_power_on else "Encender luz del almacén"
+			interactable.prompt_message = "Apagar luces de la tienda" if is_power_on else "Encender luces de la tienda"
 		else:
 			interactable.prompt_message = "Jalar palanca para encender la luz" if not is_power_on else ""
 
-	_sync_controlled_lights()
+	_sync_controlled_lights(animate)
 
 	if not is_power_on and led_light:
 		_start_pulse_animation()
 
 
-func _sync_controlled_lights() -> void:
+func _collect_target_lights() -> Array[LightPanel]:
+	var panels: Array[LightPanel] = []
 	for panel: LightPanel in controlled_lights:
-		if is_instance_valid(panel):
-			panel.set_forced_off(not is_power_on)
+		if is_instance_valid(panel) and not panels.has(panel):
+			panels.append(panel)
+	if is_instance_valid(lights_container):
+		for child: Node in lights_container.get_children():
+			if child is LightPanel:
+				var lp: LightPanel = child as LightPanel
+				if not panels.has(lp):
+					panels.append(lp)
+	return panels
+
+
+func _sync_controlled_lights(play_effects: bool = true) -> void:
+	var panels: Array[LightPanel] = _collect_target_lights()
+	if not play_effects or not is_power_on:
+		for panel: LightPanel in panels:
+			panel.set_forced_off(not is_power_on, play_effects)
+		return
+
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i: int in range(panels.size()):
+		var panel: LightPanel = panels[i]
+		var delay: float = 0.04 * float(i) + rng.randf_range(0.0, 0.08)
+		get_tree().create_timer(delay).timeout.connect(func() -> void:
+			if is_instance_valid(panel) and is_power_on:
+				panel.set_forced_off(false, true)
+		)
 
 
 func _start_pulse_animation() -> void:

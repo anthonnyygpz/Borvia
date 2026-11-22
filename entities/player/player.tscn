@@ -160,7 +160,6 @@ target_position = Vector3(0, 0, -3)
 
 [node name="Flashlight" type="SpotLight3D" parent="Camera3D" unique_id=294284690 groups=["flashlight"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.14, -0.08)
-visible = false
 light_color = Color(1, 0.96, 0.88, 1)
 light_energy = 5.5
 light_specular = 0.65

@@ -537,11 +537,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.95, 1.166, 1.43)
 [node name="OpenSign" parent="Props" unique_id=1862991854 instance=ExtResource("42_open_sign")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.15, 1.55, 4.86)
 
-[node name="PowerLeverStorage" parent="Props" unique_id=1862991855 node_paths=PackedStringArray("controlled_lights") instance=ExtResource("51_power_lever")]
+[node name="PowerLeverStorage" parent="Props" unique_id=1862991855 node_paths=PackedStringArray("lights_container") instance=ExtResource("51_power_lever")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.26, 1.42, 1.0)
 is_power_on = false
 allow_toggle = true
-controlled_lights = [NodePath("../../Arquitecture/LigthPanels/LigthPanel7")]
+lights_container = NodePath("../../Arquitecture/LigthPanels")
 
 [node name="Player" parent="." unique_id=983806097 instance=ExtResource("10_2cqn6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 600.5, 101.45, 352.4)
