@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://assets/materials/rules_note/rules_note_paper_normal.png" id="4_paper_nrm"]
 [ext_resource type="AudioStream" uid="uid://cdijrloiqbr1" path="res://assets/audio/dialogs/rules_note_01_employee.mp3" id="5_voice_01"]
 [ext_resource type="AudioStream" uid="uid://pj81vxf8vxmt" path="res://assets/audio/dialogs/rules_note_02_employee.mp3" id="6_voice_02"]
+[ext_resource type="AudioStream" uid="uid://blahaftgjjflk" path="res://assets/audio/dialogs/rule_note_03_employee.mp3" id="7_voice_03"]
+[ext_resource type="AudioStream" uid="uid://du51nifww6qge" path="res://assets/audio/dialogs/rule_note_04_employee.mp3" id="8_voice_04"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.32, 0.04, 0.42)
@@ -81,6 +83,7 @@ size = Vector3(0.75, 0.75, 0.75)
 [node name="RulesNote" type="StaticBody3D" unique_id=1640001001]
 script = ExtResource("1_note_script")
 discover_voice_lines = Array[AudioStream]([ExtResource("5_voice_01"), ExtResource("6_voice_02")])
+after_read_voice_lines = Array[AudioStream]([ExtResource("7_voice_03"), ExtResource("8_voice_04")])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1640001002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
