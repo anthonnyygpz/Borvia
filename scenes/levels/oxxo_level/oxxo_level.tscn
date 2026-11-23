@@ -547,9 +547,10 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.95, 1.166, 1.43)
 
 [node name="RulesNote" parent="Props" unique_id=1195584186 node_paths=PackedStringArray("power_lever", "phone_dialogue") instance=ExtResource("61_rules_note")]
-transform = Transform3D(0.92718387, 0, -0.37460658, 0, 1, 0, 0.37460658, 0, 0.92718387, 13.68, 1.166, 1.24)
+transform = Transform3D(0.92718387, 0, -0.37460658, 0, 1, 0, 0.37460658, 0, 0.92718387, -4.05, 1.68, 0.48)
 power_lever = NodePath("../PowerLeverStorage")
 phone_dialogue = NodePath("../../PhoneDialogue")
+fall_offset = Vector3(0.32, -1.668, 0.06)
 drop_sound = ExtResource("63_note_drop")
 
 [node name="OpenSign" parent="Props" unique_id=1862991854 instance=ExtResource("42_open_sign")]
