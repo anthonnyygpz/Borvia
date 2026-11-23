@@ -74,7 +74,8 @@ func _update_controller_badge() -> void:
 	if label_version == null:
 		return
 	if GameSettings.is_using_gamepad:
-		label_version.text = "MANDO CONECTADO  ·  [A / ✕] Seleccionar"
+		var accept_icon: String = GameSettings.get_gamepad_button_label(JOY_BUTTON_A)
+		label_version.text = "%s  ·  [%s] Seleccionar" % [GameSettings.get_gamepad_brand_name(), accept_icon]
 	else:
 		label_version.text = "BORVIA  ·  TURNO 00:00 — 06:00"
 

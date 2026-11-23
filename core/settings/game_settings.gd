@@ -141,18 +141,41 @@ const CONFIGURABLE_GAMEPAD_ACTIONS: Array[Dictionary] = [
 	{"action": "dialogue_skip", "label": "Saltar Diálogo", "default": JOY_BUTTON_B},
 ]
 
-const GAMEPAD_BUTTON_LABELS: Dictionary = {
-	JOY_BUTTON_A: "A / ✕",
-	JOY_BUTTON_B: "B / ○",
-	JOY_BUTTON_X: "X / □",
-	JOY_BUTTON_Y: "Y / △",
-	JOY_BUTTON_BACK: "Select / View",
-	JOY_BUTTON_GUIDE: "Home",
-	JOY_BUTTON_START: "Start / Options",
+enum GamepadBrand {
+	XBOX,
+	PLAYSTATION,
+}
+
+const XBOX_BUTTON_LABELS: Dictionary = {
+	JOY_BUTTON_A: "A",
+	JOY_BUTTON_B: "B",
+	JOY_BUTTON_X: "X",
+	JOY_BUTTON_Y: "Y",
+	JOY_BUTTON_BACK: "View",
+	JOY_BUTTON_GUIDE: "Xbox",
+	JOY_BUTTON_START: "Menu",
+	JOY_BUTTON_LEFT_STICK: "LS",
+	JOY_BUTTON_RIGHT_STICK: "RS",
+	JOY_BUTTON_LEFT_SHOULDER: "LB",
+	JOY_BUTTON_RIGHT_SHOULDER: "RB",
+	JOY_BUTTON_DPAD_UP: "D-Pad ↑",
+	JOY_BUTTON_DPAD_DOWN: "D-Pad ↓",
+	JOY_BUTTON_DPAD_LEFT: "D-Pad ←",
+	JOY_BUTTON_DPAD_RIGHT: "D-Pad →",
+}
+
+const PS_BUTTON_LABELS: Dictionary = {
+	JOY_BUTTON_A: "✕",
+	JOY_BUTTON_B: "○",
+	JOY_BUTTON_X: "□",
+	JOY_BUTTON_Y: "△",
+	JOY_BUTTON_BACK: "Share",
+	JOY_BUTTON_GUIDE: "PS",
+	JOY_BUTTON_START: "Options",
 	JOY_BUTTON_LEFT_STICK: "L3",
 	JOY_BUTTON_RIGHT_STICK: "R3",
-	JOY_BUTTON_LEFT_SHOULDER: "LB / L1",
-	JOY_BUTTON_RIGHT_SHOULDER: "RB / R1",
+	JOY_BUTTON_LEFT_SHOULDER: "L1",
+	JOY_BUTTON_RIGHT_SHOULDER: "R1",
 	JOY_BUTTON_DPAD_UP: "D-Pad ↑",
 	JOY_BUTTON_DPAD_DOWN: "D-Pad ↓",
 	JOY_BUTTON_DPAD_LEFT: "D-Pad ←",
@@ -182,6 +205,7 @@ static var mouse_sensitivity: float = 0.002
 static var gamepad_sensitivity: float = 2.4
 static var invert_y: bool = false
 static var is_using_gamepad: bool = false
+static var gamepad_brand: GamepadBrand = GamepadBrand.XBOX
 
 static var _is_initialized: bool = false
 
@@ -190,7 +214,10 @@ static func ensure_initialized() -> void:
 	if _is_initialized:
 		return
 	_is_initialized = true
-	is_using_gamepad = not Input.get_connected_joypads().is_empty()
+	var pads: Array[int] = Input.get_connected_joypads()
+	is_using_gamepad = not pads.is_empty()
+	if not pads.is_empty():
+		gamepad_brand = _detect_brand_for_device(pads[0])
 	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
 		Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_ensure_custom_actions()
@@ -198,24 +225,63 @@ static func ensure_initialized() -> void:
 	apply_all()
 
 
-static func _on_joy_connection_changed(_device: int, connected: bool) -> void:
+static func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	if connected:
 		is_using_gamepad = true
+		gamepad_brand = _detect_brand_for_device(device)
 	else:
-		is_using_gamepad = not Input.get_connected_joypads().is_empty()
+		var pads: Array[int] = Input.get_connected_joypads()
+		is_using_gamepad = not pads.is_empty()
+		if not pads.is_empty():
+			gamepad_brand = _detect_brand_for_device(pads[0])
+
+
+static func _detect_brand_for_device(device: int) -> GamepadBrand:
+	var joy_name: String = Input.get_joy_name(device).to_lower()
+	if (
+		joy_name.contains("playstation")
+		or joy_name.contains("dualshock")
+		or joy_name.contains("dualsense")
+		or joy_name.contains("sony")
+		or joy_name.contains("ps3")
+		or joy_name.contains("ps4")
+		or joy_name.contains("ps5")
+		or joy_name.contains("wireless controller")
+	):
+		return GamepadBrand.PLAYSTATION
+	var info: Dictionary = Input.get_joy_info(device)
+	if int(info.get("vendor_id", 0)) == 0x054c:
+		return GamepadBrand.PLAYSTATION
+	return GamepadBrand.XBOX
 
 
 static func update_input_device(event: InputEvent) -> bool:
-	var prev: bool = is_using_gamepad
+	var prev_gp: bool = is_using_gamepad
+	var prev_brand: GamepadBrand = gamepad_brand
 	if event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
 		is_using_gamepad = true
+		gamepad_brand = _detect_brand_for_device(event.device)
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.35:
 		is_using_gamepad = true
+		gamepad_brand = _detect_brand_for_device(event.device)
 	elif event is InputEventKey and (event as InputEventKey).pressed:
 		is_using_gamepad = false
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		is_using_gamepad = false
-	return is_using_gamepad != prev
+	return is_using_gamepad != prev_gp or gamepad_brand != prev_brand
+
+
+static func get_gamepad_button_label(button: JoyButton) -> String:
+	var table: Dictionary = PS_BUTTON_LABELS if gamepad_brand == GamepadBrand.PLAYSTATION else XBOX_BUTTON_LABELS
+	return String(table.get(button, "Botón " + str(int(button))))
+
+
+static func get_trigger_pair_label() -> String:
+	return "L2 / R2" if gamepad_brand == GamepadBrand.PLAYSTATION else "LT / RT"
+
+
+static func get_gamepad_brand_name() -> String:
+	return "MANDO PLAYSTATION" if gamepad_brand == GamepadBrand.PLAYSTATION else "MANDO XBOX"
 
 
 static func get_prompt_label(action_name: String) -> String:
@@ -480,7 +546,7 @@ static func get_action_gamepad_name(action_name: String) -> String:
 	for ev: InputEvent in InputMap.action_get_events(action_name):
 		if ev is InputEventJoypadButton:
 			var btn_idx: JoyButton = (ev as InputEventJoypadButton).button_index
-			return String(GAMEPAD_BUTTON_LABELS.get(btn_idx, "Botón " + str(int(btn_idx))))
+			return get_gamepad_button_label(btn_idx)
 	return "Sin asignar"
 
 
