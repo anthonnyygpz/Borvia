@@ -17,6 +17,7 @@ const WHISPER_LINES: Array[String] = [
 @onready var rec_dot: ColorRect = $CornerOverlay/VBoxCorners/TopBar/RecRow/RecDot
 @onready var label_cam_time: Label = $CornerOverlay/VBoxCorners/TopBar/LabelCamTime
 @onready var label_whisper: Label = $CornerOverlay/VBoxCorners/BottomBar/LabelWhisper
+@onready var label_version: Label = $CornerOverlay/VBoxCorners/BottomBar/LabelVersion
 @onready var overlay_shader: ColorRect = $OverlayShader
 @onready var settings_menu: SettingsMenu = get_node_or_null("SettingsMenu")
 
@@ -29,6 +30,7 @@ var _glitch_strength: float = 0.0
 func _ready() -> void:
 	_rng.randomize()
 	GameSettings.ensure_initialized()
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 	UISoundHelper.bind_buttons(btn_container, sfx_navigation, sfx_click)
 
@@ -42,11 +44,39 @@ func _ready() -> void:
 		label_whisper.text = WHISPER_LINES[_rng.randi() % WHISPER_LINES.size()]
 
 	_play_intro_fade()
+	_update_controller_badge()
+	_focus_first_button.call_deferred()
 
+
+func _input(event: InputEvent) -> void:
+	if GameSettings.update_input_device(event):
+		_update_controller_badge()
+	if settings_menu and settings_menu.visible:
+		return
+	var is_gamepad_nav: bool = (
+		(event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed)
+		or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.4)
+	)
+	if is_gamepad_nav and get_viewport().gui_get_focus_owner() == null:
+		_focus_first_button()
+
+
+func _focus_first_button() -> void:
+	if btn_container == null:
+		return
 	for node: Node in btn_container.get_children():
 		if node is Button:
 			(node as Button).grab_focus()
-			break
+			return
+
+
+func _update_controller_badge() -> void:
+	if label_version == null:
+		return
+	if GameSettings.is_using_gamepad:
+		label_version.text = "MANDO CONECTADO  ·  [A / ✕] Seleccionar"
+	else:
+		label_version.text = "BORVIA  ·  TURNO 00:00 — 06:00"
 
 
 func _process(delta: float) -> void:

@@ -181,6 +181,7 @@ static var sfx_volume: float = 0.8
 static var mouse_sensitivity: float = 0.002
 static var gamepad_sensitivity: float = 2.4
 static var invert_y: bool = false
+static var is_using_gamepad: bool = false
 
 static var _is_initialized: bool = false
 
@@ -189,9 +190,38 @@ static func ensure_initialized() -> void:
 	if _is_initialized:
 		return
 	_is_initialized = true
+	is_using_gamepad = not Input.get_connected_joypads().is_empty()
+	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
+		Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_ensure_custom_actions()
 	load_settings()
 	apply_all()
+
+
+static func _on_joy_connection_changed(_device: int, connected: bool) -> void:
+	if connected:
+		is_using_gamepad = true
+	else:
+		is_using_gamepad = not Input.get_connected_joypads().is_empty()
+
+
+static func update_input_device(event: InputEvent) -> bool:
+	var prev: bool = is_using_gamepad
+	if event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
+		is_using_gamepad = true
+	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.35:
+		is_using_gamepad = true
+	elif event is InputEventKey and (event as InputEventKey).pressed:
+		is_using_gamepad = false
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		is_using_gamepad = false
+	return is_using_gamepad != prev
+
+
+static func get_prompt_label(action_name: String) -> String:
+	if is_using_gamepad:
+		return get_action_gamepad_name(action_name)
+	return get_action_key_name(action_name)
 
 
 static func _ensure_custom_actions() -> void:
@@ -217,12 +247,31 @@ static func _ensure_custom_actions() -> void:
 	_ensure_joy_axis("move_backward", JOY_AXIS_LEFT_Y, 1.0)
 	_ensure_joy_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
 	_ensure_joy_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
+	_ensure_joy_axis("ui_up", JOY_AXIS_LEFT_Y, -1.0)
+	_ensure_joy_axis("ui_down", JOY_AXIS_LEFT_Y, 1.0)
+	_ensure_joy_axis("ui_left", JOY_AXIS_LEFT_X, -1.0)
+	_ensure_joy_axis("ui_right", JOY_AXIS_LEFT_X, 1.0)
+	_ensure_specific_joy_button("ui_up", JOY_BUTTON_DPAD_UP)
+	_ensure_specific_joy_button("ui_down", JOY_BUTTON_DPAD_DOWN)
+	_ensure_specific_joy_button("ui_left", JOY_BUTTON_DPAD_LEFT)
+	_ensure_specific_joy_button("ui_right", JOY_BUTTON_DPAD_RIGHT)
+	_ensure_specific_joy_button("ui_accept", JOY_BUTTON_A)
+	_ensure_specific_joy_button("ui_cancel", JOY_BUTTON_B)
 
 	for item: Dictionary in CONFIGURABLE_GAMEPAD_ACTIONS:
 		var act: String = String(item["action"])
 		var def_btn: JoyButton = item["default"] as JoyButton
 		if not _action_has_joy_button(act):
 			_add_joy_button(act, def_btn)
+
+
+static func _ensure_specific_joy_button(action_name: String, button: JoyButton) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	for ev: InputEvent in InputMap.action_get_events(action_name):
+		if ev is InputEventJoypadButton and (ev as InputEventJoypadButton).button_index == button:
+			return
+	_add_joy_button(action_name, button)
 
 
 static func _ensure_joy_axis(action_name: String, axis: JoyAxis, axis_value: float) -> void:
