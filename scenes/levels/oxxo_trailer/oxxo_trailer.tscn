@@ -63,6 +63,12 @@
 [ext_resource type="PackedScene" path="res://scenes/props/rules_note/rules_note.tscn" id="61_rules_note"]
 [ext_resource type="PackedScene" path="res://scenes/ui/horror_hud/horror_hud.tscn" id="62_horror_hud"]
 [ext_resource type="AudioStream" path="res://assets/audio/picking_up_one_paper.wav" id="63_note_drop"]
+[ext_resource type="Script" path="res://scenes/levels/oxxo_trailer/trailer_director.gd" id="64_trailer_dir"]
+[ext_resource type="FontFile" uid="uid://di6ejxo8m4nmi" path="res://assets/fonts/Cinzel-Regular.ttf" id="65_cinzel"]
+[ext_resource type="FontFile" uid="uid://dno3qqoywvc2q" path="res://assets/fonts/CrimsonText-Regular.ttf" id="66_crimson"]
+[ext_resource type="AudioStream" path="res://assets/audio/lights_flicker.wav" id="67_flicker"]
+[ext_resource type="AudioStream" path="res://assets/audio/jumpscare.wav" id="68_jumpscare"]
+[ext_resource type="AudioStream" path="res://assets/audio/interior_door_close.wav" id="69_door_slam"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2y1c"]
 albedo_color = Color(0.12, 0.12, 0.12, 1)
@@ -184,6 +190,14 @@ tonemap_white = 6.0
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_q7ull"]
 
 [node name="OxxoTrailer" type="Node3D" unique_id=1416156576]
+script = ExtResource("64_trailer_dir")
+font_title = ExtResource("65_cinzel")
+font_subtitle = ExtResource("66_crimson")
+sfx_ambient = ExtResource("7_u2y1c")
+sfx_whispers = ExtResource("47_7kl7k")
+sfx_flicker = ExtResource("67_flicker")
+sfx_jumpscare = ExtResource("68_jumpscare")
+sfx_door_slam = ExtResource("69_door_slam")
 
 [node name="Arquitecture" type="Node3D" parent="." unique_id=1168447308]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 590, 101.45, 348)
@@ -678,6 +692,10 @@ transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, 602.0, 120.0, 392.0)
 mountain_watch_mode = true
 mountain_eye_scale = 1.65
 mountain_eye_energy = 5.8
+
+[node name="TrailerNahual" parent="." unique_id=1910622462 instance=ExtResource("56_shadow_entity")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 597.5, 101.45, 346.4)
+visible = false
 
 [node name="StoreRulesEvents" type="Node" parent="." unique_id=1910622461 node_paths=PackedStringArray("pos_terminal", "coffee_machine", "microwave", "buyer", "phone_dialogue")]
 script = ExtResource("57_store_rules")
