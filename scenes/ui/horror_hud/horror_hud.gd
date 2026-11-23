@@ -1,6 +1,8 @@
 class_name HorrorHUD
 extends CanvasLayer
 
+signal rules_closed
+
 @export var rule_card_scene: PackedScene
 
 @onready var color_rect_vignette: ColorRect = $ColorRectVignette
@@ -179,6 +181,7 @@ func close_rules_modal() -> void:
 		audio_ui_click.play()
 	if not get_tree().paused and not is_game_over:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	rules_closed.emit()
 
 
 func show_game_over(reason: String) -> void:
