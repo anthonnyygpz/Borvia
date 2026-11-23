@@ -62,7 +62,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_01_manager.mp3" id="60_fake_voice"]
 [ext_resource type="PackedScene" path="res://scenes/props/rules_note/rules_note.tscn" id="61_rules_note"]
 [ext_resource type="PackedScene" path="res://scenes/ui/horror_hud/horror_hud.tscn" id="62_horror_hud"]
-[ext_resource type="AudioStream" path="res://assets/audio/picking_up_one_paper.wav" id="63_note_drop"]
+[ext_resource type="AudioStream" path="res://assets/audio/paper_falling.wav" id="63_note_drop"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2y1c"]
 albedo_color = Color(0.12, 0.12, 0.12, 1)
