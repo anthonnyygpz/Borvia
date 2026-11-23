@@ -97,7 +97,12 @@ func _input(event: InputEvent) -> void:
 func _update_pause_hint() -> void:
 	if label_hint == null:
 		return
-	label_hint.text = "[Start / B] Reanudar turno" if GameSettings.is_using_gamepad else "[ESC] Reanudar turno"
+	if GameSettings.is_using_gamepad:
+		var start_icon: String = GameSettings.get_gamepad_button_label(JOY_BUTTON_START)
+		var back_icon: String = GameSettings.get_gamepad_button_label(JOY_BUTTON_B)
+		label_hint.text = "[%s / %s] Reanudar turno" % [start_icon, back_icon]
+	else:
+		label_hint.text = "[ESC] Reanudar turno"
 
 
 func _unhandled_input(event: InputEvent) -> void:

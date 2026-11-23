@@ -303,7 +303,8 @@ func _update_held_box_ui() -> void:
 			var lower_btn: String = GameSettings.get_prompt_label("check_watch")
 			if _inspect_focus == InspectFocus.SHEET:
 				if use_gp:
-					held_box_label.text = "[LT / RT: Zoom]   [Stick Der: Subir-Bajar hoja]   [%s: Alejar]   [%s: Bajar]" % [sheet_btn, lower_btn]
+					var triggers: String = GameSettings.get_trigger_pair_label()
+					held_box_label.text = "[%s: Zoom]   [Stick Der: Subir-Bajar hoja]   [%s: Alejar]   [%s: Bajar]" % [triggers, sheet_btn, lower_btn]
 				else:
 					held_box_label.text = "[Rueda: Zoom]   [Mouse / W-S: Subir-Bajar hoja]   [Clic Der: Alejar]   [%s: Bajar]" % lower_btn
 			elif has_rules_note:
