@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+signal rules_note_lowered
+
 const SPEED: float = 2.2
 const RUN_SPEED: float = 4.2
 const ACCELERATION: float = 10.0
@@ -41,6 +43,7 @@ const STEP_MIN_PITCH_DELTA: float = 0.03
 @export var sfx_chips_place: AudioStream
 @export var sfx_coffee_pickup: AudioStream
 @export var sfx_coffee_sip: AudioStream
+@export var sfx_paper_pickup: AudioStream
 
 @onready var camera: Camera3D = $Camera3D
 @onready var flashlight: SpotLight3D = $Camera3D/Flashlight
@@ -56,6 +59,10 @@ const STEP_MIN_PITCH_DELTA: float = 0.03
 @onready var held_box_node: Node3D = get_node_or_null("Camera3D/HeldBox")
 @onready var held_coffee_node: Node3D = get_node_or_null("Camera3D/HeldCoffee")
 @onready var held_coffee_steam: GPUParticles3D = get_node_or_null("Camera3D/HeldCoffee/CoffeeSteam")
+@onready var watch_rig: Node3D = get_node_or_null("Camera3D/WatchRig")
+@onready var watch_time_label: Label3D = get_node_or_null("Camera3D/WatchRig/WatchCase/WatchTimeLabel")
+@onready var held_rules_sheet: Node3D = get_node_or_null("Camera3D/HeldRulesSheet")
+@onready var sheet_body_3d: Label3D = get_node_or_null("Camera3D/HeldRulesSheet/SheetBody3D")
 @onready var held_box_label_top: Label3D = get_node_or_null("Camera3D/HeldBox/BoxMesh/LabelTop")
 @onready var held_box_label_back: Label3D = get_node_or_null("Camera3D/HeldBox/BoxMesh/LabelBack")
 @onready var audio_interact: AudioStreamPlayer3D = get_node_or_null("AudioPlayerInteract")
@@ -99,6 +106,12 @@ var _last_step_pitch: float = 1.0
 var _step_alt_sign: float = 1.0
 var _default_interact_stream: AudioStream = null
 var _sfx_rng := RandomNumberGenerator.new()
+var has_rules_note: bool = false
+var _checking_watch: bool = false
+var _watch_up_pos: Vector3 = Vector3(-0.18, -0.14, -0.33)
+var _sheet_up_pos: Vector3 = Vector3(0.16, -0.03, -0.36)
+var _watch_tween: Tween = null
+var _shift_minutes: float = 0.0
 
 
 func play_interact_sound(pitch: float = 1.0) -> void:
@@ -421,6 +434,83 @@ func _ready() -> void:
 		held_coffee_node.visible = false
 	if held_coffee_steam:
 		held_coffee_steam.emitting = false
+	if watch_rig:
+		_watch_up_pos = watch_rig.position
+		watch_rig.visible = false
+	if held_rules_sheet:
+		_sheet_up_pos = held_rules_sheet.position
+		held_rules_sheet.visible = false
+	_populate_rules_sheet()
+	_update_watch_clock_label()
+
+
+func pickup_rules_note() -> void:
+	has_rules_note = true
+	_populate_rules_sheet()
+	_set_checking_watch(true)
+
+
+func _populate_rules_sheet() -> void:
+	if sheet_body_3d == null:
+		return
+	var lines: PackedStringArray = PackedStringArray()
+	for rule: Dictionary in HorrorRulesData.get_rules():
+		var title: String = String(rule.get("title", ""))
+		var desc: String = String(rule.get("description", ""))
+		lines.append(title + "\n" + desc)
+	sheet_body_3d.text = "\n\n".join(lines)
+
+
+func _set_checking_watch(active: bool) -> void:
+	if _checking_watch == active:
+		return
+	_checking_watch = active
+	if _watch_tween and _watch_tween.is_valid():
+		_watch_tween.kill()
+
+	var watch_down_pos: Vector3 = _watch_up_pos + Vector3(-0.08, -0.34, 0.08)
+	var sheet_down_pos: Vector3 = _sheet_up_pos + Vector3(0.1, -0.38, 0.08)
+
+	if active:
+		_update_watch_clock_label()
+		if has_rules_note and audio_interact and sfx_paper_pickup:
+			audio_interact.stream = sfx_paper_pickup
+			audio_interact.pitch_scale = _sfx_rng.randf_range(0.95, 1.05)
+			audio_interact.play()
+		_watch_tween = create_tween().set_parallel(true)
+		if watch_rig:
+			watch_rig.visible = true
+			watch_rig.position = watch_down_pos
+			_watch_tween.tween_property(watch_rig, "position", _watch_up_pos, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if held_rules_sheet and has_rules_note:
+			held_rules_sheet.visible = true
+			held_rules_sheet.position = sheet_down_pos
+			_watch_tween.tween_property(held_rules_sheet, "position", _sheet_up_pos, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		_watch_tween = create_tween().set_parallel(true)
+		if watch_rig and watch_rig.visible:
+			_watch_tween.tween_property(watch_rig, "position", watch_down_pos, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		if held_rules_sheet and held_rules_sheet.visible:
+			_watch_tween.tween_property(held_rules_sheet, "position", sheet_down_pos, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_watch_tween.chain().tween_callback(func() -> void:
+			if not _checking_watch:
+				if watch_rig:
+					watch_rig.visible = false
+				if held_rules_sheet:
+					held_rules_sheet.visible = false
+				if has_rules_note:
+					rules_note_lowered.emit()
+		)
+
+
+func _update_watch_clock_label() -> void:
+	if watch_time_label == null:
+		return
+	var total_mins: int = int(_shift_minutes) % 360
+	var hour_24: int = int(floor(float(total_mins) / 60.0))
+	var display_hour: int = 12 if hour_24 == 0 else hour_24
+	var minute: int = total_mins % 60
+	watch_time_label.text = "%02d:%02d AM" % [display_hour, minute]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -432,6 +522,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if audio_flashlight:
 			audio_flashlight.pitch_scale = 1.05 if flashlight.visible else 0.92
 			audio_flashlight.play()
+
+	if event is InputEventKey:
+		var key_ev: InputEventKey = event as InputEventKey
+		if key_ev.pressed and not key_ev.echo and key_ev.keycode == KEY_TAB:
+			_set_checking_watch(not _checking_watch)
+			get_viewport().set_input_as_handled()
+			return
 
 	if event.is_action_pressed("interact") and current_interactable:
 		_ring_pulse = 0.32
@@ -468,6 +565,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_shift_minutes += delta * 0.4
+	if _checking_watch:
+		_update_watch_clock_label()
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
