@@ -72,16 +72,8 @@ func _populate_rules() -> void:
 			card.setup(String(rule.get("title", "REGLA")), String(rule.get("description", "")))
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if is_game_over or get_tree().paused:
-		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		var key_event: InputEventKey = event as InputEventKey
-		if key_event.keycode == KEY_TAB or key_event.physical_keycode == KEY_TAB:
-			toggle_rules_modal()
-			var vp: Viewport = get_viewport()
-			if vp:
-				vp.set_input_as_handled()
+func _unhandled_input(_event: InputEvent) -> void:
+	pass
 
 
 func _process(delta: float) -> void:

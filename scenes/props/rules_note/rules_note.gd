@@ -90,9 +90,23 @@ func _play_drop_sound() -> void:
 		_audio_drop.play()
 
 
-func _on_interacted(_player: Node3D) -> void:
+func _on_interacted(player: Node3D) -> void:
 	_discovered = true
 	rules_note_interacted.emit()
+	if player and player.has_method("pickup_rules_note"):
+		player.call("pickup_rules_note")
+		if not _read_once and player.has_signal("rules_note_lowered"):
+			_read_once = true
+			if not player.is_connected("rules_note_lowered", _on_rules_closed):
+				player.connect("rules_note_lowered", _on_rules_closed, CONNECT_ONE_SHOT)
+		visible = false
+		if interactable:
+			interactable.interaction_enabled = false
+			interactable.action_enabled = false
+		var col: CollisionShape3D = get_node_or_null("CollisionShape3D") as CollisionShape3D
+		if col:
+			col.disabled = true
+		return
 	for node: Node in get_tree().get_nodes_in_group("horror_hud"):
 		var hud: HorrorHUD = node as HorrorHUD
 		if hud:

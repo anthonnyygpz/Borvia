@@ -17,6 +17,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/chips_bag_place.wav" id="14_chips_place"]
 [ext_resource type="AudioStream" path="res://assets/audio/coffee_cup_pickup.wav" id="15_coffee_pickup"]
 [ext_resource type="AudioStream" path="res://assets/audio/coffee_sip.wav" id="16_coffee_sip"]
+[ext_resource type="Texture2D" path="res://assets/materials/rules_note/rules_note_paper_albedo.png" id="17_sheet_alb"]
+[ext_resource type="Texture2D" path="res://assets/materials/rules_note/rules_note_paper_normal.png" id="18_sheet_nrm"]
+[ext_resource type="AudioStream" path="res://assets/audio/picking_up_one_paper.wav" id="19_paper_sfx"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1xr4p"]
 radius = 0.36
@@ -87,6 +90,47 @@ billboard_mode = 1
 material = SubResource("MatHeldSteamVis")
 size = Vector2(0.038, 0.038)
 
+[sub_resource type="StandardMaterial3D" id="MatWatchStrap"]
+albedo_color = Color(0.06, 0.065, 0.07, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="MatWatchCase"]
+albedo_color = Color(0.16, 0.17, 0.19, 1)
+metallic = 0.78
+roughness = 0.34
+
+[sub_resource type="StandardMaterial3D" id="MatWatchLcd"]
+shading_mode = 1
+albedo_color = Color(0.08, 0.18, 0.11, 1)
+emission_enabled = true
+emission = Color(0.12, 0.42, 0.2, 1)
+emission_energy_multiplier = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatHeldSheet"]
+albedo_texture = ExtResource("17_sheet_alb")
+roughness = 0.92
+normal_enabled = true
+normal_scale = 1.2
+normal_texture = ExtResource("18_sheet_nrm")
+emission_enabled = true
+emission = Color(0.9, 0.85, 0.74, 1)
+emission_energy_multiplier = 0.08
+
+[sub_resource type="CylinderMesh" id="MeshWatchBand"]
+top_radius = 0.038
+bottom_radius = 0.038
+height = 0.024
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="MeshWatchCase"]
+size = Vector3(0.044, 0.012, 0.05)
+
+[sub_resource type="QuadMesh" id="MeshWatchScreen"]
+size = Vector2(0.036, 0.04)
+
+[sub_resource type="QuadMesh" id="MeshHeldRulesQuad"]
+size = Vector2(0.27, 0.35)
+
 [sub_resource type="StyleBoxFlat" id="StyleReticleDot"]
 bg_color = Color(0.95, 0.94, 0.9, 0.45)
 corner_radius_top_left = 4
@@ -150,6 +194,7 @@ sfx_chips_pickup = ExtResource("13_chips_pickup")
 sfx_chips_place = ExtResource("14_chips_place")
 sfx_coffee_pickup = ExtResource("15_coffee_pickup")
 sfx_coffee_sip = ExtResource("16_coffee_sip")
+sfx_paper_pickup = ExtResource("19_paper_sfx")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=995502268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.46, 0)
@@ -254,6 +299,113 @@ amount = 8
 lifetime = 0.75
 process_material = SubResource("MatHeldSteamProc")
 draw_pass_1 = SubResource("QuadHeldSteam")
+
+[node name="WatchRig" type="Node3D" parent="Camera3D" unique_id=995502290]
+transform = Transform3D(0.95105654, -0.18, 0.25, 0.16, 0.98, 0.11, -0.26, -0.06, 0.96, -0.18, -0.14, -0.33)
+visible = false
+
+[node name="WatchForearm" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502291]
+transform = Transform3D(0.18, 0.94, -0.28, -0.96, 0.22, 0.16, 0.21, 0.24, 0.94, -0.11, -0.025, 0.045)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshHeldForearm")
+
+[node name="WatchCuff" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502292]
+transform = Transform3D(0.18, 0.94, -0.28, -0.96, 0.22, 0.16, 0.21, 0.24, 0.94, -0.16, -0.035, 0.068)
+material_override = SubResource("MatHeldCuff")
+cast_shadow = 0
+mesh = SubResource("MeshHeldForearm")
+
+[node name="WatchHand" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502293]
+transform = Transform3D(0.94, 0.24, 0.24, -0.24, 0.97, 0.02, -0.23, -0.08, 0.97, 0.048, -0.012, -0.018)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshHeldPalm")
+
+[node name="WatchStrap" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502294]
+transform = Transform3D(0.08, 0.996, 0, -0.996, 0.08, 0, 0, 0, 1, -0.012, -0.005, 0)
+material_override = SubResource("MatWatchStrap")
+cast_shadow = 0
+mesh = SubResource("MeshWatchBand")
+
+[node name="WatchCase" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502295]
+transform = Transform3D(1, 0, 0, 0, 0.5, -0.8660254, 0, 0.8660254, 0.5, -0.008, 0.026, 0.018)
+material_override = SubResource("MatWatchCase")
+cast_shadow = 0
+mesh = SubResource("MeshWatchCase")
+
+[node name="WatchScreen" type="MeshInstance3D" parent="Camera3D/WatchRig/WatchCase" unique_id=995502296]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.0068, 0)
+material_override = SubResource("MatWatchLcd")
+cast_shadow = 0
+mesh = SubResource("MeshWatchScreen")
+
+[node name="WatchTimeLabel" type="Label3D" parent="Camera3D/WatchRig/WatchCase" unique_id=995502297]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.008, -0.004)
+pixel_size = 0.00034
+modulate = Color(0.74, 1, 0.78, 1)
+outline_modulate = Color(0.05, 0.14, 0.08, 0.9)
+text = "12:00 AM"
+font_size = 24
+outline_size = 3
+
+[node name="WatchSubLabel" type="Label3D" parent="Camera3D/WatchRig/WatchCase" unique_id=995502298]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.008, 0.009)
+pixel_size = 0.00024
+modulate = Color(0.55, 0.92, 0.62, 0.9)
+outline_modulate = Color(0.05, 0.14, 0.08, 0.8)
+text = "TURNO NOCHE"
+font_size = 16
+outline_size = 2
+
+[node name="HeldRulesSheet" type="Node3D" parent="Camera3D" unique_id=995502299]
+transform = Transform3D(0.95105654, 0.05, -0.305, -0.04, 0.998, 0.04, 0.306, -0.026, 0.952, 0.16, -0.03, -0.36)
+visible = false
+
+[node name="SheetPaper" type="MeshInstance3D" parent="Camera3D/HeldRulesSheet" unique_id=995502300]
+material_override = SubResource("MatHeldSheet")
+cast_shadow = 0
+mesh = SubResource("MeshHeldRulesQuad")
+
+[node name="SheetTitle3D" type="Label3D" parent="Camera3D/HeldRulesSheet" unique_id=995502301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.142, 0.002)
+pixel_size = 0.00046
+modulate = Color(0.38, 0.05, 0.04, 1)
+outline_modulate = Color(0.9, 0.85, 0.72, 0)
+text = "NO LE DIGAS AL JEFE — LÉELO"
+font_size = 22
+outline_size = 0
+
+[node name="SheetBody3D" type="Label3D" parent="Camera3D/HeldRulesSheet" unique_id=995502302]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.118, 0.118, 0.002)
+pixel_size = 0.00042
+modulate = Color(0.1, 0.08, 0.07, 1)
+outline_modulate = Color(1, 1, 1, 0)
+text = "1. Agua en el baño..."
+font_size = 17
+outline_size = 0
+horizontal_alignment = 0
+vertical_alignment = 0
+autowrap_mode = 3
+width = 560.0
+
+[node name="SheetHand" type="MeshInstance3D" parent="Camera3D/HeldRulesSheet" unique_id=995502303]
+transform = Transform3D(0.94, -0.2, 0.28, 0.2, 0.98, 0, -0.27, 0.06, 0.96, 0.135, -0.11, 0.022)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshHeldPalm")
+
+[node name="SheetForearm" type="MeshInstance3D" parent="Camera3D/HeldRulesSheet" unique_id=995502304]
+transform = Transform3D(0.84, 0.4, -0.36, -0.46, 0.86, -0.2, 0.28, 0.32, 0.9, 0.2, -0.21, 0.11)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshHeldForearm")
+
+[node name="SheetCuff" type="MeshInstance3D" parent="Camera3D/HeldRulesSheet" unique_id=995502305]
+transform = Transform3D(0.84, 0.4, -0.36, -0.46, 0.86, -0.2, 0.28, 0.32, 0.9, 0.24, -0.25, 0.15)
+material_override = SubResource("MatHeldCuff")
+cast_shadow = 0
+mesh = SubResource("MeshHeldForearm")
 
 [node name="PlayerCharacter" parent="." unique_id=413568058 instance=ExtResource("9_player_char")]
 
