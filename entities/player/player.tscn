@@ -156,6 +156,40 @@ size = Vector2(0.036, 0.04)
 [sub_resource type="QuadMesh" id="MeshHeldRulesQuad"]
 size = Vector2(0.27, 0.35)
 
+[sub_resource type="StandardMaterial3D" id="MatPhoneBody"]
+albedo_color = Color(0.08, 0.085, 0.1, 1)
+metallic = 0.65
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="MatPhoneScreen"]
+shading_mode = 1
+albedo_color = Color(0.04, 0.07, 0.11, 1)
+emission_enabled = true
+emission = Color(0.08, 0.15, 0.24, 1)
+emission_energy_multiplier = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MatPhoneCallDot"]
+shading_mode = 1
+albedo_color = Color(0.2, 0.82, 0.45, 1)
+emission_enabled = true
+emission = Color(0.22, 0.88, 0.48, 1)
+emission_energy_multiplier = 1.25
+
+[sub_resource type="BoxMesh" id="MeshPhoneBody"]
+size = Vector3(0.074, 0.15, 0.009)
+
+[sub_resource type="QuadMesh" id="MeshPhoneScreen"]
+size = Vector2(0.066, 0.136)
+
+[sub_resource type="CylinderMesh" id="MeshPhoneAvatar"]
+top_radius = 0.014
+bottom_radius = 0.014
+height = 0.001
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="MeshPhonePalm"]
+size = Vector3(0.068, 0.078, 0.028)
+
 [sub_resource type="StyleBoxFlat" id="StyleReticleDot"]
 bg_color = Color(0.95, 0.94, 0.9, 0.45)
 corner_radius_top_left = 4
@@ -443,6 +477,102 @@ horizontal_alignment = 0
 vertical_alignment = 0
 autowrap_mode = 3
 width = 560.0
+
+[node name="HeldPhoneRig" type="Node3D" parent="Camera3D" unique_id=995502320]
+transform = Transform3D(0.9063078, 0.07338688, -0.41619772, 0, 0.9848077, 0.17364818, 0.42261827, -0.1573787, 0.89253896, 0.17, -0.14, -0.3)
+visible = false
+
+[node name="PhoneBody" type="MeshInstance3D" parent="Camera3D/HeldPhoneRig" unique_id=995502321]
+material_override = SubResource("MatPhoneBody")
+cast_shadow = 0
+mesh = SubResource("MeshPhoneBody")
+
+[node name="PhoneScreen" type="MeshInstance3D" parent="Camera3D/HeldPhoneRig" unique_id=995502322]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.0052)
+material_override = SubResource("MatPhoneScreen")
+cast_shadow = 0
+mesh = SubResource("MeshPhoneScreen")
+
+[node name="PhoneAvatarDot" type="MeshInstance3D" parent="Camera3D/HeldPhoneRig" unique_id=995502323]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.034, 0.0058)
+material_override = SubResource("MatPhoneCallDot")
+cast_shadow = 0
+mesh = SubResource("MeshPhoneAvatar")
+
+[node name="PhoneCallerLabel" type="Label3D" parent="Camera3D/HeldPhoneRig" unique_id=995502324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0.0062)
+pixel_size = 0.00038
+modulate = Color(0.95, 0.97, 1, 1)
+outline_modulate = Color(0.04, 0.06, 0.1, 0.9)
+text = "GERENTE"
+font_size = 24
+outline_size = 3
+
+[node name="PhoneStatusLabel" type="Label3D" parent="Camera3D/HeldPhoneRig" unique_id=995502325]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.012, 0.0062)
+pixel_size = 0.00034
+modulate = Color(0.45, 0.95, 0.62, 1)
+outline_modulate = Color(0.04, 0.08, 0.06, 0.9)
+text = "00:00"
+font_size = 20
+outline_size = 2
+
+[node name="PhoneSpeakerLabel" type="Label3D" parent="Camera3D/HeldPhoneRig" unique_id=995502326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.044, 0.0062)
+pixel_size = 0.0003
+modulate = Color(0.7, 0.85, 0.95, 0.92)
+outline_modulate = Color(0.04, 0.06, 0.1, 0.8)
+text = "ALTAVOZ"
+font_size = 16
+outline_size = 2
+
+[node name="PhoneScreenLight" type="OmniLight3D" parent="Camera3D/HeldPhoneRig" unique_id=995502327]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.05)
+light_color = Color(0.68, 0.84, 1, 1)
+light_energy = 0.18
+omni_range = 0.42
+
+[node name="PhonePalm" type="MeshInstance3D" parent="Camera3D/HeldPhoneRig" unique_id=995502328]
+transform = Transform3D(0.9848077, -0.17364818, 0, 0.17364818, 0.9848077, 0, 0, 0, 1, 0.024, -0.032, -0.018)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshPhonePalm")
+
+[node name="PhoneThumb" type="MeshInstance3D" parent="Camera3D/HeldPhoneRig" unique_id=995502329]
+transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, 0.037, -0.004, 0.004)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchThumb")
+
+[node name="PhoneFinger1" type="MeshInstance3D" parent="Camera3D/HeldPhoneRig" unique_id=995502330]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.018, 0.004, -0.012)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchFinger")
+
+[node name="PhoneFinger2" type="MeshInstance3D" parent="Camera3D/HeldPhoneRig" unique_id=995502331]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.02, -0.016, -0.012)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchFinger")
+
+[node name="PhoneFinger3" type="MeshInstance3D" parent="Camera3D/HeldPhoneRig" unique_id=995502332]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.018, -0.036, -0.012)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchFinger")
+
+[node name="PhoneWrist" type="MeshInstance3D" parent="Camera3D/HeldPhoneRig" unique_id=995502333]
+transform = Transform3D(0.95105654, 0.309017, 0, -0.309017, 0.95105654, 0, 0, 0, 1, 0.048, -0.105, -0.008)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchWrist")
+
+[node name="PhoneSleeve" type="MeshInstance3D" parent="Camera3D/HeldPhoneRig" unique_id=995502334]
+transform = Transform3D(0.92050487, 0.39073113, 0, -0.39073113, 0.92050487, 0, 0, 0, 1, 0.105, -0.255, 0.024)
+material_override = SubResource("MatHeldCuff")
+cast_shadow = 0
+mesh = SubResource("MeshWatchSleeve")
 
 [node name="SheetHand" type="MeshInstance3D" parent="Camera3D/HeldRulesSheet" unique_id=995502303]
 transform = Transform3D(0.94, -0.2, 0.28, 0.2, 0.98, 0, -0.27, 0.06, 0.96, 0.135, -0.11, 0.022)
