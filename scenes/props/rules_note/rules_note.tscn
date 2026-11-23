@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="2_interactable"]
 [ext_resource type="Texture2D" path="res://assets/materials/rules_note/rules_note_paper_albedo.png" id="3_paper_alb"]
 [ext_resource type="Texture2D" path="res://assets/materials/rules_note/rules_note_paper_normal.png" id="4_paper_nrm"]
+[ext_resource type="AudioStream" uid="uid://cdijrloiqbr1" path="res://assets/audio/dialogs/rules_note_01_employee.mp3" id="5_voice_01"]
+[ext_resource type="AudioStream" uid="uid://pj81vxf8vxmt" path="res://assets/audio/dialogs/rules_note_02_employee.mp3" id="6_voice_02"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.32, 0.04, 0.42)
@@ -78,6 +80,7 @@ size = Vector3(0.75, 0.75, 0.75)
 
 [node name="RulesNote" type="StaticBody3D" unique_id=1640001001]
 script = ExtResource("1_note_script")
+discover_voice_lines = Array[AudioStream]([ExtResource("5_voice_01"), ExtResource("6_voice_02")])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1640001002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
