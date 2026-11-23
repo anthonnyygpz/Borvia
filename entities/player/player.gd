@@ -723,6 +723,14 @@ func _physics_process(delta: float) -> void:
 		_update_inspect_hands(delta)
 	if _phone_call_active:
 		_update_held_phone(delta)
+	if player_character:
+		var hide_fp_arms: bool = (
+			_checking_watch
+			or _phone_call_active
+			or holding_coffee
+			or not held_box_product.is_empty()
+		)
+		player_character.set_arms_first_person_hidden(hide_fp_arms)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 

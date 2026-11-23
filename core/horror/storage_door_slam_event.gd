@@ -49,6 +49,8 @@ func _process(_delta: float) -> void:
 		return
 
 	if _is_in_storage_corridor(player):
+		if storage_door == null or not storage_door.is_open:
+			return
 		_trigger_slam()
 
 
