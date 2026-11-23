@@ -40,8 +40,11 @@ enum Tab { VIDEO, GRAPHICS, AUDIO, CONTROLS }
 @onready var label_sfx_val: Label = %LabelSfxVal
 @onready var slider_sensitivity: HSlider = %SliderSensitivity
 @onready var label_sensitivity_val: Label = %LabelSensitivityVal
+@onready var slider_gamepad_sensitivity: HSlider = %SliderGamepadSensitivity
+@onready var label_gamepad_sensitivity_val: Label = %LabelGamepadSensitivityVal
 @onready var check_button_invert_y: CheckButton = %CheckButtonInvertY
 @onready var v_box_keybindings: VBoxContainer = %VBoxKeybindings
+@onready var v_box_gamepad_bindings: VBoxContainer = %VBoxGamepadBindings
 @onready var button_defaults: Button = %ButtonDefaults
 @onready var button_apply: Button = %ButtonApply
 @onready var button_back: Button = %ButtonBack
@@ -51,7 +54,9 @@ enum Tab { VIDEO, GRAPHICS, AUDIO, CONTROLS }
 var _current_tab: Tab = Tab.VIDEO
 var _listening_action: String = ""
 var _listening_button: Button = null
+var _listening_is_gamepad: bool = false
 var _action_rows: Dictionary = {}
+var _gamepad_rows: Dictionary = {}
 var _is_syncing_ui: bool = false
 
 
@@ -65,6 +70,7 @@ func _ready() -> void:
 	_setup_options()
 	_connect_signals()
 	_build_keybindings_list()
+	_build_gamepad_bindings_list()
 	UISoundHelper.bind_buttons(self, audio_player_hover, null)
 	_load_values_from_settings()
 	_switch_tab(Tab.VIDEO)
@@ -110,6 +116,8 @@ func _connect_signals() -> void:
 	slider_music.value_changed.connect(_on_music_slider_changed)
 	slider_sfx.value_changed.connect(_on_sfx_slider_changed)
 	slider_sensitivity.value_changed.connect(_on_sensitivity_slider_changed)
+	if slider_gamepad_sensitivity:
+		slider_gamepad_sensitivity.value_changed.connect(_on_gamepad_sensitivity_slider_changed)
 
 
 func _build_keybindings_list() -> void:
@@ -130,14 +138,40 @@ func _build_keybindings_list() -> void:
 			_action_rows[act] = row
 
 
+func _build_gamepad_bindings_list() -> void:
+	if not v_box_gamepad_bindings or not keybinding_row_scene:
+		return
+	for child: Node in v_box_gamepad_bindings.get_children():
+		child.queue_free()
+	_gamepad_rows.clear()
+
+	for item: Dictionary in GameSettings.CONFIGURABLE_GAMEPAD_ACTIONS:
+		var act: String = String(item["action"])
+		var lbl_text: String = String(item["label"])
+		var row: KeybindingRow = keybinding_row_scene.instantiate() as KeybindingRow
+		if row:
+			v_box_gamepad_bindings.add_child(row)
+			row.setup(act, lbl_text, GameSettings.get_action_gamepad_name(act))
+			row.rebind_requested.connect(_start_listening_gamepad)
+			_gamepad_rows[act] = row
+
+
 func _start_listening_key(action_name: String, btn: Button) -> void:
 	_play_click_sound()
-	if _listening_button and _listening_action != "":
-		_listening_button.text = "[ " + GameSettings.get_action_key_name(_listening_action) + " ]"
-
+	_cancel_listening_key()
 	_listening_action = action_name
 	_listening_button = btn
+	_listening_is_gamepad = false
 	btn.text = "[ Presiona tecla... ]"
+
+
+func _start_listening_gamepad(action_name: String, btn: Button) -> void:
+	_play_click_sound()
+	_cancel_listening_key()
+	_listening_action = action_name
+	_listening_button = btn
+	_listening_is_gamepad = true
+	btn.text = "[ Presiona botón... ]"
 
 
 func _input(event: InputEvent) -> void:
@@ -145,7 +179,23 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if _listening_action != "":
-		if event is InputEventKey and event.pressed:
+		if _listening_is_gamepad:
+			if event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
+				_cancel_listening_key()
+				get_viewport().set_input_as_handled()
+				return
+			if event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
+				var btn_idx: JoyButton = (event as InputEventJoypadButton).button_index
+				GameSettings.set_action_gamepad_button(_listening_action, btn_idx)
+				if _listening_button:
+					_listening_button.text = "[ " + GameSettings.get_action_gamepad_name(_listening_action) + " ]"
+				_listening_action = ""
+				_listening_button = null
+				_listening_is_gamepad = false
+				_play_click_sound()
+				get_viewport().set_input_as_handled()
+			return
+		if event is InputEventKey and (event as InputEventKey).pressed:
 			var key_ev: InputEventKey = event as InputEventKey
 			var keycode: Key = key_ev.physical_keycode if key_ev.physical_keycode != KEY_NONE else key_ev.keycode
 			if keycode == KEY_ESCAPE:
@@ -160,6 +210,17 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 
+	if event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
+		var jb: InputEventJoypadButton = event as InputEventJoypadButton
+		if jb.button_index == JOY_BUTTON_LEFT_SHOULDER:
+			_switch_tab(posmod(int(_current_tab) - 1, 4) as Tab)
+			get_viewport().set_input_as_handled()
+			return
+		elif jb.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+			_switch_tab(((int(_current_tab) + 1) % 4) as Tab)
+			get_viewport().set_input_as_handled()
+			return
+
 	if event.is_action_pressed("ui_cancel"):
 		_on_back_pressed()
 		get_viewport().set_input_as_handled()
@@ -167,9 +228,15 @@ func _input(event: InputEvent) -> void:
 
 func _cancel_listening_key() -> void:
 	if _listening_button and _listening_action != "":
-		_listening_button.text = "[ " + GameSettings.get_action_key_name(_listening_action) + " ]"
+		var cur_name: String = (
+			GameSettings.get_action_gamepad_name(_listening_action)
+			if _listening_is_gamepad
+			else GameSettings.get_action_key_name(_listening_action)
+		)
+		_listening_button.text = "[ " + cur_name + " ]"
 	_listening_action = ""
 	_listening_button = null
+	_listening_is_gamepad = false
 
 
 func _switch_tab(tab: Tab) -> void:
@@ -238,6 +305,11 @@ func _load_values_from_settings() -> void:
 	slider_sensitivity.value = (GameSettings.mouse_sensitivity / 0.002) * 100.0
 	label_sensitivity_val.text = "%.1fx" % (slider_sensitivity.value / 100.0)
 
+	if slider_gamepad_sensitivity:
+		slider_gamepad_sensitivity.value = (GameSettings.gamepad_sensitivity / 2.4) * 100.0
+	if label_gamepad_sensitivity_val:
+		label_gamepad_sensitivity_val.text = "%.1fx" % (slider_gamepad_sensitivity.value / 100.0)
+
 	check_button_invert_y.button_pressed = GameSettings.invert_y
 	_update_keybinding_labels()
 	_is_syncing_ui = false
@@ -303,6 +375,10 @@ func _update_keybinding_labels() -> void:
 		var row: KeybindingRow = _action_rows[act] as KeybindingRow
 		if row:
 			row.update_key_text(GameSettings.get_action_key_name(act))
+	for gp_act: String in _gamepad_rows.keys():
+		var gp_row: KeybindingRow = _gamepad_rows[gp_act] as KeybindingRow
+		if gp_row:
+			gp_row.update_key_text(GameSettings.get_action_gamepad_name(gp_act))
 
 
 func _on_master_slider_changed(val: float) -> void:
@@ -323,6 +399,12 @@ func _on_sfx_slider_changed(val: float) -> void:
 func _on_sensitivity_slider_changed(val: float) -> void:
 	label_sensitivity_val.text = "%.1fx" % (val / 100.0)
 	GameSettings.mouse_sensitivity = (val / 100.0) * 0.002
+
+
+func _on_gamepad_sensitivity_slider_changed(val: float) -> void:
+	if label_gamepad_sensitivity_val:
+		label_gamepad_sensitivity_val.text = "%.1fx" % (val / 100.0)
+	GameSettings.gamepad_sensitivity = (val / 100.0) * 2.4
 
 
 func _on_apply_pressed() -> void:
@@ -348,6 +430,8 @@ func _on_apply_pressed() -> void:
 	GameSettings.sfx_volume = slider_sfx.value / 100.0
 
 	GameSettings.mouse_sensitivity = (slider_sensitivity.value / 100.0) * 0.002
+	if slider_gamepad_sensitivity:
+		GameSettings.gamepad_sensitivity = (slider_gamepad_sensitivity.value / 100.0) * 2.4
 	GameSettings.invert_y = check_button_invert_y.button_pressed
 
 	GameSettings.save_settings()
@@ -372,6 +456,8 @@ func open() -> void:
 	_load_values_from_settings()
 	_switch_tab(Tab.VIDEO)
 	visible = true
+	if button_tab_video:
+		button_tab_video.grab_focus()
 	if panel_main:
 		panel_main.modulate.a = 0.0
 		var tween: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)

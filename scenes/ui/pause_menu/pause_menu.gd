@@ -58,11 +58,27 @@ func _apply_horror_button_styles() -> void:
 			btn.add_theme_stylebox_override("pressed", sb_pressed)
 
 
+func _is_pause_open_event(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		var kev: InputEventKey = event as InputEventKey
+		if kev.pressed and not kev.echo and kev.keycode == KEY_ESCAPE:
+			return true
+	if event is InputEventJoypadButton:
+		var jb: InputEventJoypadButton = event as InputEventJoypadButton
+		if jb.pressed and jb.button_index == JOY_BUTTON_START:
+			return true
+	return false
+
+
+func _is_pause_close_event(event: InputEvent) -> bool:
+	return _is_pause_open_event(event) or event.is_action_pressed("ui_cancel")
+
+
 func _input(event: InputEvent) -> void:
 	if settings_menu and settings_menu.visible:
 		return
 
-	if is_paused and event.is_action_pressed("ui_cancel"):
+	if is_paused and _is_pause_close_event(event):
 		resume_game()
 		var vp: Viewport = get_viewport()
 		if vp:
@@ -70,7 +86,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_paused and event.is_action_pressed("ui_cancel"):
+	if not is_paused and _is_pause_open_event(event):
 		pause_game()
 		var vp: Viewport = get_viewport()
 		if vp:
