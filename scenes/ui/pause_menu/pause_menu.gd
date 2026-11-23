@@ -10,12 +10,12 @@ var _material: ShaderMaterial = null
 
 @onready var background: ColorRect = $Background
 @onready var margin_container: MarginContainer = $MarginContainer
-@onready var vbox_buttons: VBoxContainer = $MarginContainer/VBoxContainerMenu/VBoxButtons
-@onready var button_resume: Button = $MarginContainer/VBoxContainerMenu/VBoxButtons/ButtonResume
-@onready var button_settings: Button = get_node_or_null("MarginContainer/VBoxContainerMenu/VBoxButtons/ButtonSettings")
-@onready var button_restart: Button = $MarginContainer/VBoxContainerMenu/VBoxButtons/ButtonRestart
-@onready var button_main_menu: Button = $MarginContainer/VBoxContainerMenu/VBoxButtons/ButtonMainMenu
-@onready var button_exit: Button = $MarginContainer/VBoxContainerMenu/VBoxButtons/ButtonExit
+@onready var vbox_buttons: VBoxContainer = $MarginContainer/VBoxRoot/VBoxContainerMenu/VBoxButtons
+@onready var button_resume: Button = $MarginContainer/VBoxRoot/VBoxContainerMenu/VBoxButtons/ButtonResume
+@onready var button_settings: Button = get_node_or_null("MarginContainer/VBoxRoot/VBoxContainerMenu/VBoxButtons/ButtonSettings")
+@onready var button_restart: Button = $MarginContainer/VBoxRoot/VBoxContainerMenu/VBoxButtons/ButtonRestart
+@onready var button_main_menu: Button = $MarginContainer/VBoxRoot/VBoxContainerMenu/VBoxButtons/ButtonMainMenu
+@onready var button_exit: Button = $MarginContainer/VBoxRoot/VBoxContainerMenu/VBoxButtons/ButtonExit
 @onready var settings_menu: SettingsMenu = get_node_or_null("SettingsMenu")
 @onready var audio_player_hover: AudioStreamPlayer = $AudioPlayerHover
 @onready var audio_player_click: AudioStreamPlayer = $AudioPlayerClick
@@ -29,6 +29,7 @@ func _ready() -> void:
 		_material = background.material as ShaderMaterial
 		_material.set_shader_parameter("split_position", 0.0)
 
+	_apply_horror_button_styles()
 	UISoundHelper.bind_buttons(vbox_buttons, audio_player_hover, audio_player_click)
 
 	button_resume.pressed.connect(resume_game)
@@ -40,6 +41,21 @@ func _ready() -> void:
 
 	if settings_menu:
 		settings_menu.back_requested.connect(_on_settings_back)
+
+
+func _apply_horror_button_styles() -> void:
+	if margin_container:
+		margin_container.theme = HorrorUITheme.get_theme()
+	var sb_normal: StyleBoxFlat = HorrorUITheme.create_menu_button_style(false)
+	var sb_hover: StyleBoxFlat = HorrorUITheme.create_menu_button_style(true)
+	var sb_pressed: StyleBoxFlat = HorrorUITheme.create_menu_button_style(false, true)
+	for child: Node in vbox_buttons.get_children():
+		if child is Button:
+			var btn: Button = child as Button
+			btn.add_theme_stylebox_override("normal", sb_normal)
+			btn.add_theme_stylebox_override("hover", sb_hover)
+			btn.add_theme_stylebox_override("focus", sb_hover)
+			btn.add_theme_stylebox_override("pressed", sb_pressed)
 
 
 func _input(event: InputEvent) -> void:
