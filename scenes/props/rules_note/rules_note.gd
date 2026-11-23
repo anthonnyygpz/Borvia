@@ -76,12 +76,16 @@ func _on_power_restored(_player: Node3D) -> void:
 	if _has_fallen:
 		return
 	_has_fallen = true
-	var target_pos: Vector3 = position + fall_offset
-	var target_rot: Vector3 = rotation_degrees + fall_rotation_degrees
-	var tween: Tween = create_tween().set_parallel(true)
-	tween.tween_property(self, "position", target_pos, FALL_DURATION).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "rotation_degrees", target_rot, FALL_DURATION * 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.chain().tween_callback(_play_drop_sound)
+	get_tree().create_timer(0.35).timeout.connect(func() -> void:
+		if not is_instance_valid(self):
+			return
+		var target_pos: Vector3 = position + fall_offset
+		var target_rot: Vector3 = rotation_degrees + fall_rotation_degrees
+		var tween: Tween = create_tween().set_parallel(true)
+		tween.tween_property(self, "position", target_pos, FALL_DURATION).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tween.tween_property(self, "rotation_degrees", target_rot, FALL_DURATION * 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.chain().tween_callback(_play_drop_sound)
+	)
 
 
 func _play_drop_sound() -> void:
@@ -101,11 +105,12 @@ func _on_interacted(player: Node3D) -> void:
 				player.connect("rules_note_lowered", _on_rules_closed, CONNECT_ONE_SHOT)
 		visible = false
 		if interactable:
-			interactable.interaction_enabled = false
 			interactable.action_enabled = false
+			interactable.set_deferred("monitoring", false)
+			interactable.set_deferred("monitorable", false)
 		var col: CollisionShape3D = get_node_or_null("CollisionShape3D") as CollisionShape3D
 		if col:
-			col.disabled = true
+			col.set_deferred("disabled", true)
 		return
 	for node: Node in get_tree().get_nodes_in_group("horror_hud"):
 		var hud: HorrorHUD = node as HorrorHUD
