@@ -571,6 +571,41 @@ func _update_inspect_hands(delta: float) -> void:
 		held_rules_sheet.rotation = held_rules_sheet.rotation.lerp(sheet_target_rot, blend)
 
 
+func _update_gamepad_look(delta: float) -> void:
+	if SceneManager.is_input_locked or Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
+		return
+	var rx: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	var ry: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	var look_vec := Vector2(rx, ry)
+	if look_vec.length() < 0.18:
+		look_vec = Vector2.ZERO
+	else:
+		var mag: float = (look_vec.length() - 0.18) / 0.82
+		look_vec = look_vec.normalized() * (mag * mag)
+
+	if _checking_watch and _inspect_focus == InspectFocus.SHEET:
+		if absf(look_vec.y) > 0.01:
+			_sheet_pan_y = clampf(_sheet_pan_y + look_vec.y * delta * 0.32, -0.14, 0.16)
+		var zoom_in: float = Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)
+		var zoom_out: float = Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
+		var zoom_delta: float = (zoom_in if zoom_in > 0.15 else 0.0) - (zoom_out if zoom_out > 0.15 else 0.0)
+		if absf(zoom_delta) > 0.01:
+			_sheet_zoom = clampf(_sheet_zoom + zoom_delta * delta * 0.22, -0.08, 0.1)
+		return
+
+	if look_vec == Vector2.ZERO:
+		return
+	var sens: float = GameSettings.gamepad_sensitivity
+	var y_dir: float = -1.0 if GameSettings.invert_y else 1.0
+	rotate_y(-look_vec.x * sens * delta)
+	camera.rotation.x = clampf(
+		camera.rotation.x - look_vec.y * sens * delta * y_dir,
+		deg_to_rad(-MAX_PITCH_DEGREES),
+		deg_to_rad(MAX_PITCH_DEGREES)
+	)
+	_box_look_delta += look_vec * 18.0 * delta
+
+
 func set_phone_call_active(active: bool, caller_name: String = "GERENTE", is_creepy: bool = false) -> void:
 	if held_phone_rig == null:
 		return
@@ -645,12 +680,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			audio_flashlight.pitch_scale = 1.05 if flashlight.visible else 0.92
 			audio_flashlight.play()
 
-	if event is InputEventKey:
-		var key_ev: InputEventKey = event as InputEventKey
-		if key_ev.pressed and not key_ev.echo and key_ev.keycode == KEY_TAB:
-			_set_checking_watch(not _checking_watch)
-			get_viewport().set_input_as_handled()
-			return
+	if event.is_action_pressed("check_watch"):
+		_set_checking_watch(not _checking_watch)
+		get_viewport().set_input_as_handled()
+		return
 
 	if event.is_action_pressed("interact") and current_interactable:
 		_ring_pulse = 0.32
@@ -661,6 +694,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_held_box("", 0, 0)
 		elif holding_coffee:
 			drop_coffee()
+
+	if _checking_watch:
+		if event.is_action_pressed("inspect_watch"):
+			_inspect_focus = InspectFocus.BOTH if _inspect_focus == InspectFocus.WATCH else InspectFocus.WATCH
+			_update_held_box_ui()
+			get_viewport().set_input_as_handled()
+			return
+		elif event.is_action_pressed("inspect_sheet") and has_rules_note:
+			_inspect_focus = InspectFocus.BOTH if _inspect_focus == InspectFocus.SHEET else InspectFocus.SHEET
+			_sheet_zoom = 0.0
+			_sheet_pan_y = 0.0
+			_update_held_box_ui()
+			get_viewport().set_input_as_handled()
+			return
+	elif holding_coffee and event.is_action_pressed("inspect_watch"):
+		_take_coffee_sip()
+		get_viewport().set_input_as_handled()
+		return
 
 	if _checking_watch and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		if event is InputEventMouseButton:
@@ -721,6 +772,7 @@ func _physics_process(delta: float) -> void:
 	if _checking_watch:
 		_update_watch_clock_label()
 		_update_inspect_hands(delta)
+	_update_gamepad_look(delta)
 	if _phone_call_active:
 		_update_held_phone(delta)
 	if player_character:

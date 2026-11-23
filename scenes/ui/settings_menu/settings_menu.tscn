@@ -536,6 +536,35 @@ theme_override_font_sizes/font_size = 22
 text = "1.0x"
 horizontal_alignment = 2
 
+[node name="RowGamepadSensitivity" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls" unique_id=649193398]
+layout_mode = 2
+
+[node name="LabelGamepadSensitivity" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls/RowGamepadSensitivity" unique_id=997128438]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 24
+text = "Sensibilidad del Mando"
+
+[node name="SliderGamepadSensitivity" type="HSlider" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls/RowGamepadSensitivity" unique_id=1083143112]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 20.0
+max_value = 250.0
+step = 5.0
+value = 100.0
+
+[node name="LabelGamepadSensitivityVal" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls/RowGamepadSensitivity" unique_id=1289556077]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_i64by")
+theme_override_font_sizes/font_size = 22
+text = "1.0x"
+horizontal_alignment = 2
+
 [node name="RowInvertY" type="HBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls" unique_id=455322658]
 layout_mode = 2
 
@@ -564,6 +593,21 @@ theme_override_colors/font_color = Color(0.85, 0.25, 0.25, 1)
 text = "ASIGNACIÓN DE TECLAS"
 
 [node name="VBoxKeybindings" type="VBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls" unique_id=79435419]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SeparatorGamepadKeys" type="HSeparator" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls" unique_id=512859146]
+layout_mode = 2
+
+[node name="LabelGamepadBindingsHeader" type="Label" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls" unique_id=12437163]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ijx8i")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.85, 0.25, 0.25, 1)
+text = "CONTROLES DEL MANDO"
+
+[node name="VBoxGamepadBindings" type="VBoxContainer" parent="CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer/MarginContent/PanelControls" unique_id=79435420]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8

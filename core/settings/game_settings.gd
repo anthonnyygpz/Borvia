@@ -123,8 +123,41 @@ const CONFIGURABLE_ACTIONS: Array[Dictionary] = [
 	{"action": "run", "label": "Correr", "default": KEY_SHIFT},
 	{"action": "interact", "label": "Interactuar / Rellenar", "default": KEY_E},
 	{"action": "flashlight", "label": "Linterna", "default": KEY_F},
-	{"action": "drop_box", "label": "Soltar Caja", "default": KEY_G}
+	{"action": "drop_box", "label": "Soltar Caja / Café", "default": KEY_G},
+	{"action": "check_watch", "label": "Ver Reloj y Hoja", "default": KEY_TAB},
+	{"action": "answer_call", "label": "Contestar Llamada", "default": KEY_C},
 ]
+
+const CONFIGURABLE_GAMEPAD_ACTIONS: Array[Dictionary] = [
+	{"action": "interact", "label": "Interactuar / Rellenar", "default": JOY_BUTTON_A},
+	{"action": "run", "label": "Correr", "default": JOY_BUTTON_LEFT_STICK},
+	{"action": "flashlight", "label": "Linterna", "default": JOY_BUTTON_Y},
+	{"action": "drop_box", "label": "Soltar Caja / Café", "default": JOY_BUTTON_B},
+	{"action": "check_watch", "label": "Ver Reloj y Hoja", "default": JOY_BUTTON_BACK},
+	{"action": "inspect_watch", "label": "Acercar Reloj / Tomar Café", "default": JOY_BUTTON_LEFT_SHOULDER},
+	{"action": "inspect_sheet", "label": "Acercar Hoja de Reglas", "default": JOY_BUTTON_RIGHT_SHOULDER},
+	{"action": "answer_call", "label": "Contestar Llamada", "default": JOY_BUTTON_X},
+	{"action": "dialogue_advance", "label": "Avanzar Diálogo", "default": JOY_BUTTON_A},
+	{"action": "dialogue_skip", "label": "Saltar Diálogo", "default": JOY_BUTTON_B},
+]
+
+const GAMEPAD_BUTTON_LABELS: Dictionary = {
+	JOY_BUTTON_A: "A / ✕",
+	JOY_BUTTON_B: "B / ○",
+	JOY_BUTTON_X: "X / □",
+	JOY_BUTTON_Y: "Y / △",
+	JOY_BUTTON_BACK: "Select / View",
+	JOY_BUTTON_GUIDE: "Home",
+	JOY_BUTTON_START: "Start / Options",
+	JOY_BUTTON_LEFT_STICK: "L3",
+	JOY_BUTTON_RIGHT_STICK: "R3",
+	JOY_BUTTON_LEFT_SHOULDER: "LB / L1",
+	JOY_BUTTON_RIGHT_SHOULDER: "RB / R1",
+	JOY_BUTTON_DPAD_UP: "D-Pad ↑",
+	JOY_BUTTON_DPAD_DOWN: "D-Pad ↓",
+	JOY_BUTTON_DPAD_LEFT: "D-Pad ←",
+	JOY_BUTTON_DPAD_RIGHT: "D-Pad →",
+}
 
 static var resolution_index: int = 0
 static var window_mode_index: int = 1
@@ -146,6 +179,7 @@ static var music_volume: float = 0.8
 static var sfx_volume: float = 0.8
 
 static var mouse_sensitivity: float = 0.002
+static var gamepad_sensitivity: float = 2.4
 static var invert_y: bool = false
 
 static var _is_initialized: bool = false
@@ -161,11 +195,65 @@ static func ensure_initialized() -> void:
 
 
 static func _ensure_custom_actions() -> void:
-	if not InputMap.has_action("drop_box"):
-		InputMap.add_action("drop_box")
-		var key_ev := InputEventKey.new()
-		key_ev.physical_keycode = KEY_G
-		InputMap.action_add_event("drop_box", key_ev)
+	var key_defaults: Dictionary = {
+		"drop_box": KEY_G,
+		"check_watch": KEY_TAB,
+		"answer_call": KEY_C,
+		"dialogue_advance": KEY_SPACE,
+		"dialogue_skip": KEY_ENTER,
+		"inspect_watch": KEY_NONE,
+		"inspect_sheet": KEY_NONE,
+	}
+	for act_name: String in key_defaults.keys():
+		if not InputMap.has_action(act_name):
+			InputMap.add_action(act_name)
+			var def_key: Key = key_defaults[act_name] as Key
+			if def_key != KEY_NONE:
+				var key_ev := InputEventKey.new()
+				key_ev.physical_keycode = def_key
+				InputMap.action_add_event(act_name, key_ev)
+
+	_ensure_joy_axis("move_forward", JOY_AXIS_LEFT_Y, -1.0)
+	_ensure_joy_axis("move_backward", JOY_AXIS_LEFT_Y, 1.0)
+	_ensure_joy_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
+	_ensure_joy_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
+
+	for item: Dictionary in CONFIGURABLE_GAMEPAD_ACTIONS:
+		var act: String = String(item["action"])
+		var def_btn: JoyButton = item["default"] as JoyButton
+		if not _action_has_joy_button(act):
+			_add_joy_button(act, def_btn)
+
+
+static func _ensure_joy_axis(action_name: String, axis: JoyAxis, axis_value: float) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name, 0.2)
+	for ev: InputEvent in InputMap.action_get_events(action_name):
+		if ev is InputEventJoypadMotion:
+			var jm: InputEventJoypadMotion = ev as InputEventJoypadMotion
+			if jm.axis == axis and signf(jm.axis_value) == signf(axis_value):
+				return
+	var motion := InputEventJoypadMotion.new()
+	motion.axis = axis
+	motion.axis_value = axis_value
+	InputMap.action_add_event(action_name, motion)
+
+
+static func _action_has_joy_button(action_name: String) -> bool:
+	if not InputMap.has_action(action_name):
+		return false
+	for ev: InputEvent in InputMap.action_get_events(action_name):
+		if ev is InputEventJoypadButton:
+			return true
+	return false
+
+
+static func _add_joy_button(action_name: String, button: JoyButton) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	var btn_ev := InputEventJoypadButton.new()
+	btn_ev.button_index = button
+	InputMap.action_add_event(action_name, btn_ev)
 
 
 static func apply_all() -> void:
@@ -327,11 +415,35 @@ static func set_action_key(action_name: String, new_keycode: Key) -> void:
 	if not InputMap.has_action(action_name):
 		InputMap.add_action(action_name)
 	else:
-		InputMap.action_erase_events(action_name)
+		for ev: InputEvent in InputMap.action_get_events(action_name):
+			if ev is InputEventKey:
+				InputMap.action_erase_event(action_name, ev)
 
 	var ev := InputEventKey.new()
 	ev.physical_keycode = new_keycode
 	InputMap.action_add_event(action_name, ev)
+
+
+static func get_action_gamepad_name(action_name: String) -> String:
+	_ensure_custom_actions()
+	if not InputMap.has_action(action_name):
+		return "Sin asignar"
+	for ev: InputEvent in InputMap.action_get_events(action_name):
+		if ev is InputEventJoypadButton:
+			var btn_idx: JoyButton = (ev as InputEventJoypadButton).button_index
+			return String(GAMEPAD_BUTTON_LABELS.get(btn_idx, "Botón " + str(int(btn_idx))))
+	return "Sin asignar"
+
+
+static func set_action_gamepad_button(action_name: String, new_button: JoyButton) -> void:
+	_ensure_custom_actions()
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	else:
+		for ev: InputEvent in InputMap.action_get_events(action_name):
+			if ev is InputEventJoypadButton:
+				InputMap.action_erase_event(action_name, ev)
+	_add_joy_button(action_name, new_button)
 
 
 static func reset_to_defaults() -> void:
@@ -348,10 +460,13 @@ static func reset_to_defaults() -> void:
 	sfx_volume = 0.8
 
 	mouse_sensitivity = 0.002
+	gamepad_sensitivity = 2.4
 	invert_y = false
 
-	for item in CONFIGURABLE_ACTIONS:
-		set_action_key(item["action"], item["default"])
+	for item: Dictionary in CONFIGURABLE_ACTIONS:
+		set_action_key(String(item["action"]), item["default"] as Key)
+	for gp_item: Dictionary in CONFIGURABLE_GAMEPAD_ACTIONS:
+		set_action_gamepad_button(String(gp_item["action"]), gp_item["default"] as JoyButton)
 
 	save_settings()
 	apply_all()
@@ -379,15 +494,23 @@ static func save_settings() -> void:
 	config.set_value("audio", "sfx_volume", sfx_volume)
 
 	config.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
+	config.set_value("controls", "gamepad_sensitivity", gamepad_sensitivity)
 	config.set_value("controls", "invert_y", invert_y)
 
-	for item in CONFIGURABLE_ACTIONS:
-		var act: String = item["action"]
+	for item: Dictionary in CONFIGURABLE_ACTIONS:
+		var act: String = String(item["action"])
 		var events: Array[InputEvent] = InputMap.action_get_events(act)
-		for ev in events:
+		for ev: InputEvent in events:
 			if ev is InputEventKey:
 				var code: int = int(ev.physical_keycode if ev.physical_keycode != KEY_NONE else ev.keycode)
 				config.set_value("keybindings", act, code)
+				break
+
+	for gp_item: Dictionary in CONFIGURABLE_GAMEPAD_ACTIONS:
+		var gp_act: String = String(gp_item["action"])
+		for ev: InputEvent in InputMap.action_get_events(gp_act):
+			if ev is InputEventJoypadButton:
+				config.set_value("gamepad_bindings", gp_act, int((ev as InputEventJoypadButton).button_index))
 				break
 
 	config.save(SETTINGS_PATH)
@@ -427,10 +550,17 @@ static func load_settings() -> void:
 	sfx_volume = float(config.get_value("audio", "sfx_volume", 0.8))
 
 	mouse_sensitivity = float(config.get_value("controls", "mouse_sensitivity", 0.002))
+	gamepad_sensitivity = float(config.get_value("controls", "gamepad_sensitivity", 2.4))
 	invert_y = bool(config.get_value("controls", "invert_y", false))
 
-	for item in CONFIGURABLE_ACTIONS:
-		var act: String = item["action"]
+	for item: Dictionary in CONFIGURABLE_ACTIONS:
+		var act: String = String(item["action"])
 		if config.has_section_key("keybindings", act):
 			var code_val: int = int(config.get_value("keybindings", act, item["default"]))
 			set_action_key(act, code_val as Key)
+
+	for gp_item: Dictionary in CONFIGURABLE_GAMEPAD_ACTIONS:
+		var gp_act: String = String(gp_item["action"])
+		if config.has_section_key("gamepad_bindings", gp_act):
+			var btn_val: int = int(config.get_value("gamepad_bindings", gp_act, gp_item["default"]))
+			set_action_gamepad_button(gp_act, btn_val as JoyButton)

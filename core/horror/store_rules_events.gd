@@ -184,6 +184,10 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _fake_call_active:
 		return
+	if event.is_action_pressed("answer_call"):
+		_answer_fake_call()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey:
 		var key_ev: InputEventKey = event as InputEventKey
 		if key_ev.pressed and not key_ev.echo and key_ev.keycode == KEY_C:
