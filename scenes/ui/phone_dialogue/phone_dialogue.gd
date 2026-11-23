@@ -180,18 +180,30 @@ func _unhandled_input(event: InputEvent) -> void:
 func start_dialogue() -> void:
 	if _is_playing or INTRO_LINES.is_empty():
 		return
-	_begin_sequence(INTRO_LINES, voice_lines, true)
+	_begin_sequence(INTRO_LINES, voice_lines, true, "GERENTE", false)
 
 
-func play_monologue(lines: Array[Dictionary], clips: Array[AudioStream] = []) -> void:
+func play_monologue(
+	lines: Array[Dictionary],
+	clips: Array[AudioStream] = [],
+	is_phone_call: bool = false,
+	caller_title: String = "GERENTE",
+	is_creepy: bool = false
+) -> void:
 	if lines.is_empty():
 		return
 	if _is_playing:
 		_end_dialogue()
-	_begin_sequence(lines, clips, false)
+	_begin_sequence(lines, clips, is_phone_call, caller_title, is_creepy)
 
 
-func _begin_sequence(lines: Array[Dictionary], clips: Array[AudioStream], is_phone_call: bool) -> void:
+func _begin_sequence(
+	lines: Array[Dictionary],
+	clips: Array[AudioStream],
+	is_phone_call: bool,
+	caller_title: String = "GERENTE",
+	is_creepy: bool = false
+) -> void:
 	_is_playing = true
 	_is_phone_call = is_phone_call
 	_active_lines = lines
@@ -200,12 +212,13 @@ func _begin_sequence(lines: Array[Dictionary], clips: Array[AudioStream], is_pho
 	_pulse_time = 0.0
 	if header_row:
 		header_row.visible = is_phone_call
-	label_call_header.text = "EN LLAMADA — GERENTE DE TIENDA"
+	label_call_header.text = "EN LLAMADA — " + caller_title
 	label_hint.text = "[Espacio] Continuar   ·   [Enter] Saltar llamada" if is_phone_call else "[Espacio] Continuar   ·   [Enter] Saltar"
 	dialogue_panel.visible = true
 	_fade_control(dialogue_panel, 1.0, 0.3)
 	if is_phone_call:
 		_play_beep(1.15)
+		get_tree().call_group("player", "set_phone_call_active", true, caller_title, is_creepy)
 	_advance_line()
 
 
@@ -273,6 +286,7 @@ func _end_dialogue() -> void:
 		audio_voice.stop()
 	if was_phone_call:
 		_play_beep(0.78)
+		get_tree().call_group("player", "set_phone_call_active", false)
 	var tween: Tween = _fade_control(dialogue_panel, 0.0, 0.35)
 	tween.tween_callback(func() -> void: dialogue_panel.visible = false)
 

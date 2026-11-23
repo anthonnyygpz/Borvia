@@ -244,7 +244,7 @@ func _answer_fake_call() -> void:
 	if _audio_fake_voice and _audio_fake_voice.stream:
 		_audio_fake_voice.play()
 	if phone_dialogue:
-		phone_dialogue.play_monologue(FAKE_CALL_LINES)
+		phone_dialogue.play_monologue(FAKE_CALL_LINES, [], true, "GERENTE (?)", true)
 	_apply_rule_penalty("rule_fake_manager_call", 25.0, "Regla #4: El gerente no vuelve a llamar.")
 
 

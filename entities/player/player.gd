@@ -69,6 +69,11 @@ const STEP_MIN_PITCH_DELTA: float = 0.03
 @onready var watch_time_label: Label3D = get_node_or_null("Camera3D/WatchRig/WatchCase/WatchTimeLabel")
 @onready var held_rules_sheet: Node3D = get_node_or_null("Camera3D/HeldRulesSheet")
 @onready var sheet_body_3d: Label3D = get_node_or_null("Camera3D/HeldRulesSheet/SheetBody3D")
+@onready var held_phone_rig: Node3D = get_node_or_null("Camera3D/HeldPhoneRig")
+@onready var phone_caller_label: Label3D = get_node_or_null("Camera3D/HeldPhoneRig/PhoneCallerLabel")
+@onready var phone_status_label: Label3D = get_node_or_null("Camera3D/HeldPhoneRig/PhoneStatusLabel")
+@onready var phone_speaker_label: Label3D = get_node_or_null("Camera3D/HeldPhoneRig/PhoneSpeakerLabel")
+@onready var phone_screen_light: OmniLight3D = get_node_or_null("Camera3D/HeldPhoneRig/PhoneScreenLight")
 @onready var held_box_label_top: Label3D = get_node_or_null("Camera3D/HeldBox/BoxMesh/LabelTop")
 @onready var held_box_label_back: Label3D = get_node_or_null("Camera3D/HeldBox/BoxMesh/LabelBack")
 @onready var audio_interact: AudioStreamPlayer3D = get_node_or_null("AudioPlayerInteract")
@@ -123,6 +128,11 @@ var _sheet_zoom: float = 0.0
 var _sheet_pan_y: float = 0.0
 var _watch_tween: Tween = null
 var _shift_minutes: float = 0.0
+var _phone_call_active: bool = false
+var _phone_call_elapsed: float = 0.0
+var _phone_up_pos: Vector3 = Vector3(0.17, -0.14, -0.3)
+var _phone_up_rot: Vector3 = Vector3.ZERO
+var _phone_tween: Tween = null
 
 
 func play_interact_sound(pitch: float = 1.0) -> void:
@@ -462,6 +472,10 @@ func _ready() -> void:
 		_sheet_up_pos = held_rules_sheet.position
 		_sheet_up_rot = held_rules_sheet.rotation
 		held_rules_sheet.visible = false
+	if held_phone_rig:
+		_phone_up_pos = held_phone_rig.position
+		_phone_up_rot = held_phone_rig.rotation
+		held_phone_rig.visible = false
 	_populate_rules_sheet()
 	_update_watch_clock_label()
 
@@ -555,6 +569,60 @@ func _update_inspect_hands(delta: float) -> void:
 	if held_rules_sheet and held_rules_sheet.visible:
 		held_rules_sheet.position = held_rules_sheet.position.lerp(sheet_target_pos, blend)
 		held_rules_sheet.rotation = held_rules_sheet.rotation.lerp(sheet_target_rot, blend)
+
+
+func set_phone_call_active(active: bool, caller_name: String = "GERENTE", is_creepy: bool = false) -> void:
+	if held_phone_rig == null:
+		return
+	_phone_call_active = active
+	if _phone_tween and _phone_tween.is_valid():
+		_phone_tween.kill()
+
+	var phone_down_pos: Vector3 = _phone_up_pos + Vector3(0.08, -0.34, 0.08)
+	if active:
+		_phone_call_elapsed = 0.0
+		if phone_caller_label:
+			phone_caller_label.text = caller_name
+			phone_caller_label.modulate = Color(1.0, 0.35, 0.35, 1.0) if is_creepy else Color(0.95, 0.97, 1.0, 1.0)
+		if phone_status_label:
+			phone_status_label.text = "00:00"
+			phone_status_label.modulate = Color(1.0, 0.28, 0.28, 1.0) if is_creepy else Color(0.45, 0.95, 0.62, 1.0)
+		if phone_speaker_label:
+			phone_speaker_label.text = "SIN SEÑAL" if is_creepy else "ALTAVOZ"
+		if phone_screen_light:
+			phone_screen_light.light_color = Color(1.0, 0.25, 0.25, 1.0) if is_creepy else Color(0.68, 0.84, 1.0, 1.0)
+		held_phone_rig.visible = true
+		held_phone_rig.position = phone_down_pos
+		held_phone_rig.rotation = _phone_up_rot + Vector3(-0.35, 0.0, -0.25)
+	else:
+		_phone_tween = create_tween().set_parallel(true)
+		_phone_tween.tween_property(held_phone_rig, "position", phone_down_pos, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_phone_tween.tween_property(held_phone_rig, "rotation", _phone_up_rot + Vector3(-0.35, 0.0, -0.25), 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_phone_tween.chain().tween_callback(func() -> void:
+			if not _phone_call_active and held_phone_rig:
+				held_phone_rig.visible = false
+		)
+
+
+func _update_held_phone(delta: float) -> void:
+	if held_phone_rig == null or not held_phone_rig.visible:
+		return
+	_phone_call_elapsed += delta
+	if phone_status_label:
+		var total_secs: int = int(_phone_call_elapsed)
+		var mins: int = int(_phone_call_elapsed / 60.0)
+		var secs: int = total_secs % 60
+		phone_status_label.text = "%02d:%02d" % [mins, secs]
+
+	var sway_x: float = sin(_idle_time * 1.4) * 0.004
+	var sway_y: float = cos(_idle_time * 2.1) * 0.005
+	var target_pos: Vector3 = _phone_up_pos + Vector3(sway_x, sway_y, 0.0)
+	var target_rot: Vector3 = _phone_up_rot + Vector3(sway_y * 1.5, 0.0, -sway_x * 2.0)
+	if _checking_watch:
+		target_pos = _phone_up_pos + Vector3(0.14, -0.26, 0.06)
+	var blend: float = 1.0 - exp(-10.0 * delta)
+	held_phone_rig.position = held_phone_rig.position.lerp(target_pos, blend)
+	held_phone_rig.rotation = held_phone_rig.rotation.lerp(target_rot, blend)
 
 
 func _update_watch_clock_label() -> void:
@@ -653,6 +721,8 @@ func _physics_process(delta: float) -> void:
 	if _checking_watch:
 		_update_watch_clock_label()
 		_update_inspect_hands(delta)
+	if _phone_call_active:
+		_update_held_phone(delta)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
