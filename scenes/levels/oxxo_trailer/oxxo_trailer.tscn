@@ -532,12 +532,12 @@ allow_free_pickup = true
 [node name="AudioFridgesHum" type="AudioStreamPlayer3D" parent="Props/Fridges" unique_id=593767806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.85, 1.3, -5.5)
 stream = ExtResource("7_u2y1c")
-attenuation_model = 1
-volume_db = -26.0
-unit_size = 0.65
+attenuation_model = 2
+volume_db = -20.0
+unit_size = 0.8
 pitch_scale = 0.78
 autoplay = true
-max_distance = 2.8
+max_distance = 3.2
 bus = &"SFX"
 
 [node name="Toilet" parent="Props" unique_id=2145505040 instance=ExtResource("17_q7ull")]

@@ -263,8 +263,8 @@ func _start_trailer() -> void:
 	if coffee:
 		coffee.start_haunted_brew(30.0)
 
-	if _audio_ambient and _audio_ambient.stream:
-		_audio_ambient.play()
+	if _audio_ambient and _audio_ambient.playing:
+		_audio_ambient.stop()
 	if _audio_whispers:
 		_audio_whispers.stop()
 
