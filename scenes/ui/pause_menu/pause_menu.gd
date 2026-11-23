@@ -16,6 +16,7 @@ var _material: ShaderMaterial = null
 @onready var button_restart: Button = $MarginContainer/VBoxRoot/VBoxContainerMenu/VBoxButtons/ButtonRestart
 @onready var button_main_menu: Button = $MarginContainer/VBoxRoot/VBoxContainerMenu/VBoxButtons/ButtonMainMenu
 @onready var button_exit: Button = $MarginContainer/VBoxRoot/VBoxContainerMenu/VBoxButtons/ButtonExit
+@onready var label_hint: Label = get_node_or_null("MarginContainer/VBoxRoot/LabelHint")
 @onready var settings_menu: SettingsMenu = get_node_or_null("SettingsMenu")
 @onready var audio_player_hover: AudioStreamPlayer = $AudioPlayerHover
 @onready var audio_player_click: AudioStreamPlayer = $AudioPlayerClick
@@ -75,6 +76,8 @@ func _is_pause_close_event(event: InputEvent) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if GameSettings.update_input_device(event):
+		_update_pause_hint()
 	if settings_menu and settings_menu.visible:
 		return
 
@@ -83,6 +86,18 @@ func _input(event: InputEvent) -> void:
 		var vp: Viewport = get_viewport()
 		if vp:
 			vp.set_input_as_handled()
+		return
+
+	if is_paused and get_viewport().gui_get_focus_owner() == null:
+		if (event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed) or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.4):
+			if button_resume and button_resume.is_inside_tree():
+				button_resume.grab_focus()
+
+
+func _update_pause_hint() -> void:
+	if label_hint == null:
+		return
+	label_hint.text = "[Start / B] Reanudar turno" if GameSettings.is_using_gamepad else "[ESC] Reanudar turno"
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -108,6 +123,7 @@ func pause_game() -> void:
 	if is_inside_tree():
 		get_tree().paused = true
 	visible = true
+	_update_pause_hint()
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 	if _active_tween and _active_tween.is_valid():

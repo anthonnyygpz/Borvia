@@ -234,6 +234,10 @@ func trigger_fake_manager_call() -> void:
 	_fake_call_timer = FAKE_CALL_DURATION
 	_ring_timer = 0.05
 	if _call_banner:
+		var lbl: Label = _call_banner.get_node_or_null("LabelIncomingCall") as Label
+		if lbl:
+			var answer_btn: String = GameSettings.get_prompt_label("answer_call")
+			lbl.text = "LLAMADA ENTRANTE: GERENTE   ·   [%s] Contestar" % answer_btn
 		_call_banner.visible = true
 
 

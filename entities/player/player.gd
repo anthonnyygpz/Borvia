@@ -296,23 +296,32 @@ func _take_coffee_sip() -> void:
 
 func _update_held_box_ui() -> void:
 	if held_box_label:
+		var use_gp: bool = GameSettings.is_using_gamepad
 		if _checking_watch:
+			var watch_btn: String = GameSettings.get_prompt_label("inspect_watch") if use_gp else "Clic Izq"
+			var sheet_btn: String = GameSettings.get_prompt_label("inspect_sheet") if use_gp else "Clic Der"
+			var lower_btn: String = GameSettings.get_prompt_label("check_watch")
 			if _inspect_focus == InspectFocus.SHEET:
-				held_box_label.text = "[Rueda: Zoom]   [Mouse / W-S: Subir-Bajar hoja]   [Clic Der: Alejar]   [Tab: Bajar]"
+				if use_gp:
+					held_box_label.text = "[LT / RT: Zoom]   [Stick Der: Subir-Bajar hoja]   [%s: Alejar]   [%s: Bajar]" % [sheet_btn, lower_btn]
+				else:
+					held_box_label.text = "[Rueda: Zoom]   [Mouse / W-S: Subir-Bajar hoja]   [Clic Der: Alejar]   [%s: Bajar]" % lower_btn
 			elif has_rules_note:
-				held_box_label.text = "[Clic Izq: Acercar reloj]   [Clic Der: Leer hoja]   [Tab: Bajar]"
+				held_box_label.text = "[%s: Acercar reloj]   [%s: Leer hoja]   [%s: Bajar]" % [watch_btn, sheet_btn, lower_btn]
 			else:
-				held_box_label.text = "[Clic Izq: Acercar reloj]   [Tab: Bajar]"
+				held_box_label.text = "[%s: Acercar reloj]   [%s: Bajar]" % [watch_btn, lower_btn]
 			held_box_label.visible = true
 			return
+		var drop_btn: String = GameSettings.get_prompt_label("drop_box")
 		if not held_box_product.is_empty():
 			if held_box_units > 0:
-				held_box_label.text = "Cargando: Caja de " + held_box_product + " (" + str(held_box_units) + "/" + str(held_box_capacity) + ")  [G: Soltar]"
+				held_box_label.text = "Cargando: Caja de " + held_box_product + " (" + str(held_box_units) + "/" + str(held_box_capacity) + ")  [" + drop_btn + ": Soltar]"
 			else:
-				held_box_label.text = "Cargando: Caja de " + held_box_product + " (VACÍA 0/" + str(held_box_capacity) + ")  [G: Soltar]"
+				held_box_label.text = "Cargando: Caja de " + held_box_product + " (VACÍA 0/" + str(held_box_capacity) + ")  [" + drop_btn + ": Soltar]"
 			held_box_label.visible = true
 		elif holding_coffee:
-			held_box_label.text = "Café caliente (%d/%d sorbos)  [Click izq: Beber  ·  G: Soltar]" % [coffee_sips, COFFEE_MAX_SIPS]
+			var sip_btn: String = GameSettings.get_prompt_label("inspect_watch") if use_gp else "Clic Izq"
+			held_box_label.text = "Café caliente (%d/%d sorbos)  [%s: Beber  ·  %s: Soltar]" % [coffee_sips, COFFEE_MAX_SIPS, sip_btn, drop_btn]
 			held_box_label.visible = true
 		else:
 			held_box_label.visible = false
@@ -360,7 +369,7 @@ func _detect_interactable() -> void:
 			if key_badge:
 				key_badge.visible = can_act
 			if key_label and can_act:
-				key_label.text = GameSettings.get_action_key_name("interact")
+				key_label.text = GameSettings.get_prompt_label("interact")
 			if prompt_label:
 				prompt_label.text = msg if not msg.is_empty() else "Interactuar"
 		else:
@@ -671,6 +680,8 @@ func _update_watch_clock_label() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameSettings.update_input_device(event):
+		_update_held_box_ui()
 	if SceneManager.is_input_locked:
 		return
 

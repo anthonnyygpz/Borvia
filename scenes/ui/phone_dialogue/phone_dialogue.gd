@@ -167,6 +167,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameSettings.update_input_device(event) and _is_playing:
+		_update_dialogue_hint()
 	if not _is_playing:
 		return
 	if event is InputEventKey:
@@ -232,13 +234,22 @@ func _begin_sequence(
 	if header_row:
 		header_row.visible = is_phone_call
 	label_call_header.text = "EN LLAMADA — " + caller_title
-	label_hint.text = "[Espacio] Continuar   ·   [Enter] Saltar llamada" if is_phone_call else "[Espacio] Continuar   ·   [Enter] Saltar"
+	_update_dialogue_hint()
 	dialogue_panel.visible = true
 	_fade_dialogue(1.0, 0.25)
 	if is_phone_call:
 		_play_beep(1.15)
 		get_tree().call_group("player", "set_phone_call_active", true, caller_title, is_creepy)
 	_advance_line()
+
+
+func _update_dialogue_hint() -> void:
+	if label_hint == null:
+		return
+	var adv: String = GameSettings.get_prompt_label("dialogue_advance") if GameSettings.is_using_gamepad else "Espacio"
+	var skip: String = GameSettings.get_prompt_label("dialogue_skip") if GameSettings.is_using_gamepad else "Enter"
+	var skip_word: String = "Saltar llamada" if _is_phone_call else "Saltar"
+	label_hint.text = "[%s] Continuar   ·   [%s] %s" % [adv, skip, skip_word]
 
 
 func _skip_or_advance() -> void:
