@@ -8,6 +8,7 @@ enum Tab { VIDEO, GRAPHICS, AUDIO, CONTROLS }
 @export var keybinding_row_scene: PackedScene
 
 @onready var background: ColorRect = $Background
+@onready var panel_main: PanelContainer = $CenterContainer/PanelMain
 @onready var button_tab_video: Button = %ButtonTabVideo
 @onready var button_tab_graphics: Button = %ButtonTabGraphics
 @onready var button_tab_audio: Button = %ButtonTabAudio
@@ -57,6 +58,9 @@ var _is_syncing_ui: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	if panel_main:
+		panel_main.theme = HorrorUITheme.get_theme()
+	_apply_bottom_button_styles()
 	GameSettings.ensure_initialized()
 	_setup_options()
 	_connect_signals()
@@ -177,13 +181,40 @@ func _switch_tab(tab: Tab) -> void:
 	panel_audio.visible = (tab == Tab.AUDIO)
 	panel_controls.visible = (tab == Tab.CONTROLS)
 
-	var active_color: Color = Color(0.95, 0.25, 0.25, 1.0)
-	var inactive_color: Color = Color(0.65, 0.65, 0.7, 1.0)
+	var active_color: Color = Color(0.96, 0.92, 0.86, 1.0)
+	var inactive_color: Color = Color(0.62, 0.59, 0.56, 0.9)
+	var tab_active_sb: StyleBoxFlat = HorrorUITheme.create_tab_style(true)
+	var tab_inactive_sb: StyleBoxFlat = HorrorUITheme.create_tab_style(false)
+	var tab_hover_sb: StyleBoxFlat = HorrorUITheme.create_tab_style(false, true)
 
-	button_tab_video.add_theme_color_override("font_color", active_color if tab == Tab.VIDEO else inactive_color)
-	button_tab_graphics.add_theme_color_override("font_color", active_color if tab == Tab.GRAPHICS else inactive_color)
-	button_tab_audio.add_theme_color_override("font_color", active_color if tab == Tab.AUDIO else inactive_color)
-	button_tab_controls.add_theme_color_override("font_color", active_color if tab == Tab.CONTROLS else inactive_color)
+	var tab_buttons: Array[Array] = [
+		[button_tab_video, tab == Tab.VIDEO],
+		[button_tab_graphics, tab == Tab.GRAPHICS],
+		[button_tab_audio, tab == Tab.AUDIO],
+		[button_tab_controls, tab == Tab.CONTROLS],
+	]
+	for entry: Array in tab_buttons:
+		var btn: Button = entry[0] as Button
+		var is_act: bool = bool(entry[1])
+		btn.flat = false
+		btn.add_theme_color_override("font_color", active_color if is_act else inactive_color)
+		btn.add_theme_stylebox_override("normal", tab_active_sb if is_act else tab_inactive_sb)
+		btn.add_theme_stylebox_override("hover", tab_active_sb if is_act else tab_hover_sb)
+		btn.add_theme_stylebox_override("focus", tab_active_sb if is_act else tab_hover_sb)
+		btn.add_theme_stylebox_override("pressed", tab_active_sb)
+
+
+func _apply_bottom_button_styles() -> void:
+	var sb_normal: StyleBoxFlat = HorrorUITheme.create_menu_button_style(false)
+	var sb_hover: StyleBoxFlat = HorrorUITheme.create_menu_button_style(true)
+	var sb_pressed: StyleBoxFlat = HorrorUITheme.create_menu_button_style(false, true)
+	for btn: Button in [button_defaults, button_apply, button_back]:
+		if btn:
+			btn.flat = false
+			btn.add_theme_stylebox_override("normal", sb_normal)
+			btn.add_theme_stylebox_override("hover", sb_hover)
+			btn.add_theme_stylebox_override("focus", sb_hover)
+			btn.add_theme_stylebox_override("pressed", sb_pressed)
 
 
 func _load_values_from_settings() -> void:
@@ -341,6 +372,10 @@ func open() -> void:
 	_load_values_from_settings()
 	_switch_tab(Tab.VIDEO)
 	visible = true
+	if panel_main:
+		panel_main.modulate.a = 0.0
+		var tween: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		tween.tween_property(panel_main, "modulate:a", 1.0, 0.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func close() -> void:
