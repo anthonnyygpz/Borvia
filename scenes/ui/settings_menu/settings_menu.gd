@@ -9,6 +9,7 @@ enum Tab { VIDEO, GRAPHICS, AUDIO, CONTROLS }
 
 @onready var background: ColorRect = $Background
 @onready var panel_main: PanelContainer = $CenterContainer/PanelMain
+@onready var scroll_container: ScrollContainer = $CenterContainer/PanelMain/MarginContainer/VBoxMain/ScrollContainer
 @onready var button_tab_video: Button = %ButtonTabVideo
 @onready var button_tab_graphics: Button = %ButtonTabGraphics
 @onready var button_tab_audio: Button = %ButtonTabAudio
@@ -178,6 +179,9 @@ func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 
+	if GameSettings.update_input_device(event):
+		_update_keybinding_labels()
+
 	if _listening_action != "":
 		if _listening_is_gamepad:
 			if event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
@@ -224,6 +228,43 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		_on_back_pressed()
 		get_viewport().set_input_as_handled()
+		return
+
+	var is_nav_input: bool = (
+		event.is_action_pressed("ui_up")
+		or event.is_action_pressed("ui_down")
+		or event.is_action_pressed("ui_left")
+		or event.is_action_pressed("ui_right")
+		or (event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed)
+	)
+	if is_nav_input:
+		var focus_owner: Control = get_viewport().gui_get_focus_owner()
+		if not _is_focus_inside_panel(focus_owner):
+			_focus_current_tab_first_control()
+			get_viewport().set_input_as_handled()
+
+
+func _is_focus_inside_panel(ctrl: Control) -> bool:
+	if ctrl == null or panel_main == null:
+		return false
+	return ctrl == panel_main or panel_main.is_ancestor_of(ctrl)
+
+
+func _focus_current_tab_first_control() -> void:
+	var target: Control = null
+	match _current_tab:
+		Tab.VIDEO:
+			target = option_button_resolution
+		Tab.GRAPHICS:
+			target = button_auto_detect
+		Tab.AUDIO:
+			target = slider_master
+		Tab.CONTROLS:
+			target = slider_sensitivity
+	if target == null or not target.is_visible_in_tree():
+		target = button_tab_video
+	if target and target.is_inside_tree():
+		target.grab_focus()
 
 
 func _cancel_listening_key() -> void:
@@ -247,6 +288,10 @@ func _switch_tab(tab: Tab) -> void:
 	panel_graphics.visible = (tab == Tab.GRAPHICS)
 	panel_audio.visible = (tab == Tab.AUDIO)
 	panel_controls.visible = (tab == Tab.CONTROLS)
+	if scroll_container:
+		scroll_container.scroll_vertical = 0
+	if visible:
+		_focus_current_tab_first_control.call_deferred()
 
 	var active_color: Color = Color(0.96, 0.92, 0.86, 1.0)
 	var inactive_color: Color = Color(0.62, 0.59, 0.56, 0.9)
@@ -456,8 +501,7 @@ func open() -> void:
 	_load_values_from_settings()
 	_switch_tab(Tab.VIDEO)
 	visible = true
-	if button_tab_video:
-		button_tab_video.grab_focus()
+	_focus_current_tab_first_control.call_deferred()
 	if panel_main:
 		panel_main.modulate.a = 0.0
 		var tween: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
