@@ -169,10 +169,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key_ev: InputEventKey = event as InputEventKey
 		if key_ev.pressed and not key_ev.echo:
-			if key_ev.keycode == KEY_TAB:
+			if key_ev.keycode == KEY_ENTER or key_ev.keycode == KEY_KP_ENTER:
 				_end_dialogue()
 				get_viewport().set_input_as_handled()
-			elif key_ev.keycode == KEY_SPACE or key_ev.keycode == KEY_ENTER:
+			elif key_ev.keycode == KEY_SPACE:
 				_skip_or_advance()
 				get_viewport().set_input_as_handled()
 
@@ -201,7 +201,7 @@ func _begin_sequence(lines: Array[Dictionary], clips: Array[AudioStream], is_pho
 	if header_row:
 		header_row.visible = is_phone_call
 	label_call_header.text = "EN LLAMADA — GERENTE DE TIENDA"
-	label_hint.text = "[Espacio] Continuar   ·   [Tab] Saltar llamada" if is_phone_call else "[Espacio] Continuar"
+	label_hint.text = "[Espacio] Continuar   ·   [Enter] Saltar llamada" if is_phone_call else "[Espacio] Continuar   ·   [Enter] Saltar"
 	dialogue_panel.visible = true
 	_fade_control(dialogue_panel, 1.0, 0.3)
 	if is_phone_call:
