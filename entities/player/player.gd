@@ -2,6 +2,12 @@ extends CharacterBody3D
 
 signal rules_note_lowered
 
+enum InspectFocus {
+	BOTH,
+	WATCH,
+	SHEET,
+}
+
 const SPEED: float = 2.2
 const RUN_SPEED: float = 4.2
 const ACCELERATION: float = 10.0
@@ -108,8 +114,13 @@ var _default_interact_stream: AudioStream = null
 var _sfx_rng := RandomNumberGenerator.new()
 var has_rules_note: bool = false
 var _checking_watch: bool = false
-var _watch_up_pos: Vector3 = Vector3(-0.18, -0.14, -0.33)
+var _inspect_focus: InspectFocus = InspectFocus.BOTH
+var _watch_up_pos: Vector3 = Vector3(-0.14, -0.13, -0.32)
+var _watch_up_rot: Vector3 = Vector3.ZERO
 var _sheet_up_pos: Vector3 = Vector3(0.16, -0.03, -0.36)
+var _sheet_up_rot: Vector3 = Vector3.ZERO
+var _sheet_zoom: float = 0.0
+var _sheet_pan_y: float = 0.0
 var _watch_tween: Tween = null
 var _shift_minutes: float = 0.0
 
@@ -275,6 +286,15 @@ func _take_coffee_sip() -> void:
 
 func _update_held_box_ui() -> void:
 	if held_box_label:
+		if _checking_watch:
+			if _inspect_focus == InspectFocus.SHEET:
+				held_box_label.text = "[Rueda: Zoom]   [Mouse / W-S: Subir-Bajar hoja]   [Clic Der: Alejar]   [Tab: Bajar]"
+			elif has_rules_note:
+				held_box_label.text = "[Clic Izq: Acercar reloj]   [Clic Der: Leer hoja]   [Tab: Bajar]"
+			else:
+				held_box_label.text = "[Clic Izq: Acercar reloj]   [Tab: Bajar]"
+			held_box_label.visible = true
+			return
 		if not held_box_product.is_empty():
 			if held_box_units > 0:
 				held_box_label.text = "Cargando: Caja de " + held_box_product + " (" + str(held_box_units) + "/" + str(held_box_capacity) + ")  [G: Soltar]"
@@ -436,9 +456,11 @@ func _ready() -> void:
 		held_coffee_steam.emitting = false
 	if watch_rig:
 		_watch_up_pos = watch_rig.position
+		_watch_up_rot = watch_rig.rotation
 		watch_rig.visible = false
 	if held_rules_sheet:
 		_sheet_up_pos = held_rules_sheet.position
+		_sheet_up_rot = held_rules_sheet.rotation
 		held_rules_sheet.visible = false
 	_populate_rules_sheet()
 	_update_watch_clock_label()
@@ -465,6 +487,9 @@ func _set_checking_watch(active: bool) -> void:
 	if _checking_watch == active:
 		return
 	_checking_watch = active
+	_inspect_focus = InspectFocus.BOTH
+	_sheet_zoom = 0.0
+	_sheet_pan_y = 0.0
 	if _watch_tween and _watch_tween.is_valid():
 		_watch_tween.kill()
 
@@ -477,15 +502,14 @@ func _set_checking_watch(active: bool) -> void:
 			audio_interact.stream = sfx_paper_pickup
 			audio_interact.pitch_scale = _sfx_rng.randf_range(0.95, 1.05)
 			audio_interact.play()
-		_watch_tween = create_tween().set_parallel(true)
 		if watch_rig:
 			watch_rig.visible = true
 			watch_rig.position = watch_down_pos
-			_watch_tween.tween_property(watch_rig, "position", _watch_up_pos, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			watch_rig.rotation = _watch_up_rot
 		if held_rules_sheet and has_rules_note:
 			held_rules_sheet.visible = true
 			held_rules_sheet.position = sheet_down_pos
-			_watch_tween.tween_property(held_rules_sheet, "position", _sheet_up_pos, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			held_rules_sheet.rotation = _sheet_up_rot
 	else:
 		_watch_tween = create_tween().set_parallel(true)
 		if watch_rig and watch_rig.visible:
@@ -501,6 +525,36 @@ func _set_checking_watch(active: bool) -> void:
 				if has_rules_note:
 					rules_note_lowered.emit()
 		)
+	_update_held_box_ui()
+
+
+func _update_inspect_hands(delta: float) -> void:
+	if not _checking_watch:
+		return
+	var blend: float = 1.0 - exp(-12.0 * delta)
+	var watch_target_pos: Vector3 = _watch_up_pos
+	var watch_target_rot: Vector3 = _watch_up_rot
+	var sheet_target_pos: Vector3 = _sheet_up_pos
+	var sheet_target_rot: Vector3 = _sheet_up_rot
+
+	if _inspect_focus == InspectFocus.WATCH:
+		watch_target_pos = Vector3(-0.01, -0.055, -0.215)
+		watch_target_rot = Vector3(0.06, 0.08, -0.04)
+		sheet_target_pos = _sheet_up_pos + Vector3(0.14, -0.18, 0.06)
+	elif _inspect_focus == InspectFocus.SHEET and has_rules_note:
+		var key_pan: float = Input.get_axis("move_backward", "move_forward")
+		if absf(key_pan) > 0.05:
+			_sheet_pan_y = clampf(_sheet_pan_y - key_pan * delta * 0.26, -0.14, 0.16)
+		sheet_target_pos = Vector3(0.0, _sheet_pan_y, -0.23 + _sheet_zoom)
+		sheet_target_rot = Vector3.ZERO
+		watch_target_pos = _watch_up_pos + Vector3(-0.14, -0.18, 0.06)
+
+	if watch_rig and watch_rig.visible:
+		watch_rig.position = watch_rig.position.lerp(watch_target_pos, blend)
+		watch_rig.rotation = watch_rig.rotation.lerp(watch_target_rot, blend)
+	if held_rules_sheet and held_rules_sheet.visible:
+		held_rules_sheet.position = held_rules_sheet.position.lerp(sheet_target_pos, blend)
+		held_rules_sheet.rotation = held_rules_sheet.rotation.lerp(sheet_target_rot, blend)
 
 
 func _update_watch_clock_label() -> void:
@@ -540,6 +594,36 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif holding_coffee:
 			drop_coffee()
 
+	if _checking_watch and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+		if event is InputEventMouseButton:
+			var mb: InputEventMouseButton = event as InputEventMouseButton
+			if mb.pressed:
+				if mb.button_index == MOUSE_BUTTON_LEFT:
+					_inspect_focus = InspectFocus.BOTH if _inspect_focus == InspectFocus.WATCH else InspectFocus.WATCH
+					_update_held_box_ui()
+					get_viewport().set_input_as_handled()
+					return
+				elif mb.button_index == MOUSE_BUTTON_RIGHT and has_rules_note:
+					_inspect_focus = InspectFocus.BOTH if _inspect_focus == InspectFocus.SHEET else InspectFocus.SHEET
+					_sheet_zoom = 0.0
+					_sheet_pan_y = 0.0
+					_update_held_box_ui()
+					get_viewport().set_input_as_handled()
+					return
+				elif _inspect_focus == InspectFocus.SHEET and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+					_sheet_zoom = clampf(_sheet_zoom + 0.022, -0.08, 0.1)
+					get_viewport().set_input_as_handled()
+					return
+				elif _inspect_focus == InspectFocus.SHEET and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+					_sheet_zoom = clampf(_sheet_zoom - 0.022, -0.08, 0.1)
+					get_viewport().set_input_as_handled()
+					return
+		elif event is InputEventMouseMotion and _inspect_focus == InspectFocus.SHEET:
+			var rel_sheet: Vector2 = (event as InputEventMouseMotion).relative
+			_sheet_pan_y = clampf(_sheet_pan_y + rel_sheet.y * 0.00055, -0.14, 0.16)
+			get_viewport().set_input_as_handled()
+			return
+
 	if (
 		event is InputEventMouseButton
 		and event.pressed
@@ -568,10 +652,11 @@ func _physics_process(delta: float) -> void:
 	_shift_minutes += delta * 0.4
 	if _checking_watch:
 		_update_watch_clock_label()
+		_update_inspect_hands(delta)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	var controls_locked: bool = SceneManager.is_input_locked
+	var controls_locked: bool = SceneManager.is_input_locked or (_checking_watch and _inspect_focus == InspectFocus.SHEET)
 	var input_dir: Vector2 = Vector2.ZERO if controls_locked else Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
