@@ -16,11 +16,30 @@ extends Node3D
 var _walk_phase: float = 0.0
 var _idle_phase: float = 0.0
 var _body_base_y: float = 0.77
+var _arms_fp_hidden: bool = false
 
 
 func _ready() -> void:
 	if body_root:
 		_body_base_y = body_root.position.y
+
+
+func set_arms_first_person_hidden(hidden: bool) -> void:
+	if _arms_fp_hidden == hidden:
+		return
+	_arms_fp_hidden = hidden
+	var target_layer: int = 1024 if hidden else 1
+	_set_branch_layers(arm_left_pivot, target_layer)
+	_set_branch_layers(arm_right_pivot, target_layer)
+
+
+func _set_branch_layers(root: Node, target_layer: int) -> void:
+	if root == null:
+		return
+	if root is MeshInstance3D:
+		(root as MeshInstance3D).layers = target_layer
+	for child: Node in root.get_children():
+		_set_branch_layers(child, target_layer)
 
 
 func update_locomotion(

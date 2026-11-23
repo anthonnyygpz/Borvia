@@ -93,6 +93,9 @@ var _pulse_time: float = 0.0
 var _lights_already_on: bool = false
 var _store_already_open: bool = false
 var _dialogue_completed: bool = false
+var _dialogue_queue: Array[Dictionary] = []
+var _dialogue_fade_tween: Tween = null
+var _objective_fade_tween: Tween = null
 
 
 func _ready() -> void:
@@ -193,7 +196,14 @@ func play_monologue(
 	if lines.is_empty():
 		return
 	if _is_playing:
-		_end_dialogue()
+		_dialogue_queue.append({
+			"lines": lines,
+			"clips": clips,
+			"is_phone_call": is_phone_call,
+			"caller_title": caller_title,
+			"is_creepy": is_creepy,
+		})
+		return
 	_begin_sequence(lines, clips, is_phone_call, caller_title, is_creepy)
 
 
@@ -215,7 +225,7 @@ func _begin_sequence(
 	label_call_header.text = "EN LLAMADA — " + caller_title
 	label_hint.text = "[Espacio] Continuar   ·   [Enter] Saltar llamada" if is_phone_call else "[Espacio] Continuar   ·   [Enter] Saltar"
 	dialogue_panel.visible = true
-	_fade_control(dialogue_panel, 1.0, 0.3)
+	_fade_dialogue(1.0, 0.25)
 	if is_phone_call:
 		_play_beep(1.15)
 		get_tree().call_group("player", "set_phone_call_active", true, caller_title, is_creepy)
@@ -287,11 +297,25 @@ func _end_dialogue() -> void:
 	if was_phone_call:
 		_play_beep(0.78)
 		get_tree().call_group("player", "set_phone_call_active", false)
-	var tween: Tween = _fade_control(dialogue_panel, 0.0, 0.35)
-	tween.tween_callback(func() -> void: dialogue_panel.visible = false)
 
 	_refresh_objective()
 	dialogue_finished.emit()
+
+	if not _dialogue_queue.is_empty():
+		var next_item: Dictionary = _dialogue_queue.pop_front()
+		var next_lines: Array[Dictionary] = next_item.get("lines", [])
+		var next_clips: Array[AudioStream] = next_item.get("clips", [])
+		var next_call: bool = bool(next_item.get("is_phone_call", false))
+		var next_caller: String = String(next_item.get("caller_title", "GERENTE"))
+		var next_creepy: bool = bool(next_item.get("is_creepy", false))
+		_begin_sequence(next_lines, next_clips, next_call, next_caller, next_creepy)
+		return
+
+	var tween: Tween = _fade_dialogue(0.0, 0.35)
+	tween.tween_callback(func() -> void:
+		if not _is_playing:
+			dialogue_panel.visible = false
+	)
 
 
 func _on_power_restored(_player: Node3D) -> void:
@@ -338,7 +362,21 @@ func _play_beep(pitch: float) -> void:
 		audio_beep.play()
 
 
+func _fade_dialogue(target_alpha: float, duration: float) -> Tween:
+	if _dialogue_fade_tween and _dialogue_fade_tween.is_valid():
+		_dialogue_fade_tween.kill()
+	_dialogue_fade_tween = create_tween()
+	_dialogue_fade_tween.tween_property(dialogue_panel, "modulate:a", target_alpha, duration).set_trans(Tween.TRANS_SINE)
+	return _dialogue_fade_tween
+
+
 func _fade_control(ctrl: Control, target_alpha: float, duration: float) -> Tween:
+	if ctrl == objective_panel:
+		if _objective_fade_tween and _objective_fade_tween.is_valid():
+			_objective_fade_tween.kill()
+		_objective_fade_tween = create_tween()
+		_objective_fade_tween.tween_property(ctrl, "modulate:a", target_alpha, duration).set_trans(Tween.TRANS_SINE)
+		return _objective_fade_tween
 	var tween: Tween = create_tween()
 	tween.tween_property(ctrl, "modulate:a", target_alpha, duration).set_trans(Tween.TRANS_SINE)
 	return tween
