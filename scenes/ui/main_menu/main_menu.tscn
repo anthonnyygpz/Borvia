@@ -7,10 +7,86 @@
 [ext_resource type="AudioStream" uid="uid://cb6wg8rgwuxp4" path="res://assets/audio/btn_ui_hover.wav" id="5_chxti"]
 [ext_resource type="AudioStream" uid="uid://c6cd8yp21134g" path="res://assets/audio/btn_ui_click.wav" id="6_2pxis"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu/settings_menu.tscn" id="7_settings"]
+[ext_resource type="Shader" path="res://scenes/ui/main_menu/menu_horror_overlay.gdshader" id="8_overlay_shader"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_yafr4"]
+[sub_resource type="ShaderMaterial" id="ShaderMatOverlay"]
+shader = ExtResource("8_overlay_shader")
+shader_parameter/grain_strength = 0.065
+shader_parameter/scanline_strength = 0.08
+shader_parameter/vignette_strength = 0.92
+shader_parameter/left_scrim_strength = 0.78
+shader_parameter/glitch_amount = 0.0
+
+[sub_resource type="LabelSettings" id="LabelSettingsTitle"]
 font = ExtResource("3_5mqxt")
-font_size = 68
+font_size = 78
+font_color = Color(0.92, 0.89, 0.84, 1)
+outline_size = 2
+outline_color = Color(0.05, 0.01, 0.01, 0.95)
+shadow_size = 12
+shadow_color = Color(0.32, 0.02, 0.02, 0.75)
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="LabelSettings" id="LabelSettingsSubtitle"]
+font = ExtResource("3_5mqxt")
+font_size = 16
+font_color = Color(0.76, 0.62, 0.56, 0.85)
+shadow_size = 4
+shadow_color = Color(0, 0, 0, 0.85)
+
+[sub_resource type="LabelSettings" id="LabelSettingsCam"]
+font = ExtResource("4_tk7lu")
+font_size = 18
+font_color = Color(0.78, 0.75, 0.7, 0.62)
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="LabelSettings" id="LabelSettingsRec"]
+font = ExtResource("3_5mqxt")
+font_size = 16
+font_color = Color(0.86, 0.14, 0.14, 0.92)
+shadow_size = 4
+shadow_color = Color(0.4, 0.02, 0.02, 0.7)
+
+[sub_resource type="LabelSettings" id="LabelSettingsWhisper"]
+font = ExtResource("4_tk7lu")
+font_size = 19
+font_color = Color(0.68, 0.64, 0.6, 0.52)
+shadow_size = 3
+shadow_color = Color(0, 0, 0, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBtnNormal"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_color = Color(0.45, 0.08, 0.08, 0.25)
+
+[sub_resource type="StyleBoxFlat" id="StyleBtnHover"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 28.0
+content_margin_bottom = 6.0
+bg_color = Color(0.14, 0.015, 0.018, 0.52)
+border_width_left = 3
+border_color = Color(0.82, 0.1, 0.1, 0.96)
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+shadow_color = Color(0.35, 0.02, 0.02, 0.38)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBtnPressed"]
+content_margin_left = 26.0
+content_margin_top = 6.0
+content_margin_right = 28.0
+content_margin_bottom = 6.0
+bg_color = Color(0.28, 0.03, 0.03, 0.76)
+border_width_left = 4
+border_color = Color(0.98, 0.22, 0.18, 1)
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
 
 [node name="MainMenu" type="Control" unique_id=764600365]
 layout_mode = 3
@@ -22,6 +98,7 @@ grow_vertical = 2
 script = ExtResource("1_52x6y")
 
 [node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="." unique_id=605983847]
+modulate = Color(0.82, 0.8, 0.84, 1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -33,47 +110,182 @@ autoplay = true
 expand = true
 loop = true
 
-[node name="MarginContainer" type="MarginContainer" parent="." unique_id=973765384]
+[node name="OverlayShader" type="ColorRect" parent="." unique_id=605983848]
+material = SubResource("ShaderMatOverlay")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 190
+mouse_filter = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=949212418]
+[node name="CornerOverlay" type="MarginContainer" parent="." unique_id=605983849]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 26
+
+[node name="VBoxCorners" type="VBoxContainer" parent="CornerOverlay" unique_id=605983850]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TopBar" type="HBoxContainer" parent="CornerOverlay/VBoxCorners" unique_id=605983851]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RecRow" type="HBoxContainer" parent="CornerOverlay/VBoxCorners/TopBar" unique_id=605983852]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="RecDot" type="ColorRect" parent="CornerOverlay/VBoxCorners/TopBar/RecRow" unique_id=605983853]
+custom_minimum_size = Vector2(9, 9)
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.88, 0.1, 0.1, 0.95)
 
-[node name="Title" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1088124264]
+[node name="LabelRec" type="Label" parent="CornerOverlay/VBoxCorners/TopBar/RecRow" unique_id=605983854]
 layout_mode = 2
-text = "Borvia"
-label_settings = SubResource("LabelSettings_yafr4")
+text = "REC"
+label_settings = SubResource("LabelSettingsRec")
 
-[node name="BtnPlay" type="Button" parent="MarginContainer/VBoxContainer" unique_id=45160716]
+[node name="LabelCamId" type="Label" parent="CornerOverlay/VBoxCorners/TopBar/RecRow" unique_id=605983855]
+layout_mode = 2
+text = "  //  CAM-01  ENTRADA"
+label_settings = SubResource("LabelSettingsCam")
+
+[node name="TopSpacer" type="Control" parent="CornerOverlay/VBoxCorners/TopBar" unique_id=605983856]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="LabelCamTime" type="Label" parent="CornerOverlay/VBoxCorners/TopBar" unique_id=605983857]
+layout_mode = 2
+text = "00:00:00  ·  TURNO NOCHE"
+label_settings = SubResource("LabelSettingsCam")
+
+[node name="MiddleSpacer" type="Control" parent="CornerOverlay/VBoxCorners" unique_id=605983858]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BottomBar" type="HBoxContainer" parent="CornerOverlay/VBoxCorners" unique_id=605983859]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LabelWhisper" type="Label" parent="CornerOverlay/VBoxCorners/BottomBar" unique_id=605983860]
+layout_mode = 2
+text = "«No abras la puerta después de medianoche.»"
+label_settings = SubResource("LabelSettingsWhisper")
+
+[node name="BottomSpacer" type="Control" parent="CornerOverlay/VBoxCorners/BottomBar" unique_id=605983861]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="LabelVersion" type="Label" parent="CornerOverlay/VBoxCorners/BottomBar" unique_id=605983862]
+layout_mode = 2
+text = "BORVIA  ·  TURNO 00:00 — 06:00"
+label_settings = SubResource("LabelSettingsCam")
+
+[node name="MarginContainerMenu" type="MarginContainer" parent="." unique_id=973765384]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 128
+
+[node name="VBoxContainerMenu" type="VBoxContainer" parent="MarginContainerMenu" unique_id=949212418]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
-theme_override_fonts/font = ExtResource("4_tk7lu")
-theme_override_font_sizes/font_size = 48
-text = "Jugar"
+theme_override_constants/separation = 26
 
-[node name="BtnSettings" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1593853322]
+[node name="TitleBlock" type="VBoxContainer" parent="MarginContainerMenu/VBoxContainerMenu" unique_id=949212419]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LabelTitle" type="Label" parent="MarginContainerMenu/VBoxContainerMenu/TitleBlock" unique_id=1088124264]
+layout_mode = 2
+text = "B O R V I A"
+label_settings = SubResource("LabelSettingsTitle")
+
+[node name="DividerLine" type="ColorRect" parent="MarginContainerMenu/VBoxContainerMenu/TitleBlock" unique_id=949212420]
+custom_minimum_size = Vector2(280, 2)
 layout_mode = 2
 size_flags_horizontal = 0
-size_flags_vertical = 4
+color = Color(0.62, 0.07, 0.07, 0.88)
+
+[node name="LabelSubtitle" type="Label" parent="MarginContainerMenu/VBoxContainerMenu/TitleBlock" unique_id=949212421]
+layout_mode = 2
+text = "T U R N O   N O C T U R N O"
+label_settings = SubResource("LabelSettingsSubtitle")
+
+[node name="VBoxContainerButtons" type="VBoxContainer" parent="MarginContainerMenu/VBoxContainerMenu" unique_id=949212422]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BtnPlay" type="Button" parent="MarginContainerMenu/VBoxContainerMenu/VBoxContainerButtons" unique_id=45160716]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.76, 0.73, 0.68, 0.92)
+theme_override_colors/font_focus_color = Color(0.98, 0.94, 0.88, 1)
+theme_override_colors/font_pressed_color = Color(0.95, 0.34, 0.28, 1)
+theme_override_colors/font_hover_color = Color(0.98, 0.94, 0.88, 1)
 theme_override_fonts/font = ExtResource("4_tk7lu")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBtnPressed")
+theme_override_styles/hover = SubResource("StyleBtnHover")
+theme_override_styles/focus = SubResource("StyleBtnHover")
+text = "Iniciar turno"
+alignment = 0
+
+[node name="BtnSettings" type="Button" parent="MarginContainerMenu/VBoxContainerMenu/VBoxContainerButtons" unique_id=1593853322]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.76, 0.73, 0.68, 0.92)
+theme_override_colors/font_focus_color = Color(0.98, 0.94, 0.88, 1)
+theme_override_colors/font_pressed_color = Color(0.95, 0.34, 0.28, 1)
+theme_override_colors/font_hover_color = Color(0.98, 0.94, 0.88, 1)
+theme_override_fonts/font = ExtResource("4_tk7lu")
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBtnPressed")
+theme_override_styles/hover = SubResource("StyleBtnHover")
+theme_override_styles/focus = SubResource("StyleBtnHover")
 text = "Opciones"
+alignment = 0
 
-[node name="BtnExit" type="Button" parent="MarginContainer/VBoxContainer" unique_id=413759205]
+[node name="BtnExit" type="Button" parent="MarginContainerMenu/VBoxContainerMenu/VBoxContainerButtons" unique_id=413759205]
+custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 size_flags_horizontal = 0
-size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.76, 0.73, 0.68, 0.92)
+theme_override_colors/font_focus_color = Color(0.98, 0.94, 0.88, 1)
+theme_override_colors/font_pressed_color = Color(0.95, 0.34, 0.28, 1)
+theme_override_colors/font_hover_color = Color(0.98, 0.94, 0.88, 1)
 theme_override_fonts/font = ExtResource("4_tk7lu")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBtnPressed")
+theme_override_styles/hover = SubResource("StyleBtnHover")
+theme_override_styles/focus = SubResource("StyleBtnHover")
 text = "Salir"
+alignment = 0
 
 [node name="SfxNavigation" type="AudioStreamPlayer" parent="." unique_id=1960778758]
 stream = ExtResource("5_chxti")
@@ -86,5 +298,5 @@ volume_db = -10.0
 
 [node name="SettingsMenu" parent="." unique_id=987654322 instance=ExtResource("7_settings")]
 
-[connection signal="pressed" from="MarginContainer/VBoxContainer/BtnPlay" to="." method="_on_btn_play_pressed"]
-[connection signal="pressed" from="MarginContainer/VBoxContainer/BtnExit" to="." method="_on_btn_exit_pressed"]
+[connection signal="pressed" from="MarginContainerMenu/VBoxContainerMenu/VBoxContainerButtons/BtnPlay" to="." method="_on_btn_play_pressed"]
+[connection signal="pressed" from="MarginContainerMenu/VBoxContainerMenu/VBoxContainerButtons/BtnExit" to="." method="_on_btn_exit_pressed"]
