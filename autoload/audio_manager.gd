@@ -52,10 +52,8 @@ func exit_store(fade_time: float = DEFAULT_FADE_TIME) -> void:
 
 
 func enter_store() -> void:
-	if not ambient_player.playing and stream_intro != null:
-		ambient_player.stream = stream_intro
-		ambient_player.volume_db = AMBIENT_VOLUME_DB
-		ambient_player.play()
+	if ambient_player and ambient_player.playing:
+		ambient_player.stop()
 
 
 func play_store_entrance_door() -> void:
