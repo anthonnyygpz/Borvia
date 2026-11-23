@@ -117,13 +117,38 @@ emission = Color(0.9, 0.85, 0.74, 1)
 emission_energy_multiplier = 0.08
 
 [sub_resource type="CylinderMesh" id="MeshWatchBand"]
-top_radius = 0.038
-bottom_radius = 0.038
-height = 0.024
+top_radius = 0.039
+bottom_radius = 0.039
+height = 0.026
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="MeshWatchSleeve"]
+top_radius = 0.046
+bottom_radius = 0.058
+height = 0.3
 radial_segments = 14
 
+[sub_resource type="CylinderMesh" id="MeshWatchWrist"]
+top_radius = 0.034
+bottom_radius = 0.038
+height = 0.14
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="MeshWatchPalm"]
+size = Vector3(0.078, 0.028, 0.072)
+
+[sub_resource type="CapsuleMesh" id="MeshWatchFinger"]
+radius = 0.0095
+height = 0.062
+radial_segments = 8
+
+[sub_resource type="CapsuleMesh" id="MeshWatchThumb"]
+radius = 0.011
+height = 0.056
+radial_segments = 8
+
 [sub_resource type="BoxMesh" id="MeshWatchCase"]
-size = Vector3(0.044, 0.012, 0.05)
+size = Vector3(0.042, 0.012, 0.046)
 
 [sub_resource type="QuadMesh" id="MeshWatchScreen"]
 size = Vector2(0.036, 0.04)
@@ -301,35 +326,65 @@ process_material = SubResource("MatHeldSteamProc")
 draw_pass_1 = SubResource("QuadHeldSteam")
 
 [node name="WatchRig" type="Node3D" parent="Camera3D" unique_id=995502290]
-transform = Transform3D(0.95105654, -0.18, 0.25, 0.16, 0.98, 0.11, -0.26, -0.06, 0.96, -0.18, -0.14, -0.33)
+transform = Transform3D(0.95105654, -0.14, 0.275, 0.17, 0.98, -0.09, -0.26, 0.13, 0.957, -0.14, -0.13, -0.32)
 visible = false
 
-[node name="WatchForearm" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502291]
-transform = Transform3D(0.18, 0.94, -0.28, -0.96, 0.22, 0.16, 0.21, 0.24, 0.94, -0.11, -0.025, 0.045)
-material_override = SubResource("MatHeldHand")
-cast_shadow = 0
-mesh = SubResource("MeshHeldForearm")
-
 [node name="WatchCuff" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502292]
-transform = Transform3D(0.18, 0.94, -0.28, -0.96, 0.22, 0.16, 0.21, 0.24, 0.94, -0.16, -0.035, 0.068)
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.195, 0, 0)
 material_override = SubResource("MatHeldCuff")
 cast_shadow = 0
-mesh = SubResource("MeshHeldForearm")
+mesh = SubResource("MeshWatchSleeve")
 
-[node name="WatchHand" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502293]
-transform = Transform3D(0.94, 0.24, 0.24, -0.24, 0.97, 0.02, -0.23, -0.08, 0.97, 0.048, -0.012, -0.018)
+[node name="WatchForearm" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502291]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.015, 0, 0)
 material_override = SubResource("MatHeldHand")
 cast_shadow = 0
-mesh = SubResource("MeshHeldPalm")
+mesh = SubResource("MeshWatchWrist")
+
+[node name="WatchHand" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.075, -0.002, 0)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchPalm")
+
+[node name="WatchThumb" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502306]
+transform = Transform3D(0.64278764, -0.5, 0.58, 0.5, 0.8660254, 0, -0.58, 0.29, 0.76, 0.075, 0.004, 0.044)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchThumb")
+
+[node name="FingerIndex" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502307]
+transform = Transform3D(0.25881904, -0.9659258, 0, 0.9659258, 0.25881904, 0, 0, 0, 1, 0.128, -0.008, 0.025)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchFinger")
+
+[node name="FingerMiddle" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502308]
+transform = Transform3D(0.25881904, -0.9659258, 0, 0.9659258, 0.25881904, 0, 0, 0, 1, 0.132, -0.008, 0.008)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchFinger")
+
+[node name="FingerRing" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502309]
+transform = Transform3D(0.25881904, -0.9659258, 0, 0.9659258, 0.25881904, 0, 0, 0, 1, 0.128, -0.009, -0.009)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchFinger")
+
+[node name="FingerPinky" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502310]
+transform = Transform3D(0.25881904, -0.9659258, 0, 0.9659258, 0.25881904, 0, 0, 0, 1, 0.12, -0.01, -0.025)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchFinger")
 
 [node name="WatchStrap" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502294]
-transform = Transform3D(0.08, 0.996, 0, -0.996, 0.08, 0, 0, 0, 1, -0.012, -0.005, 0)
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
 material_override = SubResource("MatWatchStrap")
 cast_shadow = 0
 mesh = SubResource("MeshWatchBand")
 
 [node name="WatchCase" type="MeshInstance3D" parent="Camera3D/WatchRig" unique_id=995502295]
-transform = Transform3D(1, 0, 0, 0, 0.5, -0.8660254, 0, 0.8660254, 0.5, -0.008, 0.026, 0.018)
+transform = Transform3D(1, 0, 0, 0, 0.6691306, -0.7431448, 0, 0.7431448, 0.6691306, 0, 0.026, 0.027)
 material_override = SubResource("MatWatchCase")
 cast_shadow = 0
 mesh = SubResource("MeshWatchCase")
