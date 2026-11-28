@@ -17,7 +17,7 @@ animation = &"Idle"
 [sub_resource type="AnimationNodeTimeScale" id="AnimNodeHuntSpeed"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimNodeWalkAnim"]
-animation = &"Walking"
+animation = &"Idle"
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimNodeHunting"]
 nodes/output/position = Vector2(440, 100)
@@ -30,7 +30,7 @@ node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Walk"]
 [sub_resource type="AnimationNodeTimeScale" id="AnimNodeScareSpeed"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimNodeScareAnim"]
-animation = &"Walking"
+animation = &"Idle"
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimNodeJumpscare"]
 nodes/output/position = Vector2(440, 100)
