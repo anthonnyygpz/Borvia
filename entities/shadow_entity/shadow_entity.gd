@@ -54,9 +54,9 @@ func _setup_animation_rig() -> void:
 	if entity_model:
 		_skeleton = _find_skeleton(entity_model)
 		if _skeleton:
-			_head_bone_idx = _skeleton.find_bone("headfront")
+			_head_bone_idx = _skeleton.find_bone("Rostro")
 			if _head_bone_idx == -1:
-				_head_bone_idx = _skeleton.find_bone("spine.005")
+				_head_bone_idx = _skeleton.find_bone("Cabeza")
 	if animation_tree:
 		animation_tree.active = true
 		_state_machine = animation_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
