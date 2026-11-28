@@ -23,29 +23,26 @@ enum State {
 
 @onready var visual_root: Node3D = $VisualRoot
 @onready var entity_model: Node3D = get_node_or_null("VisualRoot/EntityModel")
+@onready var animation_tree: AnimationTree = $AnimationTree
 @onready var audio_drone: AudioStreamPlayer3D = $AudioDrone
 @onready var audio_steps: AudioStreamPlayer3D = $AudioSteps
 @onready var audio_scare: AudioStreamPlayer3D = $AudioScare
 
 var current_state: State = State.HIDDEN
 var target_player: CharacterBody3D = null
-var _anim_player: AnimationPlayer = null
 var _skeleton: Skeleton3D = null
-var _bone_idx: Dictionary = {}
-var _walk_anim_name: StringName = &""
+var _head_bone_idx: int = -1
+var _state_machine: AnimationNodeStateMachinePlayback = null
 var _state_timer: float = 0.0
-var _bob_time: float = 0.0
 var _stare_warning_sent: bool = false
 var _seen_by_player: bool = false
 var _vanish_delay_timer: float = 0.0
 var _behind_distance: float = 1.95
-var _twitch_timer: float = 0.4
-var _twitch_roll: float = 0.0
 
 
 func _ready() -> void:
 	add_to_group("exclude_blackout")
-	_setup_model_animation()
+	_setup_animation_rig()
 	if mountain_watch_mode:
 		_enter_mountain_watch()
 		return
@@ -53,32 +50,16 @@ func _ready() -> void:
 	hide_entity()
 
 
-func _setup_model_animation() -> void:
-	if entity_model == null:
-		return
-	_skeleton = _find_skeleton(entity_model)
-	if _skeleton:
-		var bone_names: PackedStringArray = PackedStringArray([
-			"spine", "spine.001", "spine.002", "spine.003", "spine.004", "spine.005", "headfront",
-			"thigh.L", "thigh.R", "shin.L", "shin.R", "foot.L", "foot.R",
-			"shoulder.L", "shoulder.R", "upper_arm.L", "upper_arm.R",
-			"forearm.L", "forearm.R", "hand.L", "hand.R",
-		])
-		for bname: String in bone_names:
-			var idx: int = _skeleton.find_bone(bname)
-			if idx != -1:
-				_bone_idx[bname] = idx
-
-	_anim_player = _find_animation_player(entity_model)
-	if _anim_player == null:
-		return
-	for anim_name: StringName in _anim_player.get_animation_list():
-		if anim_name != &"RESET":
-			_walk_anim_name = anim_name
-			var anim: Animation = _anim_player.get_animation(anim_name)
-			if anim:
-				anim.loop_mode = Animation.LOOP_LINEAR
-			break
+func _setup_animation_rig() -> void:
+	if entity_model:
+		_skeleton = _find_skeleton(entity_model)
+		if _skeleton:
+			_head_bone_idx = _skeleton.find_bone("headfront")
+			if _head_bone_idx == -1:
+				_head_bone_idx = _skeleton.find_bone("spine.005")
+	if animation_tree:
+		animation_tree.active = true
+		_state_machine = animation_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
 
 
 func _find_skeleton(root: Node) -> Skeleton3D:
@@ -91,29 +72,18 @@ func _find_skeleton(root: Node) -> Skeleton3D:
 	return null
 
 
-func _find_animation_player(root: Node) -> AnimationPlayer:
-	if root is AnimationPlayer:
-		return root as AnimationPlayer
-	for child: Node in root.get_children():
-		var found: AnimationPlayer = _find_animation_player(child)
-		if found != null:
-			return found
-	return null
-
-
-func _set_model_anim_speed(speed: float) -> void:
-	if _anim_player == null or _walk_anim_name == &"":
+func _set_anim_state(state_name: StringName) -> void:
+	if animation_tree == null:
 		return
-	if speed <= 0.0:
-		_anim_player.stop()
-		if _skeleton:
-			_skeleton.reset_bone_poses()
+	if state_name == &"":
+		animation_tree.active = false
 		return
-	if _skeleton:
-		_skeleton.reset_bone_poses()
-	_anim_player.speed_scale = speed
-	if not _anim_player.is_playing() or _anim_player.current_animation != _walk_anim_name:
-		_anim_player.play(_walk_anim_name)
+	if not animation_tree.active:
+		animation_tree.active = true
+	if _state_machine == null:
+		_state_machine = animation_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
+	if _state_machine:
+		_state_machine.travel(state_name)
 
 
 func _enter_mountain_watch() -> void:
@@ -124,7 +94,7 @@ func _enter_mountain_watch() -> void:
 		audio_drone.stop()
 	if audio_steps:
 		audio_steps.stop()
-	_set_model_anim_speed(0.0)
+	_set_anim_state(&"FeralIdle")
 
 
 func _snap_to_terrain_height() -> void:
@@ -148,7 +118,7 @@ func hide_entity() -> void:
 		audio_drone.stop()
 	if audio_steps:
 		audio_steps.stop()
-	_set_model_anim_speed(0.0)
+	_set_anim_state(&"")
 
 
 func spawn_behind_player(player: CharacterBody3D, distance: float = 1.95, duration: float = 7.5) -> void:
@@ -167,7 +137,7 @@ func spawn_behind_player(player: CharacterBody3D, distance: float = 1.95, durati
 	if audio_drone:
 		audio_drone.pitch_scale = 1.0
 		audio_drone.play()
-	_set_model_anim_speed(0.0)
+	_set_anim_state(&"FeralIdle")
 
 
 func _compute_behind_player_position(player: CharacterBody3D, distance: float) -> Vector3:
@@ -196,7 +166,7 @@ func spawn_stalking(spawn_pos: Vector3, player: CharacterBody3D, duration: float
 	if audio_drone:
 		audio_drone.pitch_scale = 0.95
 		audio_drone.play()
-	_set_model_anim_speed(0.0)
+	_set_anim_state(&"FeralIdle")
 
 
 func start_hunt(spawn_pos: Vector3, player: CharacterBody3D) -> void:
@@ -214,7 +184,7 @@ func start_hunt(spawn_pos: Vector3, player: CharacterBody3D) -> void:
 	if audio_steps:
 		audio_steps.pitch_scale = 1.35
 		audio_steps.play()
-	_set_model_anim_speed(2.1)
+	_set_anim_state(&"Hunting")
 
 
 func trigger_jumpscare(player: CharacterBody3D) -> void:
@@ -233,7 +203,7 @@ func trigger_jumpscare(player: CharacterBody3D) -> void:
 	if audio_scare:
 		audio_scare.pitch_scale = 1.0
 		audio_scare.play()
-	_set_model_anim_speed(3.0)
+	_set_anim_state(&"Jumpscare")
 
 	if target_player:
 		target_player.set_physics_process(false)
@@ -250,15 +220,6 @@ func trigger_jumpscare(player: CharacterBody3D) -> void:
 func _physics_process(delta: float) -> void:
 	if current_state == State.HIDDEN:
 		return
-
-	_bob_time += delta
-	if visual_root:
-		if current_state == State.HUNTING or current_state == State.JUMPSCARE:
-			visual_root.position.y = sin(_bob_time * 12.0) * 0.03
-		else:
-			visual_root.position.y = 0.0
-			visual_root.scale = Vector3.ONE
-	_update_monster_pose(delta)
 
 	match current_state:
 		State.STALKING:
@@ -416,73 +377,6 @@ func _is_player_flashlight_on() -> bool:
 
 
 func _get_head_world_position() -> Vector3:
-	if _skeleton:
-		var key: String = "headfront" if _bone_idx.has("headfront") else "spine.005"
-		if _bone_idx.has(key):
-			var idx: int = int(_bone_idx[key])
-			return (_skeleton.global_transform * _skeleton.get_bone_global_pose(idx)).origin
+	if _skeleton and _head_bone_idx != -1:
+		return (_skeleton.global_transform * _skeleton.get_bone_global_pose(_head_bone_idx)).origin
 	return global_position + Vector3(0.0, 1.65, 0.0)
-
-
-func _update_monster_pose(delta: float) -> void:
-	_twitch_timer -= delta
-	if _twitch_timer <= 0.0:
-		_twitch_timer = randf_range(0.35, 1.6)
-		_twitch_roll = randf_range(-0.26, 0.26) if randf() < 0.55 else 0.0
-
-	var use_feral_crouch: bool = (
-		current_state == State.STALKING
-		or current_state == State.BEHIND_PEEK
-		or current_state == State.MOUNTAIN_WATCH
-	)
-	if _skeleton and use_feral_crouch:
-		_apply_feral_crouch_breathing(delta)
-
-
-func _apply_feral_crouch_breathing(delta: float) -> void:
-	var breath_speed: float = 2.1 if current_state == State.MOUNTAIN_WATCH else 2.6
-	var raw_breath: float = sin(_bob_time * breath_speed)
-	var inhale: float = pow(0.5 + 0.5 * raw_breath, 1.4) * 2.0 - 1.0
-	var smooth: float = clampf(delta * 10.0, 0.0, 1.0)
-
-	_pose_bone("spine", Vector3(26.0 - inhale * 2.5, 0.0, 0.0), Vector3(0.0, -0.38 + inhale * 0.024, -0.04), smooth)
-	_pose_bone("spine.001", Vector3(18.0 - inhale * 2.8, 0.0, 0.0), Vector3.ZERO, smooth)
-	_pose_bone("spine.002", Vector3(16.0 - inhale * 4.5, 0.0, 0.0), Vector3.ZERO, smooth)
-	_pose_bone("spine.003", Vector3(14.0 - inhale * 5.2, 0.0, 0.0), Vector3.ZERO, smooth)
-	_pose_bone("spine.004", Vector3(-20.0 + inhale * 2.2, 0.0, 0.0), Vector3.ZERO, smooth)
-	_pose_bone("spine.005", Vector3(-38.0 + inhale * 4.5, 0.0, rad_to_deg(_twitch_roll)), Vector3.ZERO, smooth)
-
-	_pose_bone("thigh.L", Vector3(60.0 + inhale * 1.5, -8.0, 10.0), Vector3.ZERO, smooth)
-	_pose_bone("thigh.R", Vector3(60.0 + inhale * 1.5, 8.0, -10.0), Vector3.ZERO, smooth)
-	_pose_bone("shin.L", Vector3(-78.0 - inhale * 2.0, 0.0, 0.0), Vector3.ZERO, smooth)
-	_pose_bone("shin.R", Vector3(-78.0 - inhale * 2.0, 0.0, 0.0), Vector3.ZERO, smooth)
-	_pose_bone("foot.L", Vector3(28.0, 0.0, 0.0), Vector3.ZERO, smooth)
-	_pose_bone("foot.R", Vector3(28.0, 0.0, 0.0), Vector3.ZERO, smooth)
-
-	_pose_bone("shoulder.L", Vector3(12.0, 0.0, 4.5 * inhale), Vector3.ZERO, smooth)
-	_pose_bone("shoulder.R", Vector3(12.0, 0.0, -4.5 * inhale), Vector3.ZERO, smooth)
-	_pose_bone("upper_arm.L", Vector3(-34.0 + inhale * 2.5, 0.0, 26.0), Vector3.ZERO, smooth)
-	_pose_bone("upper_arm.R", Vector3(-34.0 + inhale * 2.5, 0.0, -26.0), Vector3.ZERO, smooth)
-	_pose_bone("forearm.L", Vector3(24.0 - inhale * 3.5, 0.0, 0.0), Vector3.ZERO, smooth)
-	_pose_bone("forearm.R", Vector3(24.0 - inhale * 3.5, 0.0, 0.0), Vector3.ZERO, smooth)
-	_pose_bone("hand.L", Vector3(-68.0, 0.0, 0.0), Vector3.ZERO, smooth)
-	_pose_bone("hand.R", Vector3(-68.0, 0.0, 0.0), Vector3.ZERO, smooth)
-
-
-func _pose_bone(bname: String, euler_deg: Vector3, pos_offset: Vector3, smooth: float) -> void:
-	if not _bone_idx.has(bname):
-		return
-	var idx: int = int(_bone_idx[bname])
-	var rest: Transform3D = _skeleton.get_bone_rest(idx)
-	var offset_quat: Quaternion = Quaternion.from_euler(Vector3(
-		deg_to_rad(euler_deg.x),
-		deg_to_rad(euler_deg.y),
-		deg_to_rad(euler_deg.z)
-	))
-	var target_rot: Quaternion = (rest.basis.get_rotation_quaternion() * offset_quat).normalized()
-	var current_rot: Quaternion = _skeleton.get_bone_pose_rotation(idx)
-	_skeleton.set_bone_pose_rotation(idx, current_rot.slerp(target_rot, smooth))
-	if pos_offset != Vector3.ZERO:
-		var target_pos: Vector3 = rest.origin + pos_offset
-		var current_pos: Vector3 = _skeleton.get_bone_pose_position(idx)
-		_skeleton.set_bone_pose_position(idx, current_pos.lerp(target_pos, smooth))
