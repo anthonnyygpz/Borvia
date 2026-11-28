@@ -2,14 +2,14 @@
 
 [ext_resource type="Script" uid="uid://dxn8tfylno8ce" path="res://entities/shadow_entity/shadow_entity.gd" id="1_shadow_script"]
 [ext_resource type="AudioStream" uid="uid://bgw07yre2sv7r" path="res://assets/audio/whisper_exalation.wav" id="2_ambient"]
-[ext_resource type="AnimationLibrary" path="res://entities/shadow_entity/shadow_entity_animations.tres" id="3_flhh1"]
+[ext_resource type="AnimationLibrary" uid="uid://dvsjib481iqmk" path="res://entities/shadow_entity/shadow_entity_animations.tres" id="3_flhh1"]
 [ext_resource type="AudioStream" uid="uid://cgdc15blp3j8e" path="res://assets/audio/footsteps_back.wav" id="3_steps"]
 [ext_resource type="AudioStream" uid="uid://cdhooxjokdryr" path="res://assets/audio/jumpscare.wav" id="4_scare"]
 [ext_resource type="PackedScene" uid="uid://bm5w0tvcp53gr" path="res://entities/shadow_entity/model/Entity_Shadow.glb" id="5_entity_model"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
-radius = 0.36
-height = 2.15
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_flhh1"]
+radius = 0.54
+height = 1.32
 
 [sub_resource type="AnimationNodeAnimation" id="AnimNodeFeralIdle"]
 animation = &"Idle"
@@ -62,13 +62,13 @@ collision_mask = 0
 script = ExtResource("1_shadow_script")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1400100002]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.075, 0)
-shape = SubResource("CapsuleShape3D_body")
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.54, 0)
+shape = SubResource("CapsuleShape3D_flhh1")
 
 [node name="VisualRoot" type="Node3D" parent="." unique_id=1400100003]
 
 [node name="EntityModel" parent="VisualRoot" unique_id=1400100004 instance=ExtResource("5_entity_model")]
-transform = Transform3D(-1.25, 0, -1.0927848e-07, 0, 1.25, 0, 1.0927848e-07, 0, -1.25, 0, 0, 0)
+transform = Transform3D(-1.25, 0, -1.0927848e-07, 0, 1.25, 0, 1.0927848e-07, 0, -1.25, 0, 0, -0.74)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1400100080]
 root_node = NodePath("../VisualRoot")
@@ -83,7 +83,7 @@ parameters/Hunting/TimeScale/scale = 2.1
 parameters/Jumpscare/TimeScale/scale = 3.0
 
 [node name="AudioDrone" type="AudioStreamPlayer3D" parent="." unique_id=1400100084]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 stream = ExtResource("2_ambient")
 volume_db = 4.0
 max_distance = 22.0
@@ -97,7 +97,7 @@ max_distance = 24.0
 bus = &"SFX"
 
 [node name="AudioScare" type="AudioStreamPlayer3D" parent="." unique_id=1400100086]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.35)
 stream = ExtResource("4_scare")
 volume_db = 10.0
 max_distance = 30.0
