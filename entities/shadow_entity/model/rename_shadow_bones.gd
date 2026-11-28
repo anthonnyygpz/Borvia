@@ -83,6 +83,13 @@ func _rename_recursive(node: Node) -> void:
 			var old_name: String = skel.get_bone_name(i)
 			if BONE_MAP.has(old_name):
 				skel.set_bone_name(i, String(BONE_MAP[old_name]))
+	elif node is MeshInstance3D:
+		var mi: MeshInstance3D = node as MeshInstance3D
+		if mi.skin:
+			for j: int in range(mi.skin.get_bind_count()):
+				var bind_name: String = String(mi.skin.get_bind_name(j))
+				if BONE_MAP.has(bind_name):
+					mi.skin.set_bind_name(j, StringName(BONE_MAP[bind_name]))
 	elif node is AnimationPlayer:
 		var ap: AnimationPlayer = node as AnimationPlayer
 		for anim_name: StringName in ap.get_animation_list():
