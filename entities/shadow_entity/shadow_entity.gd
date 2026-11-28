@@ -104,7 +104,7 @@ func _snap_to_terrain_height() -> void:
 		if data and data.has_method("get_height"):
 			var h: float = float(data.call("get_height", global_position))
 			if is_finite(h) and not is_nan(h):
-				global_position.y = h - 0.15
+				global_position.y = h - 0.02
 
 
 func hide_entity() -> void:
