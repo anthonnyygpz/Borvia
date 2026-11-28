@@ -26,7 +26,6 @@ enum State {
 @onready var visual_root: Node3D = $VisualRoot
 @onready var entity_model: Node3D = get_node_or_null("VisualRoot/EntityModel")
 @onready var head_node: Node3D = $VisualRoot/Head
-@onready var jaw_pivot: Node3D = get_node_or_null("VisualRoot/Head/JawPivot")
 @onready var eye_left: MeshInstance3D = $VisualRoot/Head/EyeLeft
 @onready var eye_right: MeshInstance3D = $VisualRoot/Head/EyeRight
 @onready var aura_light: OmniLight3D = $VisualRoot/AuraLight
@@ -37,6 +36,8 @@ enum State {
 var current_state: State = State.HIDDEN
 var target_player: CharacterBody3D = null
 var _anim_player: AnimationPlayer = null
+var _skeleton: Skeleton3D = null
+var _bone_idx: Dictionary = {}
 var _walk_anim_name: StringName = &""
 var _state_timer: float = 0.0
 var _bob_time: float = 0.0
@@ -63,6 +64,19 @@ func _ready() -> void:
 func _setup_model_animation() -> void:
 	if entity_model == null:
 		return
+	_skeleton = _find_skeleton(entity_model)
+	if _skeleton:
+		var bone_names: PackedStringArray = PackedStringArray([
+			"spine", "spine.001", "spine.002", "spine.003", "spine.004", "spine.005", "headfront",
+			"thigh.L", "thigh.R", "shin.L", "shin.R", "foot.L", "foot.R",
+			"shoulder.L", "shoulder.R", "upper_arm.L", "upper_arm.R",
+			"forearm.L", "forearm.R", "hand.L", "hand.R",
+		])
+		for bname: String in bone_names:
+			var idx: int = _skeleton.find_bone(bname)
+			if idx != -1:
+				_bone_idx[bname] = idx
+
 	_anim_player = _find_animation_player(entity_model)
 	if _anim_player == null:
 		return
@@ -73,6 +87,16 @@ func _setup_model_animation() -> void:
 			if anim:
 				anim.loop_mode = Animation.LOOP_LINEAR
 			break
+
+
+func _find_skeleton(root: Node) -> Skeleton3D:
+	if root is Skeleton3D:
+		return root as Skeleton3D
+	for child: Node in root.get_children():
+		var found: Skeleton3D = _find_skeleton(child)
+		if found != null:
+			return found
+	return null
 
 
 func _find_animation_player(root: Node) -> AnimationPlayer:
@@ -90,7 +114,11 @@ func _set_model_anim_speed(speed: float) -> void:
 		return
 	if speed <= 0.0:
 		_anim_player.stop()
+		if _skeleton:
+			_skeleton.reset_bone_poses()
 		return
+	if _skeleton:
+		_skeleton.reset_bone_poses()
 	_anim_player.speed_scale = speed
 	if not _anim_player.is_playing() or _anim_player.current_animation != _walk_anim_name:
 		_anim_player.play(_walk_anim_name)
@@ -111,7 +139,7 @@ func _enter_mountain_watch() -> void:
 		audio_drone.stop()
 	if audio_steps:
 		audio_steps.stop()
-	_set_model_anim_speed(0.22)
+	_set_model_anim_speed(0.0)
 
 
 func _snap_to_terrain_height() -> void:
@@ -157,7 +185,7 @@ func spawn_behind_player(player: CharacterBody3D, distance: float = 1.95, durati
 	if audio_drone:
 		audio_drone.pitch_scale = 1.0
 		audio_drone.play()
-	_set_model_anim_speed(0.25)
+	_set_model_anim_speed(0.0)
 
 
 func _compute_behind_player_position(player: CharacterBody3D, distance: float) -> Vector3:
@@ -189,7 +217,7 @@ func spawn_stalking(spawn_pos: Vector3, player: CharacterBody3D, duration: float
 	if audio_drone:
 		audio_drone.pitch_scale = 0.95
 		audio_drone.play()
-	_set_model_anim_speed(0.22)
+	_set_model_anim_speed(0.0)
 
 
 func start_hunt(spawn_pos: Vector3, player: CharacterBody3D) -> void:
@@ -252,7 +280,11 @@ func _physics_process(delta: float) -> void:
 
 	_bob_time += delta
 	if visual_root:
-		visual_root.position.y = sin(_bob_time * 4.5) * 0.04
+		if current_state == State.HUNTING or current_state == State.JUMPSCARE:
+			visual_root.position.y = sin(_bob_time * 12.0) * 0.03
+		else:
+			visual_root.position.y = 0.0
+			visual_root.scale = Vector3.ONE
 	_update_monster_pose(delta)
 
 	match current_state:
@@ -273,13 +305,9 @@ func _process_mountain_watch(delta: float) -> void:
 		target_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if target_player:
 		_face_player(delta * 2.5)
-	if visual_root:
-		var breath: float = sin(_bob_time * 1.65)
-		visual_root.position.y = breath * 0.12
-		visual_root.scale = Vector3(1.0 + breath * 0.055, 1.0 + breath * 0.045, 1.0 + breath * 0.065)
 	if aura_light:
-		aura_light.light_energy = 0.5 + sin(_bob_time * 1.65) * 0.2
-	_set_eyes_intensity(mountain_eye_energy + sin(_bob_time * 1.65) * 0.9)
+		aura_light.light_energy = 0.5 + sin(_bob_time * 2.0) * 0.2
+	_set_eyes_intensity(mountain_eye_energy + sin(_bob_time * 2.0) * 0.9)
 
 
 func _process_behind_peek(delta: float) -> void:
@@ -428,19 +456,76 @@ func _set_eyes_intensity(energy: float) -> void:
 
 
 func _update_monster_pose(delta: float) -> void:
-	if jaw_pivot == null:
-		return
-	var target_jaw_deg: float = -24.0 + sin(_bob_time * 6.5) * 6.0
-	if current_state == State.HUNTING:
-		target_jaw_deg = -40.0 + sin(_bob_time * 18.0) * 7.0
-	elif current_state == State.JUMPSCARE:
-		target_jaw_deg = -56.0 + sin(_bob_time * 32.0) * 6.0
-	var target_rad: float = deg_to_rad(target_jaw_deg)
-	jaw_pivot.rotation.x = lerpf(jaw_pivot.rotation.x, target_rad, clampf(delta * 16.0, 0.0, 1.0))
-
 	_twitch_timer -= delta
 	if _twitch_timer <= 0.0:
-		_twitch_timer = randf_range(0.18, 1.1)
-		_twitch_roll = randf_range(-0.34, 0.34) if randf() < 0.65 else 0.0
-	if head_node:
-		head_node.rotation.z = lerpf(head_node.rotation.z, _twitch_roll, clampf(delta * 18.0, 0.0, 1.0))
+		_twitch_timer = randf_range(0.35, 1.6)
+		_twitch_roll = randf_range(-0.26, 0.26) if randf() < 0.55 else 0.0
+
+	var use_feral_crouch: bool = (
+		current_state == State.STALKING
+		or current_state == State.BEHIND_PEEK
+		or current_state == State.MOUNTAIN_WATCH
+	)
+	if _skeleton and use_feral_crouch:
+		_apply_feral_crouch_breathing(delta)
+	_sync_head_to_skeleton()
+
+
+func _apply_feral_crouch_breathing(delta: float) -> void:
+	var breath_speed: float = 2.1 if current_state == State.MOUNTAIN_WATCH else 2.6
+	var raw_breath: float = sin(_bob_time * breath_speed)
+	var inhale: float = pow(0.5 + 0.5 * raw_breath, 1.4) * 2.0 - 1.0
+	var smooth: float = clampf(delta * 10.0, 0.0, 1.0)
+
+	_pose_bone("spine", Vector3(26.0 - inhale * 2.5, 0.0, 0.0), Vector3(0.0, -0.38 + inhale * 0.024, -0.04), smooth)
+	_pose_bone("spine.001", Vector3(18.0 - inhale * 2.8, 0.0, 0.0), Vector3.ZERO, smooth)
+	_pose_bone("spine.002", Vector3(16.0 - inhale * 4.5, 0.0, 0.0), Vector3.ZERO, smooth)
+	_pose_bone("spine.003", Vector3(14.0 - inhale * 5.2, 0.0, 0.0), Vector3.ZERO, smooth)
+	_pose_bone("spine.004", Vector3(-20.0 + inhale * 2.2, 0.0, 0.0), Vector3.ZERO, smooth)
+	_pose_bone("spine.005", Vector3(-38.0 + inhale * 4.5, 0.0, rad_to_deg(_twitch_roll)), Vector3.ZERO, smooth)
+
+	_pose_bone("thigh.L", Vector3(60.0 + inhale * 1.5, -8.0, 10.0), Vector3.ZERO, smooth)
+	_pose_bone("thigh.R", Vector3(60.0 + inhale * 1.5, 8.0, -10.0), Vector3.ZERO, smooth)
+	_pose_bone("shin.L", Vector3(-78.0 - inhale * 2.0, 0.0, 0.0), Vector3.ZERO, smooth)
+	_pose_bone("shin.R", Vector3(-78.0 - inhale * 2.0, 0.0, 0.0), Vector3.ZERO, smooth)
+	_pose_bone("foot.L", Vector3(28.0, 0.0, 0.0), Vector3.ZERO, smooth)
+	_pose_bone("foot.R", Vector3(28.0, 0.0, 0.0), Vector3.ZERO, smooth)
+
+	_pose_bone("shoulder.L", Vector3(12.0, 0.0, 4.5 * inhale), Vector3.ZERO, smooth)
+	_pose_bone("shoulder.R", Vector3(12.0, 0.0, -4.5 * inhale), Vector3.ZERO, smooth)
+	_pose_bone("upper_arm.L", Vector3(-34.0 + inhale * 2.5, 0.0, 26.0), Vector3.ZERO, smooth)
+	_pose_bone("upper_arm.R", Vector3(-34.0 + inhale * 2.5, 0.0, -26.0), Vector3.ZERO, smooth)
+	_pose_bone("forearm.L", Vector3(24.0 - inhale * 3.5, 0.0, 0.0), Vector3.ZERO, smooth)
+	_pose_bone("forearm.R", Vector3(24.0 - inhale * 3.5, 0.0, 0.0), Vector3.ZERO, smooth)
+	_pose_bone("hand.L", Vector3(-68.0, 0.0, 0.0), Vector3.ZERO, smooth)
+	_pose_bone("hand.R", Vector3(-68.0, 0.0, 0.0), Vector3.ZERO, smooth)
+
+
+func _pose_bone(bname: String, euler_deg: Vector3, pos_offset: Vector3, smooth: float) -> void:
+	if not _bone_idx.has(bname):
+		return
+	var idx: int = int(_bone_idx[bname])
+	var rest: Transform3D = _skeleton.get_bone_rest(idx)
+	var offset_quat: Quaternion = Quaternion.from_euler(Vector3(
+		deg_to_rad(euler_deg.x),
+		deg_to_rad(euler_deg.y),
+		deg_to_rad(euler_deg.z)
+	))
+	var target_rot: Quaternion = (rest.basis.get_rotation_quaternion() * offset_quat).normalized()
+	var current_rot: Quaternion = _skeleton.get_bone_pose_rotation(idx)
+	_skeleton.set_bone_pose_rotation(idx, current_rot.slerp(target_rot, smooth))
+	if pos_offset != Vector3.ZERO:
+		var target_pos: Vector3 = rest.origin + pos_offset
+		var current_pos: Vector3 = _skeleton.get_bone_pose_position(idx)
+		_skeleton.set_bone_pose_position(idx, current_pos.lerp(target_pos, smooth))
+
+
+func _sync_head_to_skeleton() -> void:
+	if _skeleton == null or head_node == null:
+		return
+	var key: String = "headfront" if _bone_idx.has("headfront") else "spine.005"
+	if not _bone_idx.has(key):
+		return
+	var idx: int = int(_bone_idx[key])
+	var bone_world: Transform3D = _skeleton.global_transform * _skeleton.get_bone_global_pose(idx)
+	head_node.global_position = bone_world.origin
