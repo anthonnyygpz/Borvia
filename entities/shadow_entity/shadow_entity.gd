@@ -20,15 +20,9 @@ enum State {
 @export var catch_distance: float = 1.65
 @export var vanish_distance: float = 2.8
 @export var mountain_watch_mode: bool = false
-@export var mountain_eye_scale: float = 1.85
-@export var mountain_eye_energy: float = 7.5
 
 @onready var visual_root: Node3D = $VisualRoot
 @onready var entity_model: Node3D = get_node_or_null("VisualRoot/EntityModel")
-@onready var head_node: Node3D = $VisualRoot/Head
-@onready var eye_left: MeshInstance3D = $VisualRoot/Head/EyeLeft
-@onready var eye_right: MeshInstance3D = $VisualRoot/Head/EyeRight
-@onready var aura_light: OmniLight3D = $VisualRoot/AuraLight
 @onready var audio_drone: AudioStreamPlayer3D = $AudioDrone
 @onready var audio_steps: AudioStreamPlayer3D = $AudioSteps
 @onready var audio_scare: AudioStreamPlayer3D = $AudioScare
@@ -51,8 +45,6 @@ var _twitch_roll: float = 0.0
 
 func _ready() -> void:
 	add_to_group("exclude_blackout")
-	if aura_light:
-		aura_light.add_to_group("exclude_blackout")
 	_setup_model_animation()
 	if mountain_watch_mode:
 		_enter_mountain_watch()
@@ -128,13 +120,6 @@ func _enter_mountain_watch() -> void:
 	current_state = State.MOUNTAIN_WATCH
 	visible = true
 	_snap_to_terrain_height()
-	_set_eyes_intensity(mountain_eye_energy)
-	for eye: MeshInstance3D in [eye_left, eye_right]:
-		if eye:
-			eye.scale = Vector3.ONE * mountain_eye_scale
-	if aura_light:
-		aura_light.light_energy = 0.55
-		aura_light.omni_range = 3.8
 	if audio_drone:
 		audio_drone.stop()
 	if audio_steps:
@@ -179,9 +164,6 @@ func spawn_behind_player(player: CharacterBody3D, distance: float = 1.95, durati
 	global_position = _compute_behind_player_position(player, distance)
 	visible = true
 	_face_player(1.0)
-	_set_eyes_intensity(3.4)
-	if aura_light:
-		aura_light.light_energy = 0.35
 	if audio_drone:
 		audio_drone.pitch_scale = 1.0
 		audio_drone.play()
@@ -211,9 +193,6 @@ func spawn_stalking(spawn_pos: Vector3, player: CharacterBody3D, duration: float
 	_stare_warning_sent = false
 	visible = true
 	_face_player(1.0)
-	_set_eyes_intensity(1.8)
-	if aura_light:
-		aura_light.light_energy = 0.25
 	if audio_drone:
 		audio_drone.pitch_scale = 0.95
 		audio_drone.play()
@@ -229,9 +208,6 @@ func start_hunt(spawn_pos: Vector3, player: CharacterBody3D) -> void:
 	_state_timer = 6.5
 	visible = true
 	_face_player(1.0)
-	_set_eyes_intensity(5.0)
-	if aura_light:
-		aura_light.light_energy = 1.2
 	if audio_drone:
 		audio_drone.pitch_scale = 0.85
 		audio_drone.play()
@@ -248,9 +224,6 @@ func trigger_jumpscare(player: CharacterBody3D) -> void:
 	current_state = State.JUMPSCARE
 	_state_timer = 1.4
 	visible = true
-	_set_eyes_intensity(8.0)
-	if aura_light:
-		aura_light.light_energy = 2.6
 
 	if audio_steps:
 		audio_steps.stop()
@@ -271,7 +244,7 @@ func trigger_jumpscare(player: CharacterBody3D) -> void:
 		global_position = target_player.global_position + forward * 0.95
 		_face_player(1.0)
 		if cam:
-			cam.look_at(head_node.global_position, Vector3.UP)
+			cam.look_at(_get_head_world_position(), Vector3.UP)
 
 
 func _physics_process(delta: float) -> void:
@@ -305,9 +278,6 @@ func _process_mountain_watch(delta: float) -> void:
 		target_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if target_player:
 		_face_player(delta * 2.5)
-	if aura_light:
-		aura_light.light_energy = 0.5 + sin(_bob_time * 2.0) * 0.2
-	_set_eyes_intensity(mountain_eye_energy + sin(_bob_time * 2.0) * 0.9)
 
 
 func _process_behind_peek(delta: float) -> void:
@@ -334,9 +304,6 @@ func _process_behind_peek(delta: float) -> void:
 	if _is_player_looking_at_me(0.58):
 		_seen_by_player = true
 		_vanish_delay_timer = 0.16
-		_set_eyes_intensity(7.0)
-		if aura_light:
-			aura_light.light_energy = 1.1
 		if audio_scare:
 			audio_scare.pitch_scale = 0.65
 			audio_scare.play()
@@ -397,13 +364,13 @@ func _process_jumpscare(delta: float) -> void:
 	_state_timer -= delta
 	if target_player:
 		var cam: Camera3D = target_player.get_node_or_null("Camera3D") as Camera3D
-		if cam and head_node:
+		if cam:
 			var jitter: Vector3 = Vector3(
 				randf_range(-0.09, 0.09),
 				randf_range(-0.09, 0.09),
 				randf_range(-0.09, 0.09)
 			)
-			cam.look_at(head_node.global_position + jitter, Vector3.UP)
+			cam.look_at(_get_head_world_position() + jitter, Vector3.UP)
 
 	if _state_timer <= 0.0:
 		hide_entity()
@@ -448,11 +415,13 @@ func _is_player_flashlight_on() -> bool:
 	return flash != null and flash.visible
 
 
-func _set_eyes_intensity(energy: float) -> void:
-	for eye: MeshInstance3D in [eye_left, eye_right]:
-		if eye and eye.material_override is StandardMaterial3D:
-			var mat: StandardMaterial3D = eye.material_override as StandardMaterial3D
-			mat.emission_energy_multiplier = energy
+func _get_head_world_position() -> Vector3:
+	if _skeleton:
+		var key: String = "headfront" if _bone_idx.has("headfront") else "spine.005"
+		if _bone_idx.has(key):
+			var idx: int = int(_bone_idx[key])
+			return (_skeleton.global_transform * _skeleton.get_bone_global_pose(idx)).origin
+	return global_position + Vector3(0.0, 1.65, 0.0)
 
 
 func _update_monster_pose(delta: float) -> void:
@@ -468,7 +437,6 @@ func _update_monster_pose(delta: float) -> void:
 	)
 	if _skeleton and use_feral_crouch:
 		_apply_feral_crouch_breathing(delta)
-	_sync_head_to_skeleton()
 
 
 func _apply_feral_crouch_breathing(delta: float) -> void:
@@ -518,14 +486,3 @@ func _pose_bone(bname: String, euler_deg: Vector3, pos_offset: Vector3, smooth: 
 		var target_pos: Vector3 = rest.origin + pos_offset
 		var current_pos: Vector3 = _skeleton.get_bone_pose_position(idx)
 		_skeleton.set_bone_pose_position(idx, current_pos.lerp(target_pos, smooth))
-
-
-func _sync_head_to_skeleton() -> void:
-	if _skeleton == null or head_node == null:
-		return
-	var key: String = "headfront" if _bone_idx.has("headfront") else "spine.005"
-	if not _bone_idx.has(key):
-		return
-	var idx: int = int(_bone_idx[key])
-	var bone_world: Transform3D = _skeleton.global_transform * _skeleton.get_bone_global_pose(idx)
-	head_node.global_position = bone_world.origin

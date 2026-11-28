@@ -52,17 +52,17 @@
 [ext_resource type="AudioStream" uid="uid://dm31oc5khrllu" path="res://assets/audio/rule_failure.wav" id="50_3hn2d"]
 [ext_resource type="PackedScene" path="res://scenes/props/power_lever/power_lever.tscn" id="51_power_lever"]
 [ext_resource type="PackedScene" path="res://scenes/ui/phone_dialogue/phone_dialogue.tscn" id="52_phone_dialogue"]
-[ext_resource type="Script" path="res://core/horror/storage_door_slam_event.gd" id="53_storage_slam"]
-[ext_resource type="AudioStream" path="res://assets/audio/dialogs/storage_slam_01_employee.mp3" id="54_slam_v1"]
-[ext_resource type="AudioStream" path="res://assets/audio/dialogs/storage_slam_02_employee.mp3" id="55_slam_v2"]
-[ext_resource type="PackedScene" path="res://entities/shadow_entity/shadow_entity.tscn" id="56_shadow_entity"]
-[ext_resource type="Script" path="res://core/horror/store_rules_events.gd" id="57_store_rules"]
-[ext_resource type="AudioStream" path="res://assets/audio/coffee_machine_brew.wav" id="58_microwave_hum"]
-[ext_resource type="AudioStream" path="res://assets/audio/order_notification.wav" id="59_call_ring"]
+[ext_resource type="Script" uid="uid://dqxl0vs435c45" path="res://core/horror/storage_door_slam_event.gd" id="53_storage_slam"]
+[ext_resource type="AudioStream" uid="uid://clmw6ixbxwlgd" path="res://assets/audio/dialogs/storage_slam_01_employee.mp3" id="54_slam_v1"]
+[ext_resource type="AudioStream" uid="uid://cxkx0f2dut8uw" path="res://assets/audio/dialogs/storage_slam_02_employee.mp3" id="55_slam_v2"]
+[ext_resource type="PackedScene" uid="uid://fnq320l2apve" path="res://entities/shadow_entity/shadow_entity.tscn" id="56_shadow_entity"]
+[ext_resource type="Script" uid="uid://bsv2ubnhbddyh" path="res://core/horror/store_rules_events.gd" id="57_store_rules"]
+[ext_resource type="AudioStream" uid="uid://bc4sbfj7uwdre" path="res://assets/audio/coffee_machine_brew.wav" id="58_microwave_hum"]
+[ext_resource type="AudioStream" uid="uid://cyavkyf8tv83" path="res://assets/audio/order_notification.wav" id="59_call_ring"]
 [ext_resource type="AudioStream" uid="uid://nc5tgf3idav6" path="res://assets/audio/dialogs/fake_call_01_manager.mp3" id="60_fake_voice"]
 [ext_resource type="PackedScene" path="res://scenes/props/rules_note/rules_note.tscn" id="61_rules_note"]
 [ext_resource type="PackedScene" path="res://scenes/ui/horror_hud/horror_hud.tscn" id="62_horror_hud"]
-[ext_resource type="AudioStream" path="res://assets/audio/paper_falling.wav" id="63_note_drop"]
+[ext_resource type="AudioStream" uid="uid://buux52tpjl65h" path="res://assets/audio/paper_falling.wav" id="63_note_drop"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2y1c"]
 albedo_color = Color(0.12, 0.12, 0.12, 1)
@@ -144,8 +144,8 @@ shader_parameter/cirrus_absorption = 2.0
 shader_parameter/cirrus_sky_tint_fade = 0.5
 shader_parameter/cirrus_size = 1.0
 shader_parameter/cirrus_uv = Vector2(0.16, 0.11)
-shader_parameter/cirrus_position1 = Vector2(0.80848193, 0.80848193)
-shader_parameter/cirrus_position2 = Vector2(0.80848193, 0.80848193)
+shader_parameter/cirrus_position1 = Vector2(0.045537196, 0.045537196)
+shader_parameter/cirrus_position2 = Vector2(0.045537196, 0.045537196)
 shader_parameter/cirrus_texture = ExtResource("12_oo87l")
 shader_parameter/cumulus_visible = true
 shader_parameter/cumulus_intensity = 0.6
@@ -155,7 +155,7 @@ shader_parameter/cumulus_absorption = 2.0
 shader_parameter/cumulus_noise_freq = 2.7
 shader_parameter/cumulus_sky_tint_fade = 0.0
 shader_parameter/cumulus_size = 0.5
-shader_parameter/cumulus_position = Vector2(4.0428905, 4.0428905)
+shader_parameter/cumulus_position = Vector2(0.22769104, 0.22769104)
 shader_parameter/cumulus_texture = ExtResource("13_nc0g7")
 shader_parameter/cumulus_partial_mie_phase = Vector3(0.957564, 1.042436, 0.412)
 shader_parameter/cumulus_mie_intensity = 1.0
@@ -545,14 +545,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.95, 1.166, 1.43)
 transform = Transform3D(0.92718387, 0, -0.37460658, 0, 1, 0, 0.37460658, 0, 0.92718387, -4.05, 1.68, 0.48)
 power_lever = NodePath("../PowerLeverStorage")
 phone_dialogue = NodePath("../../PhoneDialogue")
-fall_offset = Vector3(0.32, -1.668, 0.06)
 drop_sound = ExtResource("63_note_drop")
 
 [node name="OpenSign" parent="Props" unique_id=1862991854 instance=ExtResource("42_open_sign")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.15, 1.55, 4.86)
 
 [node name="PowerLeverStorage" parent="Props" unique_id=1862991855 node_paths=PackedStringArray("lights_container") instance=ExtResource("51_power_lever")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.26, 1.42, 1.0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.26, 1.42, 1)
 is_power_on = false
 allow_toggle = true
 lights_container = NodePath("../../Arquitecture/LigthPanels")
@@ -669,10 +668,8 @@ phone_dialogue = NodePath("../PhoneDialogue")
 monologue_voice_lines = Array[AudioStream]([ExtResource("54_slam_v1"), ExtResource("55_slam_v2")])
 
 [node name="MountainShadowEntity" parent="." unique_id=1910622460 instance=ExtResource("56_shadow_entity")]
-transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, 602.0, 120.0, 392.0)
+transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, 602, 101.36553, 355.6917)
 mountain_watch_mode = true
-mountain_eye_scale = 1.65
-mountain_eye_energy = 5.8
 
 [node name="StoreRulesEvents" type="Node" parent="." unique_id=1910622461 node_paths=PackedStringArray("pos_terminal", "coffee_machine", "microwave", "buyer", "phone_dialogue")]
 script = ExtResource("57_store_rules")
