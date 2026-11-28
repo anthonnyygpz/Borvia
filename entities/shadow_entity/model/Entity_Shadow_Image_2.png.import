@@ -2,17 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1plr6p3jqcs"
-path.s3tc="res://.godot/imported/nahual_flesh_albedo.png-b2dc2a8dd3af92309f1c422028058f6d.s3tc.ctex"
+uid="uid://dn0x01f0vbbdh"
+path.s3tc="res://.godot/imported/Entity_Shadow_Image_2.png-9a34c43df6a237e392525c18ac8d49aa.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
+generator_parameters={
+"md5": "2631bef47541223fa3bd5ec04f71786b"
+}
 
 [deps]
 
-source_file="res://assets/materials/nahual/nahual_flesh_albedo.png"
-dest_files=["res://.godot/imported/nahual_flesh_albedo.png-b2dc2a8dd3af92309f1c422028058f6d.s3tc.ctex"]
+source_file="res://entities/shadow_entity/model/Entity_Shadow_Image_2.png"
+dest_files=["res://.godot/imported/Entity_Shadow_Image_2.png-9a34c43df6a237e392525c18ac8d49aa.s3tc.ctex"]
 
 [params]
 
@@ -22,12 +25,12 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
+roughness/mode=1
+roughness/src_normal="res://entities/shadow_entity/model/Entity_Shadow_Image_2.png"
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2

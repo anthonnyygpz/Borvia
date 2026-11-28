@@ -24,6 +24,7 @@ enum State {
 @export var mountain_eye_energy: float = 7.5
 
 @onready var visual_root: Node3D = $VisualRoot
+@onready var entity_model: Node3D = get_node_or_null("VisualRoot/EntityModel")
 @onready var head_node: Node3D = $VisualRoot/Head
 @onready var jaw_pivot: Node3D = get_node_or_null("VisualRoot/Head/JawPivot")
 @onready var eye_left: MeshInstance3D = $VisualRoot/Head/EyeLeft
@@ -35,6 +36,8 @@ enum State {
 
 var current_state: State = State.HIDDEN
 var target_player: CharacterBody3D = null
+var _anim_player: AnimationPlayer = null
+var _walk_anim_name: StringName = &""
 var _state_timer: float = 0.0
 var _bob_time: float = 0.0
 var _stare_warning_sent: bool = false
@@ -49,11 +52,48 @@ func _ready() -> void:
 	add_to_group("exclude_blackout")
 	if aura_light:
 		aura_light.add_to_group("exclude_blackout")
+	_setup_model_animation()
 	if mountain_watch_mode:
 		_enter_mountain_watch()
 		return
 	add_to_group("shadow_entity")
 	hide_entity()
+
+
+func _setup_model_animation() -> void:
+	if entity_model == null:
+		return
+	_anim_player = _find_animation_player(entity_model)
+	if _anim_player == null:
+		return
+	for anim_name: StringName in _anim_player.get_animation_list():
+		if anim_name != &"RESET":
+			_walk_anim_name = anim_name
+			var anim: Animation = _anim_player.get_animation(anim_name)
+			if anim:
+				anim.loop_mode = Animation.LOOP_LINEAR
+			break
+
+
+func _find_animation_player(root: Node) -> AnimationPlayer:
+	if root is AnimationPlayer:
+		return root as AnimationPlayer
+	for child: Node in root.get_children():
+		var found: AnimationPlayer = _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+
+func _set_model_anim_speed(speed: float) -> void:
+	if _anim_player == null or _walk_anim_name == &"":
+		return
+	if speed <= 0.0:
+		_anim_player.stop()
+		return
+	_anim_player.speed_scale = speed
+	if not _anim_player.is_playing() or _anim_player.current_animation != _walk_anim_name:
+		_anim_player.play(_walk_anim_name)
 
 
 func _enter_mountain_watch() -> void:
@@ -71,6 +111,7 @@ func _enter_mountain_watch() -> void:
 		audio_drone.stop()
 	if audio_steps:
 		audio_steps.stop()
+	_set_model_anim_speed(0.22)
 
 
 func _snap_to_terrain_height() -> void:
@@ -94,6 +135,7 @@ func hide_entity() -> void:
 		audio_drone.stop()
 	if audio_steps:
 		audio_steps.stop()
+	_set_model_anim_speed(0.0)
 
 
 func spawn_behind_player(player: CharacterBody3D, distance: float = 1.95, duration: float = 7.5) -> void:
@@ -115,6 +157,7 @@ func spawn_behind_player(player: CharacterBody3D, distance: float = 1.95, durati
 	if audio_drone:
 		audio_drone.pitch_scale = 1.0
 		audio_drone.play()
+	_set_model_anim_speed(0.25)
 
 
 func _compute_behind_player_position(player: CharacterBody3D, distance: float) -> Vector3:
@@ -146,6 +189,7 @@ func spawn_stalking(spawn_pos: Vector3, player: CharacterBody3D, duration: float
 	if audio_drone:
 		audio_drone.pitch_scale = 0.95
 		audio_drone.play()
+	_set_model_anim_speed(0.22)
 
 
 func start_hunt(spawn_pos: Vector3, player: CharacterBody3D) -> void:
@@ -166,6 +210,7 @@ func start_hunt(spawn_pos: Vector3, player: CharacterBody3D) -> void:
 	if audio_steps:
 		audio_steps.pitch_scale = 1.35
 		audio_steps.play()
+	_set_model_anim_speed(2.1)
 
 
 func trigger_jumpscare(player: CharacterBody3D) -> void:
@@ -187,6 +232,7 @@ func trigger_jumpscare(player: CharacterBody3D) -> void:
 	if audio_scare:
 		audio_scare.pitch_scale = 1.0
 		audio_scare.play()
+	_set_model_anim_speed(3.0)
 
 	if target_player:
 		target_player.set_physics_process(false)
