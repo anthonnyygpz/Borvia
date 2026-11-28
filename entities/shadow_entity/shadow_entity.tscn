@@ -5,7 +5,7 @@
 [ext_resource type="AudioStream" uid="uid://cgdc15blp3j8e" path="res://assets/audio/footsteps_back.wav" id="3_steps"]
 [ext_resource type="AudioStream" uid="uid://cdhooxjokdryr" path="res://assets/audio/jumpscare.wav" id="4_scare"]
 [ext_resource type="PackedScene" uid="uid://bm5w0tvcp53gr" path="res://entities/shadow_entity/model/Entity_Shadow.glb" id="5_entity_model"]
-[ext_resource type="AnimationLibrary" uid="uid://d288ub6bj438y" path="res://entities/shadow_entity/shadow_entity_anims.res" id="6_anims"]
+[ext_resource type="AnimationLibrary" path="res://entities/shadow_entity/shadow_entity_animations.res" id="6_anims"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.36
