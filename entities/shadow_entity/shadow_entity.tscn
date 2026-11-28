@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://dxn8tfylno8ce" path="res://entities/shadow_entity/shadow_entity.gd" id="1_shadow_script"]
 [ext_resource type="AudioStream" uid="uid://bgw07yre2sv7r" path="res://assets/audio/whisper_exalation.wav" id="2_ambient"]
+[ext_resource type="AnimationLibrary" path="res://entities/shadow_entity/shadow_entity_animations.tres" id="3_flhh1"]
 [ext_resource type="AudioStream" uid="uid://cgdc15blp3j8e" path="res://assets/audio/footsteps_back.wav" id="3_steps"]
 [ext_resource type="AudioStream" uid="uid://cdhooxjokdryr" path="res://assets/audio/jumpscare.wav" id="4_scare"]
 [ext_resource type="PackedScene" uid="uid://bm5w0tvcp53gr" path="res://entities/shadow_entity/model/Entity_Shadow.glb" id="5_entity_model"]
-[ext_resource type="AnimationLibrary" path="res://entities/shadow_entity/shadow_entity_animations.res" id="6_anims"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.36
@@ -72,7 +72,7 @@ transform = Transform3D(-1.25, 0, -1.0927848e-07, 0, 1.25, 0, 1.0927848e-07, 0, 
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1400100080]
 root_node = NodePath("../VisualRoot")
-libraries/ = ExtResource("6_anims")
+libraries/ = ExtResource("3_flhh1")
 
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=1400100081]
 active = false
