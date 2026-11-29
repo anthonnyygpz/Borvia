@@ -98,6 +98,10 @@ const FIRST_ORDER_DONE_LINES: Array[Dictionary] = [
 @export var sfx_call_beep: AudioStream
 @export var voice_lines: Array[AudioStream] = []
 @export var post_intro_voice_lines: Array[AudioStream] = []
+@export var power_on_voice: AudioStream
+@export var store_opened_voice: AudioStream
+@export var first_customer_voice: AudioStream
+@export var first_order_done_voice: AudioStream
 @export var auto_start: bool = true
 
 @onready var dialogue_panel: PanelContainer = $DialoguePanel
@@ -400,7 +404,7 @@ func _on_power_restored(_player: Node3D) -> void:
 	_refresh_objective()
 	if not _power_on_commented:
 		_power_on_commented = true
-		play_monologue(POWER_ON_LINES)
+		play_monologue(POWER_ON_LINES, _single_clip(power_on_voice))
 
 
 func _on_store_opened() -> void:
@@ -408,21 +412,28 @@ func _on_store_opened() -> void:
 	_refresh_objective()
 	if not _store_opened_commented:
 		_store_opened_commented = true
-		play_monologue(STORE_OPENED_LINES)
+		play_monologue(STORE_OPENED_LINES, _single_clip(store_opened_voice))
 
 
 func _on_first_customer_arrived(_order: Variant = null) -> void:
 	if _first_customer_commented:
 		return
 	_first_customer_commented = true
-	play_monologue(FIRST_CUSTOMER_LINES)
+	play_monologue(FIRST_CUSTOMER_LINES, _single_clip(first_customer_voice))
 
 
 func _on_first_order_completed() -> void:
 	if _first_order_commented:
 		return
 	_first_order_commented = true
-	play_monologue(FIRST_ORDER_DONE_LINES)
+	play_monologue(FIRST_ORDER_DONE_LINES, _single_clip(first_order_done_voice))
+
+
+func _single_clip(stream: AudioStream) -> Array[AudioStream]:
+	var clips: Array[AudioStream] = []
+	if stream != null:
+		clips.append(stream)
+	return clips
 
 
 func _refresh_objective() -> void:

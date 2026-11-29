@@ -59,7 +59,7 @@
 [ext_resource type="Script" path="res://core/horror/store_rules_events.gd" id="57_store_rules"]
 [ext_resource type="AudioStream" path="res://assets/audio/coffee_machine_brew.wav" id="58_microwave_hum"]
 [ext_resource type="AudioStream" path="res://assets/audio/order_notification.wav" id="59_call_ring"]
-[ext_resource type="AudioStream" uid="uid://nc5tgf3idav6" path="res://assets/audio/dialogs/fake_call_01_manager.mp3" id="60_fake_voice"]
+[ext_resource type="AudioStream" uid="uid://ddbfmo2h1l6dv" path="res://assets/audio/dialogs/fake_call_01_manager.mp3" id="60_fake_voice"]
 [ext_resource type="PackedScene" path="res://scenes/ui/horror_hud/horror_hud.tscn" id="62_horror_hud"]
 [ext_resource type="Script" path="res://scenes/levels/oxxo_trailer/trailer_director.gd" id="64_trailer_dir"]
 [ext_resource type="FontFile" uid="uid://di6ejxo8m4nmi" path="res://assets/fonts/Cinzel-Regular.ttf" id="65_cinzel"]

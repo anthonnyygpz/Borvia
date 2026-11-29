@@ -48,6 +48,8 @@ const DAWN_EPILOGUE_LINES: Array[Dictionary] = [
 @export var store_rules_events: StoreRulesEvents
 @export var shadow_watcher: ShadowEntity
 @export var sky_3d: Node
+@export var blackout_voice_lines: Array[AudioStream] = []
+@export var epilogue_voice_lines: Array[AudioStream] = []
 
 var shift_minutes: float = 0.0
 var current_act: int = 0
@@ -165,7 +167,7 @@ func _trigger_climax_blackout() -> void:
 	if horror_hud:
 		horror_hud.show_warning("5:00 AM — ¡APAGÓN! Restaura la luz en el almacén y resiste hasta las 6:00 AM.", 6.0)
 	if phone_dialogue:
-		phone_dialogue.play_monologue(BLACKOUT_CLIMAX_LINES)
+		phone_dialogue.play_monologue(BLACKOUT_CLIMAX_LINES, blackout_voice_lines)
 
 
 func _trigger_shift_complete() -> void:
@@ -179,7 +181,7 @@ func _trigger_shift_complete() -> void:
 	if phone_dialogue:
 		if not phone_dialogue.dialogue_finished.is_connected(_on_epilogue_finished):
 			phone_dialogue.dialogue_finished.connect(_on_epilogue_finished, CONNECT_ONE_SHOT)
-		phone_dialogue.play_monologue(DAWN_EPILOGUE_LINES, [], true, "GERENTE", false)
+		phone_dialogue.play_monologue(DAWN_EPILOGUE_LINES, epilogue_voice_lines, true, "GERENTE", false)
 	else:
 		_on_epilogue_finished()
 

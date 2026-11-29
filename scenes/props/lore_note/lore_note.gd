@@ -4,6 +4,7 @@ extends StaticBody3D
 @export var prompt_text: String = "Leer nota arrugada"
 @export var speaker_name: String = "NOTA DEL TURNO ANTERIOR"
 @export_multiline var note_lines: Array[String] = []
+@export var voice_lines: Array[AudioStream] = []
 @export var phone_dialogue: PhoneDialogue
 
 @onready var interactable: Interactable = $Interactable
@@ -32,4 +33,4 @@ func _on_interacted(_player: Node3D) -> void:
 			"is_manager": false,
 			"text": line,
 		})
-	target_dialogue.play_monologue(entries)
+	target_dialogue.play_monologue(entries, voice_lines)

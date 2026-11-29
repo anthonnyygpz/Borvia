@@ -3,10 +3,10 @@
 [ext_resource type="Script" path="res://scenes/props/rules_note/rules_note.gd" id="1_note_script"]
 [ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="2_interactable"]
 [ext_resource type="PackedScene" uid="uid://dnvs7yunqrrgr" path="res://assets/models/note/Note.glb" id="3_note_model"]
-[ext_resource type="AudioStream" uid="uid://cdijrloiqbr1" path="res://assets/audio/dialogs/rules_note_01_employee.mp3" id="5_voice_01"]
-[ext_resource type="AudioStream" uid="uid://pj81vxf8vxmt" path="res://assets/audio/dialogs/rules_note_02_employee.mp3" id="6_voice_02"]
-[ext_resource type="AudioStream" uid="uid://blahaftgjjflk" path="res://assets/audio/dialogs/rule_note_03_employee.mp3" id="7_voice_03"]
-[ext_resource type="AudioStream" uid="uid://du51nifww6qge" path="res://assets/audio/dialogs/rule_note_04_employee.mp3" id="8_voice_04"]
+[ext_resource type="AudioStream" uid="uid://csmeuen604ikx" path="res://assets/audio/dialogs/rules_note_01_employee.mp3" id="5_voice_01"]
+[ext_resource type="AudioStream" uid="uid://cw7wkq2dftosw" path="res://assets/audio/dialogs/rules_note_02_employee.mp3" id="6_voice_02"]
+[ext_resource type="AudioStream" uid="uid://ctl8yclj5gpbx" path="res://assets/audio/dialogs/rule_note_03_employee.mp3" id="7_voice_03"]
+[ext_resource type="AudioStream" uid="uid://i05daurq0mia" path="res://assets/audio/dialogs/rule_note_04_employee.mp3" id="8_voice_04"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.3, 0.03, 0.36)
