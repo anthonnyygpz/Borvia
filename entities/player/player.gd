@@ -691,9 +691,12 @@ func _attach_items_to_real_hands() -> void:
 		var right_hand: BoneAttachment3D = player_character.get_right_hand_attachment()
 		if right_hand and held_phone_rig.get_parent() != right_hand:
 			held_phone_rig.reparent(right_hand, false)
-			held_phone_rig.position = Vector3(-0.004, 0.080, 0.046) * s
-			held_phone_rig.rotation_degrees = Vector3(-6.0, 0.0, -10.0)
-			held_phone_rig.scale = Vector3(0.86, 0.86, 0.86) * s
+			held_phone_rig.position = Vector3(-0.042, 0.085, 0.004) * s
+			held_phone_rig.basis = Basis(
+				Vector3(0.0, 0.0, 1.0),
+				Vector3(0.0, 1.0, 0.0),
+				Vector3(-1.0, 0.0, 0.0)
+			) * Basis.from_scale(Vector3(0.86, 0.86, 0.86) * s)
 	if watch_rig:
 		var left_hand: BoneAttachment3D = player_character.get_left_hand_attachment()
 		if left_hand and watch_rig.get_parent() != left_hand:
@@ -701,8 +704,8 @@ func _attach_items_to_real_hands() -> void:
 			watch_rig.position = Vector3(0.007, -0.018, -0.004) * s
 			watch_rig.basis = Basis(
 				Vector3(0.0, 1.0, 0.0),
-				Vector3(1.0, 0.0, 0.0),
-				Vector3(0.0, 0.0, -1.0)
+				Vector3(0.0, 0.0, -1.0),
+				Vector3(-1.0, 0.0, 0.0)
 			) * Basis.from_scale(Vector3(0.88, 0.88, 0.88) * s)
 			watch_rig.visible = true
 
