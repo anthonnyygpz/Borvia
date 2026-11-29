@@ -9,7 +9,7 @@ const FIRST_PERSON_VISIBLE_LAYER: int = 1
 var _walk_phase: float = 0.0
 var _idle_phase: float = 0.0
 var _body_base_y: float = 0.0
-var _right_hand_attachment: BoneAttachment3D = null
+var _hand_attachments: Dictionary = {}
 
 
 func _ready() -> void:
@@ -17,30 +17,37 @@ func _ready() -> void:
 		_body_base_y = body_root.position.y
 	if player_model:
 		_apply_render_layer(player_model, FIRST_PERSON_VISIBLE_LAYER)
-		_ensure_right_hand_attachment()
+		get_hand_attachment("hand.R")
+		get_hand_attachment("hand.L")
 
 
 func get_right_hand_attachment() -> BoneAttachment3D:
-	if _right_hand_attachment == null:
-		_ensure_right_hand_attachment()
-	return _right_hand_attachment
+	return get_hand_attachment("hand.R")
 
 
-func _ensure_right_hand_attachment() -> void:
+func get_left_hand_attachment() -> BoneAttachment3D:
+	return get_hand_attachment("hand.L")
+
+
+func get_hand_attachment(bone_name: String) -> BoneAttachment3D:
+	if _hand_attachments.has(bone_name) and is_instance_valid(_hand_attachments[bone_name]):
+		return _hand_attachments[bone_name] as BoneAttachment3D
 	if player_model == null:
-		return
+		return null
 	var skel: Skeleton3D = player_model.get_node_or_null("SmartRigArmature/Skeleton3D") as Skeleton3D
 	if skel == null:
-		return
-	var existing: BoneAttachment3D = skel.get_node_or_null("RightHandAttachment") as BoneAttachment3D
+		return null
+	var node_name: String = "HandAttachment_" + bone_name.replace(".", "_")
+	var existing: BoneAttachment3D = skel.get_node_or_null(node_name) as BoneAttachment3D
 	if existing:
-		_right_hand_attachment = existing
-		return
+		_hand_attachments[bone_name] = existing
+		return existing
 	var attachment := BoneAttachment3D.new()
-	attachment.name = "RightHandAttachment"
-	attachment.bone_name = "hand.R"
+	attachment.name = node_name
+	attachment.bone_name = bone_name
 	skel.add_child(attachment)
-	_right_hand_attachment = attachment
+	_hand_attachments[bone_name] = attachment
+	return attachment
 
 
 func set_arms_first_person_hidden(_hidden: bool) -> void:

@@ -484,7 +484,7 @@ func _ready() -> void:
 		held_rules_sheet.visible = false
 	if held_phone_rig:
 		held_phone_rig.visible = false
-		call_deferred("_attach_phone_to_real_hand")
+	call_deferred("_attach_items_to_real_hands")
 	if animation_player and animation_player.has_animation(&"Idle"):
 		animation_player.play(&"Idle")
 	_populate_rules_sheet()
@@ -518,7 +518,6 @@ func _set_checking_watch(active: bool) -> void:
 	if _watch_tween and _watch_tween.is_valid():
 		_watch_tween.kill()
 
-	var watch_down_pos: Vector3 = _watch_up_pos + Vector3(-0.08, -0.34, 0.08)
 	var sheet_down_pos: Vector3 = _sheet_up_pos + Vector3(0.1, -0.38, 0.08)
 
 	if active:
@@ -527,29 +526,32 @@ func _set_checking_watch(active: bool) -> void:
 			audio_interact.stream = sfx_paper_pickup
 			audio_interact.pitch_scale = _sfx_rng.randf_range(0.95, 1.05)
 			audio_interact.play()
-		if watch_rig:
-			watch_rig.visible = true
-			watch_rig.position = watch_down_pos
-			watch_rig.rotation = _watch_up_rot
+		if animation_player and animation_player.has_animation(&"WatchRaise"):
+			animation_player.clear_queue()
+			animation_player.play(&"WatchRaise")
+			if animation_player.has_animation(&"WatchIdle"):
+				animation_player.queue(&"WatchIdle")
 		if held_rules_sheet and has_rules_note:
 			held_rules_sheet.visible = true
 			held_rules_sheet.position = sheet_down_pos
 			held_rules_sheet.rotation = _sheet_up_rot
 	else:
-		_watch_tween = create_tween().set_parallel(true)
-		if watch_rig and watch_rig.visible:
-			_watch_tween.tween_property(watch_rig, "position", watch_down_pos, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		if animation_player and animation_player.has_animation(&"WatchLower"):
+			animation_player.clear_queue()
+			animation_player.play(&"WatchLower")
+			if animation_player.has_animation(&"Idle"):
+				animation_player.queue(&"Idle")
 		if held_rules_sheet and held_rules_sheet.visible:
+			_watch_tween = create_tween()
 			_watch_tween.tween_property(held_rules_sheet, "position", sheet_down_pos, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		_watch_tween.chain().tween_callback(func() -> void:
-			if not _checking_watch:
-				if watch_rig:
-					watch_rig.visible = false
-				if held_rules_sheet:
+			_watch_tween.tween_callback(func() -> void:
+				if not _checking_watch and held_rules_sheet:
 					held_rules_sheet.visible = false
-				if has_rules_note:
-					rules_note_lowered.emit()
-		)
+					if has_rules_note:
+						rules_note_lowered.emit()
+			)
+		elif has_rules_note:
+			rules_note_lowered.emit()
 	_update_held_box_ui()
 
 
@@ -557,14 +559,10 @@ func _update_inspect_hands(delta: float) -> void:
 	if not _checking_watch:
 		return
 	var blend: float = 1.0 - exp(-12.0 * delta)
-	var watch_target_pos: Vector3 = _watch_up_pos
-	var watch_target_rot: Vector3 = _watch_up_rot
 	var sheet_target_pos: Vector3 = _sheet_up_pos
 	var sheet_target_rot: Vector3 = _sheet_up_rot
 
 	if _inspect_focus == InspectFocus.WATCH:
-		watch_target_pos = Vector3(-0.01, -0.055, -0.215)
-		watch_target_rot = Vector3(0.06, 0.08, -0.04)
 		sheet_target_pos = _sheet_up_pos + Vector3(0.14, -0.18, 0.06)
 	elif _inspect_focus == InspectFocus.SHEET and has_rules_note:
 		var key_pan: float = Input.get_axis("move_backward", "move_forward")
@@ -572,11 +570,7 @@ func _update_inspect_hands(delta: float) -> void:
 			_sheet_pan_y = clampf(_sheet_pan_y - key_pan * delta * 0.26, -0.14, 0.16)
 		sheet_target_pos = Vector3(0.0, _sheet_pan_y, -0.23 + _sheet_zoom)
 		sheet_target_rot = Vector3.ZERO
-		watch_target_pos = _watch_up_pos + Vector3(-0.14, -0.18, 0.06)
 
-	if watch_rig and watch_rig.visible:
-		watch_rig.position = watch_rig.position.lerp(watch_target_pos, blend)
-		watch_rig.rotation = watch_rig.rotation.lerp(watch_target_rot, blend)
 	if held_rules_sheet and held_rules_sheet.visible:
 		held_rules_sheet.position = held_rules_sheet.position.lerp(sheet_target_pos, blend)
 		held_rules_sheet.rotation = held_rules_sheet.rotation.lerp(sheet_target_rot, blend)
@@ -617,16 +611,24 @@ func _update_gamepad_look(delta: float) -> void:
 	_box_look_delta += look_vec * 18.0 * delta
 
 
-func _attach_phone_to_real_hand() -> void:
-	if held_phone_rig == null or player_character == null:
+func _attach_items_to_real_hands() -> void:
+	if player_character == null:
 		return
-	var hand_attachment: BoneAttachment3D = player_character.get_right_hand_attachment()
-	if hand_attachment == null or held_phone_rig.get_parent() == hand_attachment:
-		return
-	held_phone_rig.reparent(hand_attachment, false)
-	held_phone_rig.position = Vector3(-0.004, 0.080, 0.046)
-	held_phone_rig.rotation_degrees = Vector3(-6.0, 0.0, -10.0)
-	held_phone_rig.scale = Vector3(0.86, 0.86, 0.86)
+	if held_phone_rig:
+		var right_hand: BoneAttachment3D = player_character.get_right_hand_attachment()
+		if right_hand and held_phone_rig.get_parent() != right_hand:
+			held_phone_rig.reparent(right_hand, false)
+			held_phone_rig.position = Vector3(-0.004, 0.080, 0.046)
+			held_phone_rig.rotation_degrees = Vector3(-6.0, 0.0, -10.0)
+			held_phone_rig.scale = Vector3(0.86, 0.86, 0.86)
+	if watch_rig:
+		var left_hand: BoneAttachment3D = player_character.get_left_hand_attachment()
+		if left_hand and watch_rig.get_parent() != left_hand:
+			watch_rig.reparent(left_hand, false)
+			watch_rig.position = Vector3(0.0, -0.012, 0.0)
+			watch_rig.rotation_degrees = Vector3(0.0, 180.0, -90.0)
+			watch_rig.scale = Vector3(0.85, 0.85, 0.85)
+			watch_rig.visible = true
 
 
 func set_phone_call_active(active: bool, caller_name: String = "GERENTE", is_creepy: bool = false) -> void:
