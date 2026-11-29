@@ -702,7 +702,7 @@ func _attach_items_to_real_hands() -> void:
 		var right_hand: BoneAttachment3D = player_character.get_right_hand_attachment()
 		if right_hand and held_phone_rig.get_parent() != right_hand:
 			held_phone_rig.reparent(right_hand, false)
-			held_phone_rig.position = Vector3(-0.042, 0.085, 0.004) * s
+			held_phone_rig.position = Vector3(-0.068, 0.092, 0.002) * s
 			held_phone_rig.basis = Basis(
 				Vector3(0.0, 0.0, 1.0),
 				Vector3(0.0, 1.0, 0.0),
