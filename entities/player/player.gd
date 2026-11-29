@@ -1007,7 +1007,8 @@ func _physics_process(delta: float) -> void:
 			is_running,
 			is_on_floor(),
 			not held_box_product.is_empty(),
-			flashlight.visible or holding_coffee
+			flashlight.visible or holding_coffee,
+			_checking_watch or _phone_call_active or _lever_anim_active
 		)
 
 
@@ -1086,10 +1087,11 @@ func _update_camera_headbob(delta: float, input_dir: Vector2, is_running: bool) 
 
 	if is_on_floor() and horiz_speed > 0.2:
 		var speed_factor: float = clampf(horiz_speed / SPEED, 0.0, 1.4)
+		var inspect_damp: float = 0.35 if _checking_watch else 1.0
 		var freq: float = BOB_RUN_FREQ if is_running else BOB_WALK_FREQ
-		var amp_y: float = BOB_RUN_AMP_Y if is_running else BOB_WALK_AMP_Y
-		var amp_x: float = BOB_RUN_AMP_X if is_running else BOB_WALK_AMP_X
-		var roll_amp: float = BOB_RUN_ROLL if is_running else BOB_WALK_ROLL
+		var amp_y: float = (BOB_RUN_AMP_Y if is_running else BOB_WALK_AMP_Y) * inspect_damp
+		var amp_x: float = (BOB_RUN_AMP_X if is_running else BOB_WALK_AMP_X) * inspect_damp
+		var roll_amp: float = (BOB_RUN_ROLL if is_running else BOB_WALK_ROLL) * inspect_damp
 
 		_bob_time += delta * freq
 		var bob_x: float = cos(_bob_time) * amp_x * minf(speed_factor, 1.0)

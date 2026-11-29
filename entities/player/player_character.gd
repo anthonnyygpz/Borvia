@@ -89,6 +89,7 @@ func update_locomotion(
 	on_floor: bool,
 	_carrying_box: bool,
 	_flashlight_on: bool,
+	stabilize_hands: bool = false,
 ) -> void:
 	if body_root == null:
 		return
@@ -96,19 +97,19 @@ func update_locomotion(
 	var smooth: float = 1.0 - exp(-12.0 * delta)
 	var is_moving: bool = on_floor and horiz_speed > 0.2
 
-	if is_moving:
+	if is_moving and not stabilize_hands:
 		var freq: float = 4.2 if is_running else 3.5
 		_walk_phase += delta * horiz_speed * freq
-		var bob: float = absf(sin(_walk_phase)) * (0.03 if is_running else 0.02)
-		var sway: float = -sin(_walk_phase) * (0.045 if is_running else 0.028)
-		var lean: float = 0.04 if is_running else 0.015
+		var bob: float = absf(sin(_walk_phase)) * (0.012 if is_running else 0.008)
+		var sway: float = -sin(_walk_phase) * (0.014 if is_running else 0.009)
+		var lean: float = 0.015 if is_running else 0.006
 		body_root.position.y = lerpf(body_root.position.y, _body_base_y + bob, smooth)
 		body_root.rotation.y = lerpf(body_root.rotation.y, sway, smooth)
 		body_root.rotation.x = lerpf(body_root.rotation.x, lean, smooth)
 	else:
 		_idle_phase += delta * 1.8
-		var idle_smooth: float = 1.0 - exp(-8.0 * delta)
-		var breath: float = sin(_idle_phase) * 0.005
+		var idle_smooth: float = 1.0 - exp(-10.0 * delta)
+		var breath: float = sin(_idle_phase) * (0.0015 if stabilize_hands else 0.004)
 		body_root.position.y = lerpf(body_root.position.y, _body_base_y + breath, idle_smooth)
 		body_root.rotation.y = lerpf(body_root.rotation.y, 0.0, idle_smooth)
 		body_root.rotation.x = lerpf(body_root.rotation.x, 0.0, idle_smooth)
