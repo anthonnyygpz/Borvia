@@ -39,7 +39,7 @@ const INTRO_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Va, ahorita la subo. ¿Algo pendiente?",
+		"text": "Sí, pero... ¿por qué el del turno anterior salió corrien...?",
 	},
 	{
 		"speaker": "GERENTE",
