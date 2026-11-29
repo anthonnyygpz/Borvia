@@ -24,7 +24,7 @@ const AFTER_READ_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Qué onda con esto... seguro es broma del turno pasado, ¿no?",
+		"text": "¿Pero qué es esto?... seguro es una broma del turno pasado... ¿no?",
 	},
 	{
 		"speaker": "TÚ",
