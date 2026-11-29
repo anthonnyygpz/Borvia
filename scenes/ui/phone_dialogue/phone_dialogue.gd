@@ -19,32 +19,32 @@ const INTRO_LINES: Array[Dictionary] = [
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "¿Bueno? ¿Ya llegaste? Qué bien, pensé que no alcanzabas el turno.",
+		"text": "¿Bueno? ¿Ya llegaste? Qué bueno, pensé que te me habías quedado dormido.",
 	},
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Sí, jefe, ya entré... pero está todo apagado aquí adentro.",
+		"text": "Ya estoy adentro, jefe... pero está todo apagado.",
 	},
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Ah, sí... el chavo del turno pasado salió corriendo y dejó todo apagado.",
+		"text": "Ah, sí... el chavo de ayer salió corriendo y dejó bajada la pastilla.",
 	},
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Prende tu linterna y ve al almacén, ahí está el interruptor.",
+		"text": "Prende la linterna y súbela, está en la pared del almacén.",
 	},
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Voy para allá. ¿Algo más antes de abrir?",
+		"text": "Va, ahorita la subo. ¿Algo pendiente?",
 	},
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Voltea el letrero a abierto, atiende en caja y ni caso a los ruidos de atrás.",
+		"text": "Nomás voltea el letrero a abierto, cobra bien y ni peles los ruidos de atrás.",
 	},
 ]
 
@@ -52,7 +52,7 @@ const POWER_ON_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Listo, ya regresó la luz... qué raro, sentí algo moverse allá afuera.",
+		"text": "Por fin... qué frío hace aquí atrás.",
 	},
 ]
 
@@ -60,12 +60,7 @@ const STORE_OPENED_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Bueno, ya está abierto. Solo aguantar hasta las seis y me largo.",
-	},
-	{
-		"speaker": "TÚ",
-		"is_manager": false,
-		"text": "Ojalá esta noche no venga nadie raro...",
+		"text": "Listo, ya está abierto. A ver qué tal se pone la noche.",
 	},
 ]
 
@@ -73,7 +68,7 @@ const FIRST_CUSTOMER_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Ahí viene el primer cliente... tranquilo, atiende rápido y sigue las reglas.",
+		"text": "A ver qué quiere este... apenas abro y ya cayó alguien.",
 	},
 ]
 
@@ -81,7 +76,7 @@ const FIRST_ORDER_DONE_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Uno menos. No sé por qué siento que alguien nos observa desde la oscuridad...",
+		"text": "Qué silencio tan raro hay afuera hoy...",
 	},
 ]
 

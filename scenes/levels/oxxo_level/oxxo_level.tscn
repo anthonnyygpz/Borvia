@@ -552,13 +552,13 @@ drop_sound = ExtResource("63_note_drop")
 [node name="LoreNoteCounter" parent="Props" unique_id=1195584187 node_paths=PackedStringArray("phone_dialogue") instance=ExtResource("65_lore_note")]
 transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 12.35, 1.166, -5.28)
 prompt_text = "Leer nota junto a la cafetera"
-note_lines = Array[String](["\"No es un perro. Cuando se queda quieto afuera... tiene manos.\""])
+note_lines = Array[String](["\"No es un perro. Si te fijas bien afuera... tiene manos.\""])
 phone_dialogue = NodePath("../../PhoneDialogue")
 
 [node name="LoreNoteBathroom" parent="Props" unique_id=1195584188 node_paths=PackedStringArray("phone_dialogue") instance=ExtResource("65_lore_note")]
 transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 13.35, 0.005, -6.35)
 prompt_text = "Leer nota en el baño"
-note_lines = Array[String](["\"Si apaga la luz del pasillo, NO cierres la llave. Sal corriendo.\"", "\"Las llaves de mi coche se me cayeron al salir... no pienso volver por ellas.\""])
+note_lines = Array[String](["\"Si se apaga la luz del pasillo deja el agua abierta y salte.\"", "\"Se me cayeron las llaves del carro al correr y ni loco vuelvo por ellas.\""])
 phone_dialogue = NodePath("../../PhoneDialogue")
 
 [node name="OpenSign" parent="Props" unique_id=1862991854 instance=ExtResource("42_open_sign")]

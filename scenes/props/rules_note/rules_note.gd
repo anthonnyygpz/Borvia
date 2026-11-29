@@ -11,12 +11,12 @@ const DISCOVER_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "¿Qué es esto? ¿De dónde salió esta hoja?",
+		"text": "¿Y esta hoja? Estaba atorada arriba de la caja de luz...",
 	},
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Parece una nota escrita a mano... alguien la dejó escondida aquí.",
+		"text": "Está escrita a mano. Alguien la dejó aquí a propósito.",
 	},
 ]
 
@@ -24,12 +24,12 @@ const AFTER_READ_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Esto tiene que ser una broma del turno anterior... ¿verdad?",
+		"text": "Qué onda con esto... seguro es broma del turno pasado, ¿no?",
 	},
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Mejor la tengo a la mano. Nomás por si acaso.",
+		"text": "Igual me la guardo, nomás por si las dudas.",
 	},
 ]
 

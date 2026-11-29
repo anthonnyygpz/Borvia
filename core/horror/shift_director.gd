@@ -21,7 +21,7 @@ const BLACKOUT_CLIMAX_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "¡Otra vez se fue la luz! Son las cinco... tengo que volver al almacén.",
+		"text": "¿Otra vez la luz? No manches... ya son las cinco, tengo que ir al almacén.",
 	},
 ]
 
@@ -29,12 +29,12 @@ const DAWN_EPILOGUE_LINES: Array[Dictionary] = [
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "¿Todo bien? Ya va llegando tu relevo, buen trabajo en tu primer turno.",
+		"text": "¿Qué onda, todo bien? Ya viene el de la mañana a relevarte.",
 	},
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Por cierto... ¿encontraste las llaves del chavo de ayer? Su coche sigue estacionado afuera.",
+		"text": "Oye, por cierto... ¿no viste unas llaves por ahí? El carro del otro chavo sigue afuera.",
 	},
 ]
 
