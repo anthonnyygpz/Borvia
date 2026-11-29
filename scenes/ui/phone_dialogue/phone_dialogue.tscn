@@ -4,9 +4,6 @@
 [ext_resource type="FontFile" uid="uid://di6ejxo8m4nmi" path="res://assets/fonts/Cinzel-Regular.ttf" id="2_cinzel"]
 [ext_resource type="FontFile" uid="uid://dno3qqoywvc2q" path="res://assets/fonts/CrimsonText-Regular.ttf" id="3_crimson"]
 [ext_resource type="AudioStream" uid="uid://cb6wg8rgwuxp4" path="res://assets/audio/btn_ui_hover.wav" id="4_beep"]
-[ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_02_employee.mp3" id="6_v2"]
-[ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_03_manager.mp3" id="7_v3"]
-[ext_resource type="AudioStream" path="res://assets/audio/dialogs/intro_call_04_manager.mp3" id="8_v4"]
 
 [sub_resource type="StyleBoxFlat" id="StyleDialoguePanel"]
 content_margin_left = 22.0
@@ -44,7 +41,7 @@ corner_radius_bottom_left = 4
 layer = 12
 script = ExtResource("1_script")
 sfx_call_beep = ExtResource("4_beep")
-voice_lines = Array[AudioStream]([ExtResource("6_v2"), ExtResource("7_v3"), ExtResource("8_v4")])
+voice_lines = Array[AudioStream]([])
 
 [node name="DialoguePanel" type="PanelContainer" parent="." unique_id=1928374651]
 anchors_preset = 7

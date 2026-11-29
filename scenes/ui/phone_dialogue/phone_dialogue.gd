@@ -4,9 +4,9 @@ extends CanvasLayer
 signal dialogue_finished
 
 const START_DELAY_SECONDS: float = 0.4
-const FALLBACK_CHARS_PER_SECOND: float = 48.0
-const MIN_READ_HOLD: float = 1.2
-const READ_SECONDS_PER_CHAR: float = 0.022
+const FALLBACK_CHARS_PER_SECOND: float = 46.0
+const MIN_READ_HOLD: float = 1.15
+const READ_SECONDS_PER_CHAR: float = 0.02
 const POST_VOICE_PAUSE: float = 0.15
 const VOICE_TEXT_SYNC_RATIO: float = 0.9
 
@@ -17,19 +17,71 @@ const OBJECTIVE_OPEN_SIGN: String = "OBJETIVO: Voltea el letrero a \"ABIERTO\" p
 
 const INTRO_LINES: Array[Dictionary] = [
 	{
+		"speaker": "GERENTE",
+		"is_manager": true,
+		"text": "¿Bueno? ¿Ya estás adentro? Perdón, se fue la luz hace rato.",
+	},
+	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Sí, jefe, acabo de entrar... pero está todo completamente a oscuras.",
+		"text": "Sí, jefe, no se ve nada... ¿el turno pasado no la dejó prendida?",
 	},
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Ah, sí, se me olvidó avisarte. El turno anterior bajó el interruptor general por una falla de voltaje.",
+		"text": "Bajaron la palanca por un corto. Prende tu linterna y ve al almacén.",
+	},
+	{
+		"speaker": "TÚ",
+		"is_manager": false,
+		"text": "Voy para allá. ¿Algo más antes de abrir la tienda?",
 	},
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Usa tu linterna y vete al almacén. Ahí está la palanca de luz en la pared.",
+		"text": "Sube la luz, voltea el letrero a abierto y atiende en caja.",
+	},
+	{
+		"speaker": "GERENTE",
+		"is_manager": true,
+		"text": "Ah... si escuchas ruidos atrás, ni voltees. Aguanta hasta las seis.",
+	},
+]
+
+const POWER_ON_LINES: Array[Dictionary] = [
+	{
+		"speaker": "TÚ",
+		"is_manager": false,
+		"text": "Listo, ya regresó la luz... qué raro, sentí algo moverse allá afuera.",
+	},
+]
+
+const STORE_OPENED_LINES: Array[Dictionary] = [
+	{
+		"speaker": "TÚ",
+		"is_manager": false,
+		"text": "Bueno, ya está abierto. Solo aguantar hasta las seis y me largo.",
+	},
+	{
+		"speaker": "TÚ",
+		"is_manager": false,
+		"text": "Ojalá esta noche no venga nadie raro...",
+	},
+]
+
+const FIRST_CUSTOMER_LINES: Array[Dictionary] = [
+	{
+		"speaker": "TÚ",
+		"is_manager": false,
+		"text": "Ahí viene el primer cliente... tranquilo, atiende rápido y sigue las reglas.",
+	},
+]
+
+const FIRST_ORDER_DONE_LINES: Array[Dictionary] = [
+	{
+		"speaker": "TÚ",
+		"is_manager": false,
+		"text": "Uno menos. No sé por qué siento que alguien nos observa desde la oscuridad...",
 	},
 ]
 
@@ -68,6 +120,10 @@ var _pulse_time: float = 0.0
 var _lights_already_on: bool = false
 var _store_already_open: bool = false
 var _dialogue_completed: bool = false
+var _first_customer_commented: bool = false
+var _first_order_commented: bool = false
+var _power_on_commented: bool = false
+var _store_opened_commented: bool = false
 var _dialogue_queue: Array[Dictionary] = []
 var _dialogue_fade_tween: Tween = null
 var _objective_fade_tween: Tween = null
@@ -95,6 +151,13 @@ func _ready() -> void:
 		_store_already_open = open_sign.is_open
 		if not open_sign.store_opened.is_connected(_on_store_opened):
 			open_sign.store_opened.connect(_on_store_opened)
+
+	var buyer: Node = get_tree().current_scene.get_node_or_null("Buyer") if get_tree().current_scene else null
+	if buyer:
+		if buyer.has_signal("order_requested") and not buyer.is_connected("order_requested", _on_first_customer_arrived):
+			buyer.connect("order_requested", _on_first_customer_arrived)
+		if buyer.has_signal("order_completed") and not buyer.is_connected("order_completed", _on_first_order_completed):
+			buyer.connect("order_completed", _on_first_order_completed)
 
 	if auto_start:
 		_waiting_to_start = true
@@ -318,11 +381,31 @@ func _on_power_restored(_player: Node3D) -> void:
 	if _is_playing and _is_phone_call:
 		_end_dialogue()
 	_refresh_objective()
+	if not _power_on_commented:
+		_power_on_commented = true
+		play_monologue(POWER_ON_LINES)
 
 
 func _on_store_opened() -> void:
 	_store_already_open = true
 	_refresh_objective()
+	if not _store_opened_commented:
+		_store_opened_commented = true
+		play_monologue(STORE_OPENED_LINES)
+
+
+func _on_first_customer_arrived(_order: Variant = null) -> void:
+	if _first_customer_commented:
+		return
+	_first_customer_commented = true
+	play_monologue(FIRST_CUSTOMER_LINES)
+
+
+func _on_first_order_completed() -> void:
+	if _first_order_commented:
+		return
+	_first_order_commented = true
+	play_monologue(FIRST_ORDER_DONE_LINES)
 
 
 func _refresh_objective() -> void:
