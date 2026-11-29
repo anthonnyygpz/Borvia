@@ -624,8 +624,9 @@ func _attach_phone_to_real_hand() -> void:
 	if hand_attachment == null or held_phone_rig.get_parent() == hand_attachment:
 		return
 	held_phone_rig.reparent(hand_attachment, false)
-	held_phone_rig.position = Vector3(-0.004, 0.078, 0.036)
-	held_phone_rig.rotation_degrees = Vector3(0.0, 0.0, -14.0)
+	held_phone_rig.position = Vector3(-0.004, 0.080, 0.046)
+	held_phone_rig.rotation_degrees = Vector3(-6.0, 0.0, -10.0)
+	held_phone_rig.scale = Vector3(0.86, 0.86, 0.86)
 
 
 func set_phone_call_active(active: bool, caller_name: String = "GERENTE", is_creepy: bool = false) -> void:
