@@ -345,8 +345,13 @@ func _execute_borvia_smash_cut() -> void:
 	_ending_shadow_creeping = false
 	_ending_running = false
 	_ending_leaping = false
-	if shadow_watcher and shadow_watcher.audio_steps:
-		shadow_watcher.audio_steps.stop()
+	if phone_dialogue:
+		phone_dialogue.force_close()
+	if shadow_watcher:
+		if shadow_watcher.audio_steps:
+			shadow_watcher.audio_steps.stop()
+		if shadow_watcher.audio_drone:
+			shadow_watcher.audio_drone.stop()
 	if _audio_sting and _audio_sting.stream:
 		_audio_sting.play()
 	if horror_hud:

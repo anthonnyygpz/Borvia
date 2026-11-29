@@ -241,6 +241,7 @@ func show_shift_complete(customers_served: int, rules_violated: int, sanity: flo
 func show_borvia_title_cut(customers_served: int, rules_violated: int, sanity: float, rules_survived: int = 0) -> void:
 	is_game_over = true
 	is_rules_open = false
+	layer = 100
 	if panel_rules_modal:
 		panel_rules_modal.visible = false
 	if panel_warning:

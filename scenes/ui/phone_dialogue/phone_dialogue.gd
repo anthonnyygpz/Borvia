@@ -142,6 +142,29 @@ var _dialogue_fade_tween: Tween = null
 var _objective_fade_tween: Tween = null
 
 
+func force_close() -> void:
+	_is_playing = false
+	_waiting_to_start = false
+	_waiting_post_voice = false
+	_has_active_voice = false
+	_dialogue_queue.clear()
+	if _dialogue_fade_tween and _dialogue_fade_tween.is_valid():
+		_dialogue_fade_tween.kill()
+	if _objective_fade_tween and _objective_fade_tween.is_valid():
+		_objective_fade_tween.kill()
+	if audio_voice:
+		audio_voice.stop()
+	if audio_beep:
+		audio_beep.stop()
+	if dialogue_panel:
+		dialogue_panel.visible = false
+		dialogue_panel.modulate.a = 0.0
+	if objective_panel:
+		objective_panel.visible = false
+		objective_panel.modulate.a = 0.0
+	visible = false
+
+
 func _ready() -> void:
 	dialogue_panel.visible = false
 	dialogue_panel.modulate.a = 0.0
