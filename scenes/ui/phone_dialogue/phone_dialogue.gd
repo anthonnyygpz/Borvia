@@ -3,11 +3,11 @@ extends CanvasLayer
 
 signal dialogue_finished
 
-const START_DELAY_SECONDS: float = 0.8
-const FALLBACK_CHARS_PER_SECOND: float = 42.0
-const MIN_READ_HOLD: float = 1.6
-const READ_SECONDS_PER_CHAR: float = 0.028
-const POST_VOICE_PAUSE: float = 0.35
+const START_DELAY_SECONDS: float = 0.4
+const FALLBACK_CHARS_PER_SECOND: float = 48.0
+const MIN_READ_HOLD: float = 1.2
+const READ_SECONDS_PER_CHAR: float = 0.022
+const POST_VOICE_PAUSE: float = 0.15
 const VOICE_TEXT_SYNC_RATIO: float = 0.9
 
 const COLOR_MANAGER := Color(0.95, 0.76, 0.36, 1.0)
@@ -16,11 +16,6 @@ const OBJECTIVE_LIGHTS: String = "OBJETIVO: Enciende las luces en el almacén"
 const OBJECTIVE_OPEN_SIGN: String = "OBJETIVO: Voltea el letrero a \"ABIERTO\" para atender clientes"
 
 const INTRO_LINES: Array[Dictionary] = [
-	{
-		"speaker": "GERENTE",
-		"is_manager": true,
-		"text": "¿Bueno? ¿Ya llegaste a la tienda? Qué bueno, pensé que no ibas a alcanzar el turno.",
-	},
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
@@ -35,26 +30,6 @@ const INTRO_LINES: Array[Dictionary] = [
 		"speaker": "GERENTE",
 		"is_manager": true,
 		"text": "Usa tu linterna y vete al almacén. Ahí está la palanca de luz en la pared.",
-	},
-	{
-		"speaker": "TÚ",
-		"is_manager": false,
-		"text": "Entendido, voy para allá a subirla. ¿Alguna novedad para esta noche?",
-	},
-	{
-		"speaker": "GERENTE",
-		"is_manager": true,
-		"text": "Lo de siempre: surte los estantes, voltea el letrero a abierto y atiende a todos los que lleguen a la ventanilla.",
-	},
-	{
-		"speaker": "GERENTE",
-		"is_manager": true,
-		"text": "La tienda es vieja, así que no le hagas caso si escuchas ruidos raros. Sube la luz, quédate hasta las seis y nos vemos en la mañana.",
-	},
-	{
-		"speaker": "TÚ",
-		"is_manager": false,
-		"text": "Está bien, jefe. Ahorita prendo las luces.",
 	},
 ]
 
@@ -340,6 +315,8 @@ func _end_dialogue() -> void:
 
 func _on_power_restored(_player: Node3D) -> void:
 	_lights_already_on = true
+	if _is_playing and _is_phone_call:
+		_end_dialogue()
 	_refresh_objective()
 
 
