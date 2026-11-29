@@ -70,7 +70,6 @@ const STEP_MIN_PITCH_DELTA: float = 0.03
 @onready var held_rules_sheet: Node3D = get_node_or_null("Camera3D/HeldRulesSheet")
 @onready var sheet_body_3d: Label3D = get_node_or_null("Camera3D/HeldRulesSheet/SheetBody3D")
 @onready var held_phone_rig: Node3D = get_node_or_null("Camera3D/HeldPhoneRig")
-@onready var lever_pull_arm_rig: Node3D = get_node_or_null("Camera3D/LeverPullArmRig")
 @onready var phone_caller_label: Label3D = get_node_or_null("Camera3D/HeldPhoneRig/PhoneCallerLabel")
 @onready var phone_status_label: Label3D = get_node_or_null("Camera3D/HeldPhoneRig/PhoneStatusLabel")
 @onready var phone_speaker_label: Label3D = get_node_or_null("Camera3D/HeldPhoneRig/PhoneSpeakerLabel")
@@ -485,6 +484,9 @@ func _ready() -> void:
 		held_rules_sheet.visible = false
 	if held_phone_rig:
 		held_phone_rig.visible = false
+		call_deferred("_attach_phone_to_real_hand")
+	if animation_player and animation_player.has_animation(&"Idle"):
+		animation_player.play(&"Idle")
 	_populate_rules_sheet()
 	_update_watch_clock_label()
 
@@ -615,6 +617,17 @@ func _update_gamepad_look(delta: float) -> void:
 	_box_look_delta += look_vec * 18.0 * delta
 
 
+func _attach_phone_to_real_hand() -> void:
+	if held_phone_rig == null or player_character == null:
+		return
+	var hand_attachment: BoneAttachment3D = player_character.get_right_hand_attachment()
+	if hand_attachment == null or held_phone_rig.get_parent() == hand_attachment:
+		return
+	held_phone_rig.reparent(hand_attachment, false)
+	held_phone_rig.position = Vector3(0.0, 0.068, 0.032)
+	held_phone_rig.rotation = Vector3.ZERO
+
+
 func set_phone_call_active(active: bool, caller_name: String = "GERENTE", is_creepy: bool = false) -> void:
 	if held_phone_rig == null:
 		return
@@ -632,18 +645,27 @@ func set_phone_call_active(active: bool, caller_name: String = "GERENTE", is_cre
 			phone_speaker_label.text = "SIN SEÑAL" if is_creepy else "ALTAVOZ"
 		if phone_screen_light:
 			phone_screen_light.light_color = Color(1.0, 0.25, 0.25, 1.0) if is_creepy else Color(0.68, 0.84, 1.0, 1.0)
+		held_phone_rig.visible = true
 		if animation_player and animation_player.has_animation(&"PhoneRaise"):
+			animation_player.clear_queue()
 			animation_player.play(&"PhoneRaise")
 			if animation_player.has_animation(&"PhoneIdle"):
 				animation_player.queue(&"PhoneIdle")
-		else:
-			held_phone_rig.visible = true
 	else:
 		if animation_player and animation_player.has_animation(&"PhoneLower"):
 			animation_player.clear_queue()
 			animation_player.play(&"PhoneLower")
+			if animation_player.has_animation(&"Idle"):
+				animation_player.queue(&"Idle")
+			if not animation_player.animation_finished.is_connected(_on_player_animation_finished):
+				animation_player.animation_finished.connect(_on_player_animation_finished)
 		else:
 			held_phone_rig.visible = false
+
+
+func _on_player_animation_finished(anim_name: StringName) -> void:
+	if anim_name == &"PhoneLower" and not _phone_call_active and held_phone_rig:
+		held_phone_rig.visible = false
 
 
 func _update_held_phone(delta: float) -> void:
@@ -962,7 +984,10 @@ func play_lever_pull_animation(
 
 	var lever_anim_name: StringName = &"LeverPullUp" if turning_on else &"LeverPullDown"
 	if animation_player and animation_player.has_animation(lever_anim_name):
+		animation_player.clear_queue()
 		animation_player.play(lever_anim_name)
+		if animation_player.has_animation(&"Idle"):
+			animation_player.queue(&"Idle")
 
 	_lever_anim_tween = create_tween()
 

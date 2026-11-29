@@ -9,4 +9,4 @@ script = ExtResource("1_char")
 [node name="BodyRoot" type="Node3D" parent="."]
 
 [node name="PlayerModel" parent="BodyRoot" instance=ExtResource("2_player_model")]
-transform = Transform3D(-1.7, 0, -1.4861872e-07, 0, 1.7, 0, 1.4861872e-07, 0, -1.7, 0, 0.808, 0.12)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0.08)

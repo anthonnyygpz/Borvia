@@ -9,6 +9,7 @@ const FIRST_PERSON_VISIBLE_LAYER: int = 1
 var _walk_phase: float = 0.0
 var _idle_phase: float = 0.0
 var _body_base_y: float = 0.0
+var _right_hand_attachment: BoneAttachment3D = null
 
 
 func _ready() -> void:
@@ -16,6 +17,30 @@ func _ready() -> void:
 		_body_base_y = body_root.position.y
 	if player_model:
 		_apply_render_layer(player_model, FIRST_PERSON_VISIBLE_LAYER)
+		_ensure_right_hand_attachment()
+
+
+func get_right_hand_attachment() -> BoneAttachment3D:
+	if _right_hand_attachment == null:
+		_ensure_right_hand_attachment()
+	return _right_hand_attachment
+
+
+func _ensure_right_hand_attachment() -> void:
+	if player_model == null:
+		return
+	var skel: Skeleton3D = player_model.get_node_or_null("SmartRigArmature/Skeleton3D") as Skeleton3D
+	if skel == null:
+		return
+	var existing: BoneAttachment3D = skel.get_node_or_null("RightHandAttachment") as BoneAttachment3D
+	if existing:
+		_right_hand_attachment = existing
+		return
+	var attachment := BoneAttachment3D.new()
+	attachment.name = "RightHandAttachment"
+	attachment.bone_name = "hand.R"
+	skel.add_child(attachment)
+	_right_hand_attachment = attachment
 
 
 func set_arms_first_person_hidden(_hidden: bool) -> void:
