@@ -556,9 +556,8 @@ func _set_checking_watch(active: bool) -> void:
 			if animation_player.has_animation(&"WatchIdle"):
 				animation_player.queue(&"WatchIdle")
 		if held_rules_sheet and has_rules_note:
+			_attach_sheet_to_right_hand()
 			held_rules_sheet.visible = true
-			held_rules_sheet.position = sheet_down_pos
-			held_rules_sheet.rotation = _sheet_up_rot
 	else:
 		if _phone_call_active:
 			if held_phone_rig:
@@ -575,17 +574,45 @@ func _set_checking_watch(active: bool) -> void:
 			if animation_player.has_animation(&"Idle"):
 				animation_player.queue(&"Idle")
 		if held_rules_sheet and held_rules_sheet.visible:
-			_watch_tween = create_tween()
-			_watch_tween.tween_property(held_rules_sheet, "position", sheet_down_pos, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			_watch_tween.tween_callback(func() -> void:
-				if not _checking_watch and held_rules_sheet:
-					held_rules_sheet.visible = false
-					if has_rules_note:
-						rules_note_lowered.emit()
-			)
+			if held_rules_sheet.get_parent() == camera:
+				_watch_tween = create_tween()
+				_watch_tween.tween_property(held_rules_sheet, "position", sheet_down_pos, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+				_watch_tween.tween_callback(func() -> void:
+					if not _checking_watch and held_rules_sheet:
+						held_rules_sheet.visible = false
+						_attach_sheet_to_right_hand()
+						if has_rules_note:
+							rules_note_lowered.emit()
+				)
+			else:
+				_watch_tween = create_tween()
+				_watch_tween.tween_interval(0.24)
+				_watch_tween.tween_callback(func() -> void:
+					if not _checking_watch and held_rules_sheet:
+						held_rules_sheet.visible = false
+						if has_rules_note:
+							rules_note_lowered.emit()
+				)
 		elif has_rules_note:
 			rules_note_lowered.emit()
 	_update_held_box_ui()
+
+
+func _attach_sheet_to_right_hand() -> void:
+	if held_rules_sheet == null or player_character == null:
+		return
+	var right_hand: BoneAttachment3D = player_character.get_right_hand_attachment()
+	if right_hand == null:
+		return
+	var s: float = player_character.get_skeleton_scale_compensation()
+	if held_rules_sheet.get_parent() != right_hand:
+		held_rules_sheet.reparent(right_hand, false)
+	held_rules_sheet.position = Vector3(-0.066, 0.135, -0.085) * s
+	held_rules_sheet.basis = Basis(
+		Vector3(0.0, 0.0, 1.0),
+		Vector3(0.0, 1.0, 0.0),
+		Vector3(-1.0, 0.0, 0.0)
+	) * Basis.from_scale(Vector3(s, s, s))
 
 
 func _set_inspect_focus(new_focus: InspectFocus) -> void:
@@ -598,6 +625,18 @@ func _set_inspect_focus(new_focus: InspectFocus) -> void:
 	_sheet_zoom = 0.0
 	_sheet_pan_y = 0.0
 	_watch_zoom = 0.0
+
+	if held_rules_sheet and has_rules_note:
+		if new_focus == InspectFocus.SHEET:
+			if camera and held_rules_sheet.get_parent() != camera:
+				held_rules_sheet.reparent(camera, true)
+			held_rules_sheet.visible = true
+		elif new_focus == InspectFocus.WATCH:
+			_attach_sheet_to_right_hand()
+			held_rules_sheet.visible = false
+		else:
+			_attach_sheet_to_right_hand()
+			held_rules_sheet.visible = true
 
 	if animation_player:
 		animation_player.clear_queue()
@@ -632,22 +671,17 @@ func _set_inspect_focus(new_focus: InspectFocus) -> void:
 func _update_inspect_hands(delta: float) -> void:
 	if not _checking_watch:
 		return
+	if _inspect_focus != InspectFocus.SHEET or not has_rules_note:
+		return
 	var blend: float = 1.0 - exp(-12.0 * delta)
-	var sheet_target_pos: Vector3 = _sheet_up_pos
-	var sheet_target_rot: Vector3 = _sheet_up_rot
-
-	if _inspect_focus == InspectFocus.WATCH:
-		sheet_target_pos = _sheet_up_pos + Vector3(0.24, -0.44, 0.14)
-	elif _inspect_focus == InspectFocus.SHEET and has_rules_note:
-		var key_pan: float = Input.get_axis("move_backward", "move_forward")
-		if absf(key_pan) > 0.05:
-			_sheet_pan_y = clampf(_sheet_pan_y - key_pan * delta * 0.26, -0.14, 0.16)
-		sheet_target_pos = Vector3(0.0, _sheet_pan_y, -0.23 + _sheet_zoom)
-		sheet_target_rot = Vector3.ZERO
-
-	if held_rules_sheet and held_rules_sheet.visible:
+	var key_pan: float = Input.get_axis("move_backward", "move_forward")
+	if absf(key_pan) > 0.05:
+		_sheet_pan_y = clampf(_sheet_pan_y - key_pan * delta * 0.26, -0.14, 0.16)
+	var sheet_target_pos := Vector3(0.0, _sheet_pan_y, -0.23 + _sheet_zoom)
+	if held_rules_sheet and held_rules_sheet.visible and held_rules_sheet.get_parent() == camera:
 		held_rules_sheet.position = held_rules_sheet.position.lerp(sheet_target_pos, blend)
-		held_rules_sheet.rotation = held_rules_sheet.rotation.lerp(sheet_target_rot, blend)
+		held_rules_sheet.rotation = held_rules_sheet.rotation.lerp(Vector3.ZERO, blend)
+		held_rules_sheet.scale = held_rules_sheet.scale.lerp(Vector3.ONE, blend)
 
 
 func _update_inspect_camera_fov(delta: float) -> void:
