@@ -81,7 +81,7 @@ const FIRST_CUSTOMER_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "A ver qué quiere este... apenas abro y ya cayó alguien.",
+		"text": "A ver qué quiere este... apenas abro y ya llegó alguien.",
 	},
 ]
 
