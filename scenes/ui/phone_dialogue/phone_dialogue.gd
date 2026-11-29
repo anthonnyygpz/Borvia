@@ -29,7 +29,7 @@ const INTRO_LINES: Array[Dictionary] = [
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Ah, cierto. El turno pasado bajó la palanca por una falla de voltaje.",
+		"text": "Ah, sí... el chavo del turno pasado salió corriendo y dejó todo apagado.",
 	},
 	{
 		"speaker": "GERENTE",
