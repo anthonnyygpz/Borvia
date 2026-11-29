@@ -17,8 +17,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/chips_bag_place.wav" id="14_chips_place"]
 [ext_resource type="AudioStream" path="res://assets/audio/coffee_cup_pickup.wav" id="15_coffee_pickup"]
 [ext_resource type="AudioStream" path="res://assets/audio/coffee_sip.wav" id="16_coffee_sip"]
-[ext_resource type="Texture2D" path="res://assets/materials/rules_note/rules_note_paper_albedo.png" id="17_sheet_alb"]
-[ext_resource type="Texture2D" path="res://assets/materials/rules_note/rules_note_paper_normal.png" id="18_sheet_nrm"]
+[ext_resource type="PackedScene" uid="uid://dnvs7yunqrrgr" path="res://assets/models/note/Note.glb" id="17_note_model"]
 [ext_resource type="AudioStream" path="res://assets/audio/picking_up_one_paper.wav" id="19_paper_sfx"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1xr4p"]
@@ -106,16 +105,6 @@ emission_enabled = true
 emission = Color(0.12, 0.42, 0.2, 1)
 emission_energy_multiplier = 0.85
 
-[sub_resource type="StandardMaterial3D" id="MatHeldSheet"]
-albedo_texture = ExtResource("17_sheet_alb")
-roughness = 0.92
-normal_enabled = true
-normal_scale = 1.2
-normal_texture = ExtResource("18_sheet_nrm")
-emission_enabled = true
-emission = Color(0.9, 0.85, 0.74, 1)
-emission_energy_multiplier = 0.08
-
 [sub_resource type="CylinderMesh" id="MeshWatchBand"]
 top_radius = 0.039
 bottom_radius = 0.039
@@ -152,9 +141,6 @@ size = Vector3(0.042, 0.012, 0.046)
 
 [sub_resource type="QuadMesh" id="MeshWatchScreen"]
 size = Vector2(0.036, 0.04)
-
-[sub_resource type="QuadMesh" id="MeshHeldRulesQuad"]
-size = Vector2(0.27, 0.35)
 
 [sub_resource type="StandardMaterial3D" id="MatPhoneBody"]
 albedo_color = Color(0.08, 0.085, 0.1, 1)
@@ -451,13 +437,11 @@ outline_size = 2
 transform = Transform3D(0.95105654, 0.05, -0.305, -0.04, 0.998, 0.04, 0.306, -0.026, 0.952, 0.16, -0.03, -0.36)
 visible = false
 
-[node name="SheetPaper" type="MeshInstance3D" parent="Camera3D/HeldRulesSheet" unique_id=995502300]
-material_override = SubResource("MatHeldSheet")
-cast_shadow = 0
-mesh = SubResource("MeshHeldRulesQuad")
+[node name="NoteModel" parent="Camera3D/HeldRulesSheet" unique_id=995502300 instance=ExtResource("17_note_model")]
+transform = Transform3D(0.175, 0, 0, 0, 0.185, 0, 0, 0, 0.16, 0, 0, 0)
 
 [node name="SheetTitle3D" type="Label3D" parent="Camera3D/HeldRulesSheet" unique_id=995502301]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.142, 0.002)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.142, 0.014)
 pixel_size = 0.00046
 modulate = Color(0.38, 0.05, 0.04, 1)
 outline_modulate = Color(0.9, 0.85, 0.72, 0)
@@ -466,7 +450,7 @@ font_size = 22
 outline_size = 0
 
 [node name="SheetBody3D" type="Label3D" parent="Camera3D/HeldRulesSheet" unique_id=995502302]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.118, 0.118, 0.002)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.118, 0.118, 0.014)
 pixel_size = 0.00042
 modulate = Color(0.1, 0.08, 0.07, 1)
 outline_modulate = Color(1, 1, 1, 0)
