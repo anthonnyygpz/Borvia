@@ -545,6 +545,7 @@ func _set_checking_watch(active: bool) -> void:
 			audio_interact.pitch_scale = _sfx_rng.randf_range(0.95, 1.05)
 			audio_interact.play()
 		if animation_player and animation_player.has_animation(&"WatchRaise"):
+			animation_player.speed_scale = 1.0
 			animation_player.clear_queue()
 			animation_player.play(&"WatchRaise", 0.16)
 			if animation_player.has_animation(&"WatchIdle"):
@@ -722,6 +723,7 @@ func set_phone_call_active(active: bool, caller_name: String = "GERENTE", is_cre
 			phone_screen_light.light_color = Color(1.0, 0.25, 0.25, 1.0) if is_creepy else Color(0.68, 0.84, 1.0, 1.0)
 		held_phone_rig.visible = true
 		if animation_player and animation_player.has_animation(&"PhoneRaise"):
+			animation_player.speed_scale = 1.0
 			animation_player.clear_queue()
 			animation_player.play(&"PhoneRaise")
 			if animation_player.has_animation(&"PhoneIdle"):
@@ -909,6 +911,7 @@ func _physics_process(delta: float) -> void:
 	_update_footsteps(delta, input_dir, horiz_speed, is_running)
 
 	move_and_slide()
+	_update_locomotion_animation(horiz_speed, is_running)
 	_update_camera_headbob(delta, input_dir, is_running)
 	_update_held_box_motion(delta, input_dir, is_running)
 	_update_held_coffee_motion(delta, input_dir, is_running)
@@ -921,6 +924,29 @@ func _physics_process(delta: float) -> void:
 			not held_box_product.is_empty(),
 			flashlight.visible or holding_coffee
 		)
+
+
+func _update_locomotion_animation(horiz_speed: float, is_running: bool) -> void:
+	if animation_player == null:
+		return
+	var cur: StringName = animation_player.current_animation
+	var in_action: bool = (
+		_checking_watch
+		or _phone_call_active
+		or _lever_anim_active
+		or (animation_player.is_playing() and cur != &"Idle" and cur != &"Walk")
+	)
+	if in_action:
+		animation_player.speed_scale = 1.0
+		return
+	if is_on_floor() and horiz_speed > 0.25:
+		if cur != &"Walk" and animation_player.has_animation(&"Walk"):
+			animation_player.play(&"Walk", 0.18)
+		animation_player.speed_scale = 1.45 if is_running else clampf(horiz_speed / SPEED, 0.78, 1.2)
+	else:
+		if cur != &"Idle" and animation_player.has_animation(&"Idle"):
+			animation_player.play(&"Idle", 0.22)
+		animation_player.speed_scale = 1.0
 
 
 func _update_footsteps(delta: float, input_dir: Vector2, horiz_speed: float, is_running: bool) -> void:
@@ -1067,6 +1093,7 @@ func play_lever_pull_animation(
 
 	var lever_anim_name: StringName = &"LeverPullUp" if turning_on else &"LeverPullDown"
 	if animation_player and animation_player.has_animation(lever_anim_name):
+		animation_player.speed_scale = 1.0
 		animation_player.clear_queue()
 		animation_player.play(lever_anim_name)
 		if animation_player.has_animation(&"Idle"):
