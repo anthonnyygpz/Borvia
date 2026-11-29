@@ -624,7 +624,7 @@ func _attach_phone_to_real_hand() -> void:
 	if hand_attachment == null or held_phone_rig.get_parent() == hand_attachment:
 		return
 	held_phone_rig.reparent(hand_attachment, false)
-	held_phone_rig.position = Vector3(0.0, 0.068, 0.032)
+	held_phone_rig.position = Vector3(-0.008, 0.082, 0.026)
 	held_phone_rig.rotation = Vector3.ZERO
 
 
