@@ -53,6 +53,14 @@ const INTRO_LINES: Array[Dictionary] = [
 	},
 ]
 
+const POST_INTRO_LINES: Array[Dictionary] = [
+	{
+		"speaker": "TÚ",
+		"is_manager": false,
+		"text": "Es muy raro mi jefe... pero bueno, necesito este empleo. Aunque... ¿qué habrá sido eso de que salió corriendo?... Sabes qué, mejor lo olvido.",
+	},
+]
+
 const POWER_ON_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
@@ -89,6 +97,7 @@ const FIRST_ORDER_DONE_LINES: Array[Dictionary] = [
 @export var open_sign: OpenSign
 @export var sfx_call_beep: AudioStream
 @export var voice_lines: Array[AudioStream] = []
+@export var post_intro_voice_lines: Array[AudioStream] = []
 @export var auto_start: bool = true
 
 @onready var dialogue_panel: PanelContainer = $DialoguePanel
@@ -232,6 +241,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func start_dialogue() -> void:
 	if _is_playing or INTRO_LINES.is_empty():
 		return
+	if not POST_INTRO_LINES.is_empty():
+		_dialogue_queue.append({
+			"lines": POST_INTRO_LINES,
+			"clips": post_intro_voice_lines,
+			"is_phone_call": false,
+			"caller_title": "",
+			"is_creepy": false,
+		})
 	_begin_sequence(INTRO_LINES, voice_lines, true, "GERENTE", false)
 
 
