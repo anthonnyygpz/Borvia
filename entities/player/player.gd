@@ -626,9 +626,9 @@ func _attach_items_to_real_hands() -> void:
 		var left_hand: BoneAttachment3D = player_character.get_left_hand_attachment()
 		if left_hand and watch_rig.get_parent() != left_hand:
 			watch_rig.reparent(left_hand, false)
-			watch_rig.position = Vector3(0.0, -0.012, 0.0)
-			watch_rig.rotation_degrees = Vector3(0.0, 180.0, -90.0)
-			watch_rig.scale = Vector3(0.85, 0.85, 0.85)
+			watch_rig.position = Vector3(0.0, -0.014, 0.0)
+			# Map WatchRig +X (strap) -> hand.L +Y (wrist), +Y (up) -> hand.L +X (cam up), +Z (screen) -> hand.L -Z (back of wrist -> camera)
+			watch_rig.basis = Basis(Vector3(0.0, 1.0, 0.0), Vector3(1.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0)) * Basis.from_scale(Vector3(0.85, 0.85, 0.85))
 			watch_rig.visible = true
 
 
