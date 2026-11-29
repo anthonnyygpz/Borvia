@@ -46,6 +46,11 @@ const INTRO_LINES: Array[Dictionary] = [
 		"is_manager": true,
 		"text": "Muy bien, entonces con la linterna que te fue entregada, ¿podrías ir al almacén a revisar el sistema eléctrico?... Ojalá siga funcionando.",
 	},
+	{
+		"speaker": "GERENTE",
+		"is_manager": true,
+		"text": "Si funciona me marcas otra vez. Hasta luego...",
+	},
 ]
 
 const POWER_ON_LINES: Array[Dictionary] = [
