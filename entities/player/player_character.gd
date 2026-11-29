@@ -17,24 +17,52 @@ func _ready() -> void:
 		_body_base_y = body_root.position.y
 	if player_model:
 		_apply_render_layer(player_model, FIRST_PERSON_VISIBLE_LAYER)
-		get_hand_attachment("hand.R")
-		get_hand_attachment("hand.L")
+		_hide_head_for_first_person()
+		get_right_hand_attachment()
+		get_left_hand_attachment()
 
 
 func get_right_hand_attachment() -> BoneAttachment3D:
-	return get_hand_attachment("hand.R")
+	return get_hand_attachment("RightHand")
 
 
 func get_left_hand_attachment() -> BoneAttachment3D:
-	return get_hand_attachment("hand.L")
+	return get_hand_attachment("LeftHand")
+
+
+func get_skeleton_scale_compensation() -> float:
+	var skel: Skeleton3D = _get_skeleton()
+	if skel == null:
+		return 1.0
+	var parent_n: Node3D = skel.get_parent() as Node3D
+	if parent_n and parent_n.scale.x > 0.0001 and parent_n.scale.x < 0.1:
+		return 1.0 / parent_n.scale.x
+	return 1.0
+
+
+func _get_skeleton() -> Skeleton3D:
+	if player_model == null:
+		return null
+	var skel: Skeleton3D = player_model.get_node_or_null("Armature/Skeleton3D") as Skeleton3D
+	if skel == null:
+		skel = player_model.get_node_or_null("SmartRigArmature/Skeleton3D") as Skeleton3D
+	return skel
+
+
+func _hide_head_for_first_person() -> void:
+	var skel: Skeleton3D = _get_skeleton()
+	if skel == null:
+		return
+	for bn: String in ["Head", "neck"]:
+		var idx: int = skel.find_bone(bn)
+		if idx != -1:
+			skel.set_bone_pose_scale(idx, Vector3(0.001, 0.001, 0.001))
 
 
 func get_hand_attachment(bone_name: String) -> BoneAttachment3D:
 	if _hand_attachments.has(bone_name) and is_instance_valid(_hand_attachments[bone_name]):
 		return _hand_attachments[bone_name] as BoneAttachment3D
-	if player_model == null:
-		return null
-	var skel: Skeleton3D = player_model.get_node_or_null("SmartRigArmature/Skeleton3D") as Skeleton3D
+	var skel: Skeleton3D = _get_skeleton()
 	if skel == null:
 		return null
 	var node_name: String = "HandAttachment_" + bone_name.replace(".", "_")

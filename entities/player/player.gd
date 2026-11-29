@@ -686,23 +686,24 @@ func _update_gamepad_look(delta: float) -> void:
 func _attach_items_to_real_hands() -> void:
 	if player_character == null:
 		return
+	var s: float = player_character.get_skeleton_scale_compensation()
 	if held_phone_rig:
 		var right_hand: BoneAttachment3D = player_character.get_right_hand_attachment()
 		if right_hand and held_phone_rig.get_parent() != right_hand:
 			held_phone_rig.reparent(right_hand, false)
-			held_phone_rig.position = Vector3(-0.004, 0.080, 0.046)
+			held_phone_rig.position = Vector3(-0.004, 0.080, 0.046) * s
 			held_phone_rig.rotation_degrees = Vector3(-6.0, 0.0, -10.0)
-			held_phone_rig.scale = Vector3(0.86, 0.86, 0.86)
+			held_phone_rig.scale = Vector3(0.86, 0.86, 0.86) * s
 	if watch_rig:
 		var left_hand: BoneAttachment3D = player_character.get_left_hand_attachment()
 		if left_hand and watch_rig.get_parent() != left_hand:
 			watch_rig.reparent(left_hand, false)
-			watch_rig.position = Vector3(0.001, -0.018, -0.007)
+			watch_rig.position = Vector3(0.007, -0.018, -0.004) * s
 			watch_rig.basis = Basis(
 				Vector3(0.0, 1.0, 0.0),
 				Vector3(1.0, 0.0, 0.0),
 				Vector3(0.0, 0.0, -1.0)
-			)
+			) * Basis.from_scale(Vector3(0.88, 0.88, 0.88) * s)
 			watch_rig.visible = true
 
 
