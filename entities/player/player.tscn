@@ -4,45 +4,26 @@
 [ext_resource type="ArrayMesh" uid="uid://bijq7fbwtfe4y" path="res://resources/meshes/box.res" id="2_box"]
 [ext_resource type="Material" path="res://assets/materials/cardboard_box.res" id="2_mat"]
 [ext_resource type="AudioStream" uid="uid://d0sj4ahuk6wbo" path="res://assets/audio/pickup_object.wav" id="3_sound"]
-[ext_resource type="AudioStream" path="res://assets/audio/footstep_sneaker.wav" id="4_steps"]
-[ext_resource type="AudioStream" path="res://assets/audio/cardboard_box_drop.wav" id="5_cardboard"]
+[ext_resource type="AudioStream" uid="uid://c0t8khtbh61j1" path="res://assets/audio/footstep_sneaker.wav" id="4_steps"]
+[ext_resource type="AudioStream" uid="uid://dx5giq0kwmp5k" path="res://assets/audio/cardboard_box_drop.wav" id="5_cardboard"]
 [ext_resource type="AudioStream" uid="uid://cjrsbtnfc33jh" path="res://assets/audio/flashlight_clicking_on.wav" id="6_flashlight"]
 [ext_resource type="Script" uid="uid://dntacqbyvjpks" path="res://core/lighting/flashlight_controller.gd" id="7_flashlight_ctrl"]
 [ext_resource type="FontFile" uid="uid://dno3qqoywvc2q" path="res://assets/fonts/CrimsonText-Regular.ttf" id="8_hud_font"]
 [ext_resource type="PackedScene" uid="uid://d3plyrchar001" path="res://entities/player/player_character.tscn" id="9_player_char"]
-[ext_resource type="AudioStream" path="res://assets/audio/cardboard_box_pickup.wav" id="10_box_pickup"]
-[ext_resource type="AudioStream" path="res://assets/audio/bottle_pickup.wav" id="11_bottle_pickup"]
-[ext_resource type="AudioStream" path="res://assets/audio/bottle_place.wav" id="12_bottle_place"]
-[ext_resource type="AudioStream" path="res://assets/audio/chips_bag_pickup.wav" id="13_chips_pickup"]
-[ext_resource type="AudioStream" path="res://assets/audio/chips_bag_place.wav" id="14_chips_place"]
-[ext_resource type="AudioStream" path="res://assets/audio/coffee_cup_pickup.wav" id="15_coffee_pickup"]
-[ext_resource type="AudioStream" path="res://assets/audio/coffee_sip.wav" id="16_coffee_sip"]
+[ext_resource type="AudioStream" uid="uid://dec46ydxs52qm" path="res://assets/audio/cardboard_box_pickup.wav" id="10_box_pickup"]
+[ext_resource type="AudioStream" uid="uid://g1po0wj0ea8r" path="res://assets/audio/bottle_pickup.wav" id="11_bottle_pickup"]
+[ext_resource type="AudioStream" uid="uid://b4mq3nwiq8ug5" path="res://assets/audio/bottle_place.wav" id="12_bottle_place"]
+[ext_resource type="AudioStream" uid="uid://28esaopnssc7" path="res://assets/audio/chips_bag_pickup.wav" id="13_chips_pickup"]
+[ext_resource type="AudioStream" uid="uid://irtjf40h60em" path="res://assets/audio/chips_bag_place.wav" id="14_chips_place"]
+[ext_resource type="AudioStream" uid="uid://dsyekjegteg1p" path="res://assets/audio/coffee_cup_pickup.wav" id="15_coffee_pickup"]
+[ext_resource type="AudioStream" uid="uid://bc3v68ii1rlwl" path="res://assets/audio/coffee_sip.wav" id="16_coffee_sip"]
 [ext_resource type="PackedScene" uid="uid://dnvs7yunqrrgr" path="res://assets/models/note/Note.glb" id="17_note_model"]
-[ext_resource type="AudioStream" path="res://assets/audio/picking_up_one_paper.wav" id="19_paper_sfx"]
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1xr4p"]
-radius = 0.36
-height = 1.62
+[ext_resource type="AudioStream" uid="uid://b543dmkrw04bn" path="res://assets/audio/picking_up_one_paper.wav" id="19_paper_sfx"]
+[ext_resource type="AnimationLibrary" path="res://entities/player/player_animations.tres" id="20_player_anims"]
 
 [sub_resource type="StandardMaterial3D" id="MatHeldCup"]
 albedo_color = Color(0.92, 0.89, 0.84, 1)
 roughness = 0.72
-
-[sub_resource type="StandardMaterial3D" id="MatHeldSleeve"]
-albedo_color = Color(0.55, 0.12, 0.08, 1)
-roughness = 0.65
-
-[sub_resource type="StandardMaterial3D" id="MatHeldLid"]
-albedo_color = Color(0.09, 0.09, 0.1, 1)
-roughness = 0.45
-
-[sub_resource type="StandardMaterial3D" id="MatHeldHand"]
-albedo_color = Color(0.82, 0.64, 0.52, 1)
-roughness = 0.68
-
-[sub_resource type="StandardMaterial3D" id="MatHeldCuff"]
-albedo_color = Color(0.12, 0.13, 0.15, 1)
-roughness = 0.88
 
 [sub_resource type="CylinderMesh" id="MeshHeldCup"]
 top_radius = 0.042
@@ -50,17 +31,29 @@ bottom_radius = 0.03
 height = 0.118
 radial_segments = 16
 
+[sub_resource type="StandardMaterial3D" id="MatHeldSleeve"]
+albedo_color = Color(0.55, 0.12, 0.08, 1)
+roughness = 0.65
+
 [sub_resource type="CylinderMesh" id="MeshHeldSleeve"]
 top_radius = 0.041
 bottom_radius = 0.035
 height = 0.052
 radial_segments = 16
 
+[sub_resource type="StandardMaterial3D" id="MatHeldLid"]
+albedo_color = Color(0.09, 0.09, 0.1, 1)
+roughness = 0.45
+
 [sub_resource type="CylinderMesh" id="MeshHeldLid"]
 top_radius = 0.045
 bottom_radius = 0.044
 height = 0.016
 radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="MatHeldHand"]
+albedo_color = Color(0.82, 0.64, 0.52, 1)
+roughness = 0.68
 
 [sub_resource type="BoxMesh" id="MeshHeldPalm"]
 size = Vector3(0.042, 0.072, 0.068)
@@ -82,34 +75,15 @@ scale_max = 0.85
 [sub_resource type="StandardMaterial3D" id="MatHeldSteamVis"]
 transparency = 1
 albedo_color = Color(0.92, 0.9, 0.88, 0.22)
-roughness = 1.0
 billboard_mode = 1
 
 [sub_resource type="QuadMesh" id="QuadHeldSteam"]
 material = SubResource("MatHeldSteamVis")
 size = Vector2(0.038, 0.038)
 
-[sub_resource type="StandardMaterial3D" id="MatWatchStrap"]
-albedo_color = Color(0.06, 0.065, 0.07, 1)
-roughness = 0.82
-
-[sub_resource type="StandardMaterial3D" id="MatWatchCase"]
-albedo_color = Color(0.16, 0.17, 0.19, 1)
-metallic = 0.78
-roughness = 0.34
-
-[sub_resource type="StandardMaterial3D" id="MatWatchLcd"]
-shading_mode = 1
-albedo_color = Color(0.08, 0.18, 0.11, 1)
-emission_enabled = true
-emission = Color(0.12, 0.42, 0.2, 1)
-emission_energy_multiplier = 0.85
-
-[sub_resource type="CylinderMesh" id="MeshWatchBand"]
-top_radius = 0.039
-bottom_radius = 0.039
-height = 0.026
-radial_segments = 16
+[sub_resource type="StandardMaterial3D" id="MatHeldCuff"]
+albedo_color = Color(0.12, 0.13, 0.15, 1)
+roughness = 0.88
 
 [sub_resource type="CylinderMesh" id="MeshWatchSleeve"]
 top_radius = 0.046
@@ -126,18 +100,39 @@ radial_segments = 14
 [sub_resource type="BoxMesh" id="MeshWatchPalm"]
 size = Vector3(0.078, 0.028, 0.072)
 
-[sub_resource type="CapsuleMesh" id="MeshWatchFinger"]
-radius = 0.0095
-height = 0.062
-radial_segments = 8
-
 [sub_resource type="CapsuleMesh" id="MeshWatchThumb"]
 radius = 0.011
 height = 0.056
 radial_segments = 8
 
+[sub_resource type="CapsuleMesh" id="MeshWatchFinger"]
+radius = 0.0095
+height = 0.062
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="MatWatchStrap"]
+albedo_color = Color(0.06, 0.065, 0.07, 1)
+roughness = 0.82
+
+[sub_resource type="CylinderMesh" id="MeshWatchBand"]
+top_radius = 0.039
+bottom_radius = 0.039
+height = 0.026
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="MatWatchCase"]
+albedo_color = Color(0.16, 0.17, 0.19, 1)
+metallic = 0.78
+roughness = 0.34
+
 [sub_resource type="BoxMesh" id="MeshWatchCase"]
 size = Vector3(0.042, 0.012, 0.046)
+
+[sub_resource type="StandardMaterial3D" id="MatWatchLcd"]
+albedo_color = Color(0.08, 0.18, 0.11, 1)
+emission_enabled = true
+emission = Color(0.12, 0.42, 0.2, 1)
+emission_energy_multiplier = 0.85
 
 [sub_resource type="QuadMesh" id="MeshWatchScreen"]
 size = Vector2(0.036, 0.04)
@@ -147,25 +142,23 @@ albedo_color = Color(0.08, 0.085, 0.1, 1)
 metallic = 0.65
 roughness = 0.28
 
+[sub_resource type="BoxMesh" id="MeshPhoneBody"]
+size = Vector3(0.074, 0.15, 0.009)
+
 [sub_resource type="StandardMaterial3D" id="MatPhoneScreen"]
-shading_mode = 1
 albedo_color = Color(0.04, 0.07, 0.11, 1)
 emission_enabled = true
 emission = Color(0.08, 0.15, 0.24, 1)
 emission_energy_multiplier = 0.9
 
+[sub_resource type="QuadMesh" id="MeshPhoneScreen"]
+size = Vector2(0.066, 0.136)
+
 [sub_resource type="StandardMaterial3D" id="MatPhoneCallDot"]
-shading_mode = 1
 albedo_color = Color(0.2, 0.82, 0.45, 1)
 emission_enabled = true
 emission = Color(0.22, 0.88, 0.48, 1)
 emission_energy_multiplier = 1.25
-
-[sub_resource type="BoxMesh" id="MeshPhoneBody"]
-size = Vector3(0.074, 0.15, 0.009)
-
-[sub_resource type="QuadMesh" id="MeshPhoneScreen"]
-size = Vector2(0.066, 0.136)
 
 [sub_resource type="CylinderMesh" id="MeshPhoneAvatar"]
 top_radius = 0.014
@@ -175,6 +168,10 @@ radial_segments = 16
 
 [sub_resource type="BoxMesh" id="MeshPhonePalm"]
 size = Vector3(0.068, 0.078, 0.028)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1xr4p"]
+radius = 0.36
+height = 1.62
 
 [sub_resource type="StyleBoxFlat" id="StyleReticleDot"]
 bg_color = Color(0.95, 0.94, 0.9, 0.45)
@@ -340,7 +337,6 @@ mesh = SubResource("MeshHeldForearm")
 
 [node name="CoffeeSteam" type="GPUParticles3D" parent="Camera3D/HeldCoffee" unique_id=995502286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
-amount = 8
 lifetime = 0.75
 process_material = SubResource("MatHeldSteamProc")
 draw_pass_1 = SubResource("QuadHeldSteam")
@@ -462,6 +458,24 @@ vertical_alignment = 0
 autowrap_mode = 3
 width = 560.0
 
+[node name="SheetHand" type="MeshInstance3D" parent="Camera3D/HeldRulesSheet" unique_id=995502303]
+transform = Transform3D(0.94, -0.2, 0.28, 0.2, 0.98, 0, -0.27, 0.06, 0.96, 0.135, -0.11, 0.022)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshHeldPalm")
+
+[node name="SheetForearm" type="MeshInstance3D" parent="Camera3D/HeldRulesSheet" unique_id=995502304]
+transform = Transform3D(0.84, 0.4, -0.36, -0.46, 0.86, -0.2, 0.28, 0.32, 0.9, 0.2, -0.21, 0.11)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshHeldForearm")
+
+[node name="SheetCuff" type="MeshInstance3D" parent="Camera3D/HeldRulesSheet" unique_id=995502305]
+transform = Transform3D(0.84, 0.4, -0.36, -0.46, 0.86, -0.2, 0.28, 0.32, 0.9, 0.24, -0.25, 0.15)
+material_override = SubResource("MatHeldCuff")
+cast_shadow = 0
+mesh = SubResource("MeshHeldForearm")
+
 [node name="HeldPhoneRig" type="Node3D" parent="Camera3D" unique_id=995502320]
 transform = Transform3D(0.9063078, 0.07338688, -0.41619772, 0, 0.9848077, 0.17364818, 0.42261827, -0.1573787, 0.89253896, 0.17, -0.14, -0.3)
 visible = false
@@ -558,24 +572,6 @@ material_override = SubResource("MatHeldCuff")
 cast_shadow = 0
 mesh = SubResource("MeshWatchSleeve")
 
-[node name="SheetHand" type="MeshInstance3D" parent="Camera3D/HeldRulesSheet" unique_id=995502303]
-transform = Transform3D(0.94, -0.2, 0.28, 0.2, 0.98, 0, -0.27, 0.06, 0.96, 0.135, -0.11, 0.022)
-material_override = SubResource("MatHeldHand")
-cast_shadow = 0
-mesh = SubResource("MeshHeldPalm")
-
-[node name="SheetForearm" type="MeshInstance3D" parent="Camera3D/HeldRulesSheet" unique_id=995502304]
-transform = Transform3D(0.84, 0.4, -0.36, -0.46, 0.86, -0.2, 0.28, 0.32, 0.9, 0.2, -0.21, 0.11)
-material_override = SubResource("MatHeldHand")
-cast_shadow = 0
-mesh = SubResource("MeshHeldForearm")
-
-[node name="SheetCuff" type="MeshInstance3D" parent="Camera3D/HeldRulesSheet" unique_id=995502305]
-transform = Transform3D(0.84, 0.4, -0.36, -0.46, 0.86, -0.2, 0.28, 0.32, 0.9, 0.24, -0.25, 0.15)
-material_override = SubResource("MatHeldCuff")
-cast_shadow = 0
-mesh = SubResource("MeshHeldForearm")
-
 [node name="LeverPullArmRig" type="Node3D" parent="Camera3D" unique_id=995502350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, -0.34, -0.14)
 visible = false
@@ -623,6 +619,9 @@ cast_shadow = 0
 mesh = SubResource("MeshWatchSleeve")
 
 [node name="PlayerCharacter" parent="." unique_id=413568058 instance=ExtResource("9_player_char")]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=995502360]
+libraries/ = ExtResource("20_player_anims")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1794442645]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.81, 0)

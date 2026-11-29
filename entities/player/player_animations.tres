@@ -1,0 +1,206 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[sub_resource type="Animation" id="Animation_nf35s"]
+length = 0.96
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Camera3D/LeverPullArmRig:visible")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.96),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Camera3D/LeverPullArmRig:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.58, 0.64, 0.96),
+"transitions": PackedFloat32Array(0.45, 0.6, 0.8, 1.8, 1),
+"update": 0,
+"values": [Vector3(0.24, -0.34, -0.14), Vector3(0.09, 0.02, -0.44), Vector3(0.09, -0.11, -0.4), Vector3(0.09, -0.11, -0.4), Vector3(0.24, -0.34, -0.14)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Camera3D/LeverPullArmRig:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.58, 0.64, 0.96),
+"transitions": PackedFloat32Array(0.45, 0.6, 0.8, 1.8, 1),
+"update": 0,
+"values": [Vector3(-0.42, 0.25, -0.15), Vector3(0.14, 0.06, -0.04), Vector3(-0.18, 0.04, -0.02), Vector3(-0.18, 0.04, -0.02), Vector3(-0.42, 0.25, -0.15)]
+}
+
+[sub_resource type="Animation" id="Animation_hdowd"]
+length = 0.96
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Camera3D/LeverPullArmRig:visible")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.96),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Camera3D/LeverPullArmRig:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.58, 0.64, 0.96),
+"transitions": PackedFloat32Array(0.45, 0.6, 0.8, 1.8, 1),
+"update": 0,
+"values": [Vector3(0.24, -0.34, -0.14), Vector3(0.09, -0.11, -0.44), Vector3(0.09, 0.03, -0.4), Vector3(0.09, 0.03, -0.4), Vector3(0.24, -0.34, -0.14)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Camera3D/LeverPullArmRig:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.58, 0.64, 0.96),
+"transitions": PackedFloat32Array(0.45, 0.6, 0.8, 1.8, 1),
+"update": 0,
+"values": [Vector3(-0.42, 0.25, -0.15), Vector3(-0.14, 0.06, -0.04), Vector3(0.18, 0.04, -0.02), Vector3(0.18, 0.04, -0.02), Vector3(-0.42, 0.25, -0.15)]
+}
+
+[sub_resource type="Animation" id="Animation_14762"]
+length = 2.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Camera3D/HeldPhoneRig:visible")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Camera3D/HeldPhoneRig:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.6, 1.2, 1.8, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.17, -0.14, -0.3), Vector3(0.1735, -0.1355, -0.3), Vector3(0.17, -0.143, -0.298), Vector3(0.1665, -0.1365, -0.3), Vector3(0.17, -0.14, -0.3)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Camera3D/HeldPhoneRig:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.6, 1.2, 1.8, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.17453292, -0.4363323, 0), Vector3(-0.16653292, -0.4363323, -0.007), Vector3(-0.18053292, -0.4363323, 0.004), Vector3(-0.16853292, -0.4363323, 0.007), Vector3(-0.17453292, -0.4363323, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_148kw"]
+length = 0.28
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Camera3D/HeldPhoneRig:visible")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.28),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Camera3D/HeldPhoneRig:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.28),
+"transitions": PackedFloat32Array(1.8, 1),
+"update": 0,
+"values": [Vector3(0.17, -0.14, -0.3), Vector3(0.25, -0.48000002, -0.22000001)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Camera3D/HeldPhoneRig:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.28),
+"transitions": PackedFloat32Array(1.8, 1),
+"update": 0,
+"values": [Vector3(-0.17453292, -0.4363323, 0), Vector3(-0.5245329, -0.4363323, -0.25)]
+}
+
+[sub_resource type="Animation" id="Animation_0w7ov"]
+length = 0.38
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Camera3D/HeldPhoneRig:visible")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Camera3D/HeldPhoneRig:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.28, 0.38),
+"transitions": PackedFloat32Array(0.45, 0.7, 1),
+"update": 0,
+"values": [Vector3(0.25, -0.48000002, -0.22000001), Vector3(0.17, -0.128, -0.308), Vector3(0.17, -0.14, -0.3)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Camera3D/HeldPhoneRig:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.28, 0.38),
+"transitions": PackedFloat32Array(0.45, 0.7, 1),
+"update": 0,
+"values": [Vector3(-0.5245329, -0.4363323, -0.25), Vector3(-0.14453292, -0.4363323, 0.02), Vector3(-0.17453292, -0.4363323, 0)]
+}
+
+[resource]
+_data = {
+&"LeverPullDown": SubResource("Animation_nf35s"),
+&"LeverPullUp": SubResource("Animation_hdowd"),
+&"PhoneIdle": SubResource("Animation_14762"),
+&"PhoneLower": SubResource("Animation_148kw"),
+&"PhoneRaise": SubResource("Animation_0w7ov")
+}

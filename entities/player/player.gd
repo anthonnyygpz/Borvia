@@ -81,6 +81,7 @@ const STEP_MIN_PITCH_DELTA: float = 0.03
 @onready var audio_box: AudioStreamPlayer3D = get_node_or_null("AudioPlayerBox")
 @onready var audio_flashlight: AudioStreamPlayer3D = get_node_or_null("AudioPlayerFlashlight")
 @onready var player_character: PlayerCharacter = get_node_or_null("PlayerCharacter") as PlayerCharacter
+@onready var animation_player: AnimationPlayer = get_node_or_null("AnimationPlayer") as AnimationPlayer
 
 var current_interactable: Interactable = null
 var held_box_product: String = ""
@@ -133,9 +134,6 @@ var _watch_tween: Tween = null
 var _shift_minutes: float = 0.0
 var _phone_call_active: bool = false
 var _phone_call_elapsed: float = 0.0
-var _phone_up_pos: Vector3 = Vector3(0.17, -0.14, -0.3)
-var _phone_up_rot: Vector3 = Vector3.ZERO
-var _phone_tween: Tween = null
 
 
 func play_interact_sound(pitch: float = 1.0) -> void:
@@ -486,8 +484,6 @@ func _ready() -> void:
 		_sheet_up_rot = held_rules_sheet.rotation
 		held_rules_sheet.visible = false
 	if held_phone_rig:
-		_phone_up_pos = held_phone_rig.position
-		_phone_up_rot = held_phone_rig.rotation
 		held_phone_rig.visible = false
 	_populate_rules_sheet()
 	_update_watch_clock_label()
@@ -623,10 +619,7 @@ func set_phone_call_active(active: bool, caller_name: String = "GERENTE", is_cre
 	if held_phone_rig == null:
 		return
 	_phone_call_active = active
-	if _phone_tween and _phone_tween.is_valid():
-		_phone_tween.kill()
 
-	var phone_down_pos: Vector3 = _phone_up_pos + Vector3(0.08, -0.34, 0.08)
 	if active:
 		_phone_call_elapsed = 0.0
 		if phone_caller_label:
@@ -639,17 +632,18 @@ func set_phone_call_active(active: bool, caller_name: String = "GERENTE", is_cre
 			phone_speaker_label.text = "SIN SEÑAL" if is_creepy else "ALTAVOZ"
 		if phone_screen_light:
 			phone_screen_light.light_color = Color(1.0, 0.25, 0.25, 1.0) if is_creepy else Color(0.68, 0.84, 1.0, 1.0)
-		held_phone_rig.visible = true
-		held_phone_rig.position = phone_down_pos
-		held_phone_rig.rotation = _phone_up_rot + Vector3(-0.35, 0.0, -0.25)
+		if animation_player and animation_player.has_animation(&"PhoneRaise"):
+			animation_player.play(&"PhoneRaise")
+			if animation_player.has_animation(&"PhoneIdle"):
+				animation_player.queue(&"PhoneIdle")
+		else:
+			held_phone_rig.visible = true
 	else:
-		_phone_tween = create_tween().set_parallel(true)
-		_phone_tween.tween_property(held_phone_rig, "position", phone_down_pos, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		_phone_tween.tween_property(held_phone_rig, "rotation", _phone_up_rot + Vector3(-0.35, 0.0, -0.25), 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		_phone_tween.chain().tween_callback(func() -> void:
-			if not _phone_call_active and held_phone_rig:
-				held_phone_rig.visible = false
-		)
+		if animation_player and animation_player.has_animation(&"PhoneLower"):
+			animation_player.clear_queue()
+			animation_player.play(&"PhoneLower")
+		else:
+			held_phone_rig.visible = false
 
 
 func _update_held_phone(delta: float) -> void:
@@ -661,16 +655,6 @@ func _update_held_phone(delta: float) -> void:
 		var mins: int = int(_phone_call_elapsed / 60.0)
 		var secs: int = total_secs % 60
 		phone_status_label.text = "%02d:%02d" % [mins, secs]
-
-	var sway_x: float = sin(_idle_time * 1.4) * 0.004
-	var sway_y: float = cos(_idle_time * 2.1) * 0.005
-	var target_pos: Vector3 = _phone_up_pos + Vector3(sway_x, sway_y, 0.0)
-	var target_rot: Vector3 = _phone_up_rot + Vector3(sway_y * 1.5, 0.0, -sway_x * 2.0)
-	if _checking_watch:
-		target_pos = _phone_up_pos + Vector3(0.14, -0.26, 0.06)
-	var blend: float = 1.0 - exp(-10.0 * delta)
-	held_phone_rig.position = held_phone_rig.position.lerp(target_pos, blend)
-	held_phone_rig.rotation = held_phone_rig.rotation.lerp(target_rot, blend)
 
 
 func _update_watch_clock_label() -> void:
@@ -976,49 +960,26 @@ func play_lever_pull_animation(
 		deg_to_rad(MAX_PITCH_DEGREES)
 	)
 
-	var rest_pos := Vector3(0.24, -0.34, -0.14)
-	var rest_rot := Vector3(-0.42, 0.25, -0.15)
-	var grab_pos := Vector3(0.09, -0.11 if turning_on else 0.02, -0.44)
-	var grab_rot := Vector3(-0.14 if turning_on else 0.14, 0.06, -0.04)
-	var pull_pos := Vector3(0.09, 0.03 if turning_on else -0.11, -0.40)
-	var pull_rot := Vector3(0.18 if turning_on else -0.18, 0.04, -0.02)
-
-	if lever_pull_arm_rig:
-		lever_pull_arm_rig.position = rest_pos
-		lever_pull_arm_rig.rotation = rest_rot
-		lever_pull_arm_rig.visible = true
+	var lever_anim_name: StringName = &"LeverPullUp" if turning_on else &"LeverPullDown"
+	if animation_player and animation_player.has_animation(lever_anim_name):
+		animation_player.play(lever_anim_name)
 
 	_lever_anim_tween = create_tween()
 
-	# Phase 1: Look smoothly at the lever handle & reach right arm forward to grip it
+	# Phase 1: Look smoothly at the lever handle while AnimationPlayer reaches arm forward
 	_lever_anim_tween.set_parallel(true)
 	_lever_anim_tween.tween_property(self, "rotation:y", yaw_to_lever, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_lever_anim_tween.tween_property(camera, "rotation:x", pitch_to_lever, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	if lever_pull_arm_rig:
-		_lever_anim_tween.tween_property(lever_pull_arm_rig, "position", grab_pos, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_lever_anim_tween.tween_property(lever_pull_arm_rig, "rotation", grab_rot, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
-	# Phase 2: Pull/push the lever smoothly in sync with activation
+	# Phase 2: Trigger lever activation in sync with pull peak
 	_lever_anim_tween.chain().tween_callback(func() -> void:
 		if on_activate.is_valid():
 			on_activate.call()
 	)
-	_lever_anim_tween.set_parallel(true)
 	_lever_anim_tween.tween_property(camera, "rotation:x", pitch_kick, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if lever_pull_arm_rig:
-		_lever_anim_tween.tween_property(lever_pull_arm_rig, "position", pull_pos, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_lever_anim_tween.tween_property(lever_pull_arm_rig, "rotation", pull_rot, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-	# Phase 3: Retract arm smoothly while lights flicker on
-	_lever_anim_tween.chain().set_parallel(true)
-	if lever_pull_arm_rig:
-		_lever_anim_tween.tween_property(lever_pull_arm_rig, "position", rest_pos, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		_lever_anim_tween.tween_property(lever_pull_arm_rig, "rotation", rest_rot, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	_lever_anim_tween.tween_property(camera, "rotation:x", pitch_to_lever, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_lever_anim_tween.chain().tween_callback(func() -> void:
-		if lever_pull_arm_rig:
-			lever_pull_arm_rig.visible = false
-	)
+	# Phase 3: Settle pitch while arm retracts
+	_lever_anim_tween.chain().tween_property(camera, "rotation:x", pitch_to_lever, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 	# Phase 4: Smoothly look toward where the note lands / light comes on
 	if turning_on and has_look_after:

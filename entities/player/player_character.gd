@@ -1,7 +1,7 @@
 class_name PlayerCharacter
 extends Node3D
 
-const FIRST_PERSON_HIDDEN_LAYER: int = 1024
+const FIRST_PERSON_VISIBLE_LAYER: int = 1
 
 @onready var body_root: Node3D = $BodyRoot
 @onready var player_model: Node3D = $BodyRoot/PlayerModel
@@ -15,7 +15,7 @@ func _ready() -> void:
 	if body_root:
 		_body_base_y = body_root.position.y
 	if player_model:
-		_apply_first_person_layer(player_model, FIRST_PERSON_HIDDEN_LAYER)
+		_apply_render_layer(player_model, FIRST_PERSON_VISIBLE_LAYER)
 
 
 func set_arms_first_person_hidden(_hidden: bool) -> void:
@@ -54,10 +54,10 @@ func update_locomotion(
 		body_root.rotation.x = lerpf(body_root.rotation.x, 0.0, idle_smooth)
 
 
-func _apply_first_person_layer(node: Node, target_layer: int) -> void:
+func _apply_render_layer(node: Node, target_layer: int) -> void:
 	if node is MeshInstance3D:
 		var mesh_instance: MeshInstance3D = node as MeshInstance3D
 		mesh_instance.layers = target_layer
 		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	for child: Node in node.get_children():
-		_apply_first_person_layer(child, target_layer)
+		_apply_render_layer(child, target_layer)
