@@ -63,6 +63,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/rules_note/rules_note.tscn" id="61_rules_note"]
 [ext_resource type="PackedScene" path="res://scenes/ui/horror_hud/horror_hud.tscn" id="62_horror_hud"]
 [ext_resource type="AudioStream" uid="uid://buux52tpjl65h" path="res://assets/audio/paper_falling.wav" id="63_note_drop"]
+[ext_resource type="Script" path="res://core/horror/shift_director.gd" id="64_shift_director"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2y1c"]
 albedo_color = Color(0.12, 0.12, 0.12, 1)
@@ -682,6 +683,17 @@ rule_failure_sound = ExtResource("50_3hn2d")
 microwave_hum_sound = ExtResource("58_microwave_hum")
 fake_call_ring_sound = ExtResource("59_call_ring")
 fake_call_voice_sound = ExtResource("60_fake_voice")
+
+[node name="ShiftDirector" type="Node" parent="." unique_id=1910622462 node_paths=PackedStringArray("player", "horror_hud", "phone_dialogue", "power_lever", "buyer", "store_rules_events", "shadow_watcher", "sky_3d")]
+script = ExtResource("64_shift_director")
+player = NodePath("../Player")
+horror_hud = NodePath("../HorrorHUD")
+phone_dialogue = NodePath("../PhoneDialogue")
+power_lever = NodePath("../Props/PowerLeverStorage")
+buyer = NodePath("../Buyer")
+store_rules_events = NodePath("../StoreRulesEvents")
+shadow_watcher = NodePath("../MountainShadowEntity")
+sky_3d = NodePath("../Sky3D")
 
 [connection signal="order_completed" from="Buyer" to="UI/OrderList" method="hide_order"]
 [connection signal="order_requested" from="Buyer" to="OrderManager" method="start_order"]

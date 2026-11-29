@@ -16,6 +16,7 @@ signal rules_closed
 @onready var vbox_rules_list: VBoxContainer = $PanelRulesModal/MarginRules/VBoxRules/ScrollRules/VBoxRulesList
 @onready var button_close_rules: Button = $PanelRulesModal/MarginRules/VBoxRules/HBoxHeader/ButtonCloseRules
 @onready var panel_game_over: ColorRect = $PanelGameOver
+@onready var label_game_over_title: Label = get_node_or_null("PanelGameOver/CenterGameOver/VBoxGameOver/LabelGameOverTitle")
 @onready var label_death_reason: Label = $PanelGameOver/CenterGameOver/VBoxGameOver/LabelDeathReason
 @onready var button_retry: Button = $PanelGameOver/CenterGameOver/VBoxGameOver/HBoxButtons/ButtonRetry
 @onready var button_main_menu: Button = $PanelGameOver/CenterGameOver/VBoxGameOver/HBoxButtons/ButtonMainMenu
@@ -176,6 +177,10 @@ func close_rules_modal() -> void:
 	rules_closed.emit()
 
 
+func get_current_sanity() -> float:
+	return _current_sanity
+
+
 func show_game_over(reason: String) -> void:
 	is_game_over = true
 	is_rules_open = false
@@ -183,8 +188,41 @@ func show_game_over(reason: String) -> void:
 		panel_rules_modal.visible = false
 	if panel_warning:
 		panel_warning.visible = false
+	if label_game_over_title:
+		label_game_over_title.text = "EL ENTE OSCURO TE ALCANZÓ"
+		label_game_over_title.add_theme_color_override("font_color", Color(0.95, 0.12, 0.12))
 	if label_death_reason:
 		label_death_reason.text = reason
+	if panel_game_over:
+		panel_game_over.visible = true
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	if button_retry and button_retry.is_inside_tree():
+		button_retry.grab_focus()
+
+
+func show_shift_complete(customers_served: int, rules_violated: int, sanity: float) -> void:
+	is_game_over = true
+	is_rules_open = false
+	if panel_rules_modal:
+		panel_rules_modal.visible = false
+	if panel_warning:
+		panel_warning.visible = false
+	var rank: String = "C"
+	if rules_violated == 0 and sanity >= 80.0 and customers_served >= 3:
+		rank = "S"
+	elif rules_violated <= 1 and sanity >= 55.0:
+		rank = "A"
+	elif sanity >= 30.0:
+		rank = "B"
+	if label_game_over_title:
+		label_game_over_title.text = "TURNO COMPLETADO — 6:00 AM"
+		label_game_over_title.add_theme_color_override("font_color", Color(0.95, 0.78, 0.36))
+	if label_death_reason:
+		label_death_reason.text = (
+			"Sobreviviste tu primera noche en la tienda.\n\n"
+			+ "Clientes atendidos: %d   ·   Reglas rotas: %d\n"
+			+ "Cordura restante: %d%%   ·   Rango del turno: %s"
+		) % [customers_served, rules_violated, int(round(sanity)), rank]
 	if panel_game_over:
 		panel_game_over.visible = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)

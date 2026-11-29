@@ -131,6 +131,7 @@ var _sheet_zoom: float = 0.0
 var _sheet_pan_y: float = 0.0
 var _watch_tween: Tween = null
 var _shift_minutes: float = 0.0
+var _external_clock_driven: bool = false
 var _phone_call_active: bool = false
 var _phone_call_elapsed: float = 0.0
 
@@ -682,6 +683,12 @@ func _update_held_phone(delta: float) -> void:
 		phone_status_label.text = "%02d:%02d" % [mins, secs]
 
 
+func set_shift_minutes(minutes: float) -> void:
+	_external_clock_driven = true
+	_shift_minutes = clampf(minutes, 0.0, 360.0)
+	_update_watch_clock_label()
+
+
 func _update_watch_clock_label() -> void:
 	if watch_time_label == null:
 		return
@@ -792,7 +799,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_shift_minutes += delta * 0.4
+	if not _external_clock_driven:
+		_shift_minutes += delta * 0.4
 	if _checking_watch:
 		_update_watch_clock_label()
 		_update_inspect_hands(delta)
