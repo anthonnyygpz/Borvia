@@ -15,6 +15,7 @@
 [ext_resource type="AudioStream" uid="uid://dl5iei2l7i0ol" path="res://assets/audio/dialogs/shift_store_open_employee.mp3" id="13_store_open"]
 [ext_resource type="AudioStream" uid="uid://d0kyfxh0k5kkl" path="res://assets/audio/dialogs/shift_first_customer_employee.mp3" id="14_first_cust"]
 [ext_resource type="AudioStream" uid="uid://cqm7wedxc88w6" path="res://assets/audio/dialogs/shift_first_order_done_employee.mp3" id="15_first_done"]
+[ext_resource type="AudioStream" uid="uid://defqycvqs355c" path="res://assets/audio/dialogs/intro_call_02_employee.mp3" id="16_v2"]
 
 [sub_resource type="StyleBoxFlat" id="StyleDialoguePanel"]
 content_margin_left = 22.0
@@ -52,7 +53,7 @@ corner_radius_bottom_left = 4
 layer = 12
 script = ExtResource("1_script")
 sfx_call_beep = ExtResource("4_beep")
-voice_lines = Array[AudioStream]([ExtResource("5_v1"), null, ExtResource("6_v3"), ExtResource("7_v4"), ExtResource("8_v5"), ExtResource("9_v6"), ExtResource("10_v7")])
+voice_lines = Array[AudioStream]([ExtResource("5_v1"), ExtResource("16_v2"), ExtResource("6_v3"), ExtResource("7_v4"), ExtResource("8_v5"), ExtResource("9_v6"), ExtResource("10_v7")])
 post_intro_voice_lines = Array[AudioStream]([ExtResource("11_v8")])
 power_on_voice = ExtResource("12_power_on")
 store_opened_voice = ExtResource("13_store_open")

@@ -17,12 +17,14 @@ const SHADOW_POS_ACT_3 := Vector3(599.9, 101.45, 356.2)
 const SHADOW_ROT_ACT_3: float = -6.0
 const FRONT_DOOR_WORLD := Vector3(600.5, 102.5, 352.95)
 const MANAGER_DOOR_POS := Vector3(600.5, 101.45, 354.15)
-const ENDING_SHADOW_START := Vector3(600.5, 101.45, 376.0)
-const ENDING_SHADOW_CUT_Z: float = 355.5
+const ENDING_SHADOW_START := Vector3(600.5, 101.45, 372.0)
+const ENDING_LEAP_START_Z: float = 358.8
+const ENDING_LEAP_TARGET := Vector3(600.5, 102.15, 354.35)
 const DOOR_APPROACH_DISTANCE: float = 3.8
-const ENDING_CREEP_SPEED_TALK: float = 1.15
-const ENDING_CREEP_SPEED_CLOSE: float = 4.2
-const ENDING_POST_DIALOGUE_WAIT: float = 2.6
+const ENDING_RUN_SPEED: float = 10.5
+const ENDING_LEAP_DURATION: float = 0.40
+const ENDING_LEAP_ARC_HEIGHT: float = 1.45
+const ENDING_CHARGE_LEAD_BEFORE_END: float = 1.65
 
 const BLACKOUT_CLIMAX_LINES: Array[Dictionary] = [
 	{
@@ -74,7 +76,11 @@ var _epilogue_started: bool = false
 var _waiting_for_door_approach: bool = false
 var _ending_dialogue_active: bool = false
 var _ending_shadow_creeping: bool = false
-var _ending_post_dialogue_timer: float = -1.0
+var _ending_charge_countdown: float = -1.0
+var _ending_running: bool = false
+var _ending_leaping: bool = false
+var _ending_leap_elapsed: float = 0.0
+var _ending_leap_origin: Vector3 = Vector3.ZERO
 var _ending_cut_done: bool = false
 var _audio_sting: AudioStreamPlayer = null
 
@@ -208,7 +214,10 @@ func debug_trigger_ending() -> void:
 	_ending_cut_done = false
 	_ending_dialogue_active = false
 	_ending_shadow_creeping = false
-	_ending_post_dialogue_timer = -1.0
+	_ending_charge_countdown = -1.0
+	_ending_running = false
+	_ending_leaping = false
+	_ending_leap_elapsed = 0.0
 	_sync_clock_displays(true)
 	_trigger_shift_complete()
 
@@ -217,7 +226,9 @@ func _trigger_shift_complete() -> void:
 	_epilogue_started = true
 	_shift_finished = true
 	if shadow_watcher:
-		shadow_watcher.visible = false
+		shadow_watcher.global_position = ENDING_SHADOW_START
+		shadow_watcher.rotation_degrees = Vector3.ZERO
+		shadow_watcher.visible = true
 		if shadow_watcher.has_method("play_idle"):
 			shadow_watcher.call("play_idle")
 	if manager_character:
@@ -244,14 +255,17 @@ func _start_manager_door_ending() -> void:
 	_waiting_for_door_approach = false
 	_ending_dialogue_active = true
 	_ending_shadow_creeping = true
-	_ending_post_dialogue_timer = -1.0
+	_ending_running = false
+	_ending_leaping = false
+	_ending_leap_elapsed = 0.0
+	_ending_charge_countdown = _estimate_epilogue_duration() - ENDING_CHARGE_LEAD_BEFORE_END
 
 	if shadow_watcher:
 		shadow_watcher.global_position = ENDING_SHADOW_START
-		shadow_watcher.rotation_degrees.y = 0.0
+		shadow_watcher.rotation_degrees = Vector3.ZERO
 		shadow_watcher.visible = true
-		if shadow_watcher.has_method("play_walk"):
-			shadow_watcher.call("play_walk")
+		if shadow_watcher.has_method("play_idle"):
+			shadow_watcher.call("play_idle")
 
 	if phone_dialogue:
 		if not phone_dialogue.dialogue_finished.is_connected(_on_epilogue_finished):
@@ -261,17 +275,64 @@ func _start_manager_door_ending() -> void:
 		_on_epilogue_finished()
 
 
-func _process_ending_shadow_creep(delta: float) -> void:
-	if shadow_watcher:
-		var speed: float = ENDING_CREEP_SPEED_TALK if _ending_dialogue_active else ENDING_CREEP_SPEED_CLOSE
-		shadow_watcher.global_position.z = maxf(ENDING_SHADOW_CUT_Z, shadow_watcher.global_position.z - speed * delta)
-		if not _ending_dialogue_active and shadow_watcher.global_position.z <= ENDING_SHADOW_CUT_Z + 0.05:
-			_execute_borvia_smash_cut()
-			return
+func _estimate_epilogue_duration() -> float:
+	var total: float = 0.0
+	for stream: AudioStream in epilogue_voice_lines:
+		if stream != null:
+			total += stream.get_length() + 0.25
+	if total <= 0.5:
+		total = 8.5
+	return maxf(total, 3.0)
 
-	if not _ending_dialogue_active and _ending_post_dialogue_timer >= 0.0:
-		_ending_post_dialogue_timer -= delta
-		if _ending_post_dialogue_timer <= 0.0:
+
+func _start_ending_charge() -> void:
+	if _ending_running or _ending_leaping or _ending_cut_done:
+		return
+	_ending_running = true
+	_ending_charge_countdown = -1.0
+	if shadow_watcher:
+		if shadow_watcher.has_method("play_run"):
+			shadow_watcher.call("play_run")
+		if shadow_watcher.audio_steps and not shadow_watcher.audio_steps.playing:
+			shadow_watcher.audio_steps.pitch_scale = 1.35
+			shadow_watcher.audio_steps.play()
+
+
+func _process_ending_shadow_creep(delta: float) -> void:
+	if _ending_cut_done:
+		return
+
+	if not _ending_running and not _ending_leaping:
+		if _ending_charge_countdown >= 0.0:
+			_ending_charge_countdown -= delta
+			if _ending_charge_countdown <= 0.0:
+				_start_ending_charge()
+		return
+
+	if shadow_watcher == null:
+		_execute_borvia_smash_cut()
+		return
+
+	if _ending_running and not _ending_leaping:
+		shadow_watcher.global_position.z = maxf(ENDING_LEAP_START_Z, shadow_watcher.global_position.z - ENDING_RUN_SPEED * delta)
+		if shadow_watcher.global_position.z <= ENDING_LEAP_START_Z + 0.05:
+			_ending_leaping = true
+			_ending_leap_elapsed = 0.0
+			_ending_leap_origin = shadow_watcher.global_position
+			if shadow_watcher.audio_steps:
+				shadow_watcher.audio_steps.stop()
+			if shadow_watcher.audio_scare:
+				shadow_watcher.audio_scare.play()
+		return
+
+	if _ending_leaping:
+		_ending_leap_elapsed += delta
+		var t: float = clampf(_ending_leap_elapsed / ENDING_LEAP_DURATION, 0.0, 1.0)
+		var pos: Vector3 = _ending_leap_origin.lerp(ENDING_LEAP_TARGET, t)
+		pos.y += sin(t * PI) * ENDING_LEAP_ARC_HEIGHT
+		shadow_watcher.global_position = pos
+		shadow_watcher.rotation_degrees.x = lerpf(0.0, 26.0, t)
+		if t >= 0.92:
 			_execute_borvia_smash_cut()
 
 
@@ -280,6 +341,10 @@ func _execute_borvia_smash_cut() -> void:
 		return
 	_ending_cut_done = true
 	_ending_shadow_creeping = false
+	_ending_running = false
+	_ending_leaping = false
+	if shadow_watcher and shadow_watcher.audio_steps:
+		shadow_watcher.audio_steps.stop()
 	if _audio_sting and _audio_sting.stream:
 		_audio_sting.play()
 	if horror_hud:
@@ -299,9 +364,7 @@ func _transition_sky_to_dawn() -> void:
 
 func _on_epilogue_finished() -> void:
 	_ending_dialogue_active = false
-	_ending_post_dialogue_timer = ENDING_POST_DIALOGUE_WAIT
-	if shadow_watcher and shadow_watcher.has_method("play_run"):
-		shadow_watcher.call("play_run")
+	_start_ending_charge()
 
 
 func _on_customer_served() -> void:
