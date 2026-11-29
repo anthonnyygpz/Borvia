@@ -576,6 +576,52 @@ material_override = SubResource("MatHeldCuff")
 cast_shadow = 0
 mesh = SubResource("MeshHeldForearm")
 
+[node name="LeverPullArmRig" type="Node3D" parent="Camera3D" unique_id=995502350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, -0.34, -0.14)
+visible = false
+
+[node name="LeverArmPalm" type="MeshInstance3D" parent="Camera3D/LeverPullArmRig" unique_id=995502351]
+transform = Transform3D(1, 0, 0, 0, 0.9848077, 0.17364818, 0, -0.17364818, 0.9848077, 0, 0, 0)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchPalm")
+
+[node name="LeverArmThumb" type="MeshInstance3D" parent="Camera3D/LeverPullArmRig" unique_id=995502352]
+transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, -0.044, 0.008, -0.022)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchThumb")
+
+[node name="LeverArmFinger1" type="MeshInstance3D" parent="Camera3D/LeverPullArmRig" unique_id=995502353]
+transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57357645, -0.024, -0.012, -0.05)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchFinger")
+
+[node name="LeverArmFinger2" type="MeshInstance3D" parent="Camera3D/LeverPullArmRig" unique_id=995502354]
+transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57357645, 0, -0.014, -0.054)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchFinger")
+
+[node name="LeverArmFinger3" type="MeshInstance3D" parent="Camera3D/LeverPullArmRig" unique_id=995502355]
+transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57357645, 0.024, -0.012, -0.05)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchFinger")
+
+[node name="LeverArmWrist" type="MeshInstance3D" parent="Camera3D/LeverPullArmRig" unique_id=995502356]
+transform = Transform3D(1, 0, 0, 0, -0.17364818, 0.9848077, 0, -0.9848077, -0.17364818, 0.012, -0.014, 0.088)
+material_override = SubResource("MatHeldHand")
+cast_shadow = 0
+mesh = SubResource("MeshWatchWrist")
+
+[node name="LeverArmSleeve" type="MeshInstance3D" parent="Camera3D/LeverPullArmRig" unique_id=995502357]
+transform = Transform3D(1, 0, 0, 0, -0.25881904, 0.9659258, 0, -0.9659258, -0.25881904, 0.04, -0.048, 0.265)
+material_override = SubResource("MatHeldCuff")
+cast_shadow = 0
+mesh = SubResource("MeshWatchSleeve")
+
 [node name="PlayerCharacter" parent="." unique_id=413568058 instance=ExtResource("9_player_char")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1794442645]

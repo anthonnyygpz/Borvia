@@ -70,6 +70,7 @@ const STEP_MIN_PITCH_DELTA: float = 0.03
 @onready var held_rules_sheet: Node3D = get_node_or_null("Camera3D/HeldRulesSheet")
 @onready var sheet_body_3d: Label3D = get_node_or_null("Camera3D/HeldRulesSheet/SheetBody3D")
 @onready var held_phone_rig: Node3D = get_node_or_null("Camera3D/HeldPhoneRig")
+@onready var lever_pull_arm_rig: Node3D = get_node_or_null("Camera3D/LeverPullArmRig")
 @onready var phone_caller_label: Label3D = get_node_or_null("Camera3D/HeldPhoneRig/PhoneCallerLabel")
 @onready var phone_status_label: Label3D = get_node_or_null("Camera3D/HeldPhoneRig/PhoneStatusLabel")
 @onready var phone_speaker_label: Label3D = get_node_or_null("Camera3D/HeldPhoneRig/PhoneSpeakerLabel")
@@ -92,6 +93,8 @@ var _box_sway_pos: Vector3 = Vector3.ZERO
 var _box_sway_rot: Vector3 = Vector3.ZERO
 var _box_action_offset: Vector3 = Vector3.ZERO
 var _box_action_tween: Tween = null
+var _lever_anim_active: bool = false
+var _lever_anim_tween: Tween = null
 
 var holding_coffee: bool = false
 var coffee_sips: int = 0
@@ -582,7 +585,7 @@ func _update_inspect_hands(delta: float) -> void:
 
 
 func _update_gamepad_look(delta: float) -> void:
-	if SceneManager.is_input_locked or Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
+	if SceneManager.is_input_locked or _lever_anim_active or Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 		return
 	var rx: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
 	var ry: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
@@ -683,7 +686,7 @@ func _update_watch_clock_label() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if GameSettings.update_input_device(event):
 		_update_held_box_ui()
-	if SceneManager.is_input_locked:
+	if SceneManager.is_input_locked or _lever_anim_active:
 		return
 
 	if event.is_action_pressed("flashlight"):
@@ -798,7 +801,7 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	var controls_locked: bool = SceneManager.is_input_locked or (_checking_watch and _inspect_focus == InspectFocus.SHEET)
+	var controls_locked: bool = SceneManager.is_input_locked or _lever_anim_active or (_checking_watch and _inspect_focus == InspectFocus.SHEET)
 	var input_dir: Vector2 = Vector2.ZERO if controls_locked else Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
@@ -946,3 +949,100 @@ func _update_held_coffee_motion(delta: float, input_dir: Vector2, is_running: bo
 
 	held_coffee_node.position = _coffee_default_pos + _coffee_sway_pos + _coffee_action_offset
 	held_coffee_node.rotation = _coffee_default_rot + _coffee_sway_rot + _coffee_action_rot
+
+
+func play_lever_pull_animation(
+	lever_grip_world: Vector3,
+	turning_on: bool,
+	on_activate: Callable,
+	look_after_world: Vector3 = Vector3.ZERO,
+	has_look_after: bool = false,
+) -> void:
+	if _lever_anim_active:
+		return
+	if _checking_watch:
+		_set_checking_watch(false)
+
+	_lever_anim_active = true
+	if _lever_anim_tween and _lever_anim_tween.is_valid():
+		_lever_anim_tween.kill()
+
+	var lever_angles: Vector2 = _compute_look_angles(lever_grip_world)
+	var yaw_to_lever: float = rotation.y + wrapf(lever_angles.x - rotation.y, -PI, PI)
+	var pitch_to_lever: float = lever_angles.y
+	var pitch_kick: float = clampf(
+		pitch_to_lever + (0.04 if turning_on else -0.04),
+		deg_to_rad(-MAX_PITCH_DEGREES),
+		deg_to_rad(MAX_PITCH_DEGREES)
+	)
+
+	var rest_pos := Vector3(0.24, -0.34, -0.14)
+	var rest_rot := Vector3(-0.42, 0.25, -0.15)
+	var grab_pos := Vector3(0.09, -0.11 if turning_on else 0.02, -0.44)
+	var grab_rot := Vector3(-0.14 if turning_on else 0.14, 0.06, -0.04)
+	var pull_pos := Vector3(0.09, 0.03 if turning_on else -0.11, -0.40)
+	var pull_rot := Vector3(0.18 if turning_on else -0.18, 0.04, -0.02)
+
+	if lever_pull_arm_rig:
+		lever_pull_arm_rig.position = rest_pos
+		lever_pull_arm_rig.rotation = rest_rot
+		lever_pull_arm_rig.visible = true
+
+	_lever_anim_tween = create_tween()
+
+	# Phase 1: Look smoothly at the lever handle & reach right arm forward to grip it
+	_lever_anim_tween.set_parallel(true)
+	_lever_anim_tween.tween_property(self, "rotation:y", yaw_to_lever, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_lever_anim_tween.tween_property(camera, "rotation:x", pitch_to_lever, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if lever_pull_arm_rig:
+		_lever_anim_tween.tween_property(lever_pull_arm_rig, "position", grab_pos, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_lever_anim_tween.tween_property(lever_pull_arm_rig, "rotation", grab_rot, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+	# Phase 2: Pull/push the lever smoothly in sync with activation
+	_lever_anim_tween.chain().tween_callback(func() -> void:
+		if on_activate.is_valid():
+			on_activate.call()
+	)
+	_lever_anim_tween.set_parallel(true)
+	_lever_anim_tween.tween_property(camera, "rotation:x", pitch_kick, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if lever_pull_arm_rig:
+		_lever_anim_tween.tween_property(lever_pull_arm_rig, "position", pull_pos, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_lever_anim_tween.tween_property(lever_pull_arm_rig, "rotation", pull_rot, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	# Phase 3: Retract arm smoothly while lights flicker on
+	_lever_anim_tween.chain().set_parallel(true)
+	if lever_pull_arm_rig:
+		_lever_anim_tween.tween_property(lever_pull_arm_rig, "position", rest_pos, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		_lever_anim_tween.tween_property(lever_pull_arm_rig, "rotation", rest_rot, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_lever_anim_tween.tween_property(camera, "rotation:x", pitch_to_lever, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_lever_anim_tween.chain().tween_callback(func() -> void:
+		if lever_pull_arm_rig:
+			lever_pull_arm_rig.visible = false
+	)
+
+	# Phase 4: Smoothly look toward where the note lands / light comes on
+	if turning_on and has_look_after:
+		var after_angles: Vector2 = _compute_look_angles(look_after_world)
+		var yaw_after: float = yaw_to_lever + wrapf(after_angles.x - yaw_to_lever, -PI, PI)
+		var pitch_after: float = after_angles.y
+		_lever_anim_tween.chain().set_parallel(true)
+		_lever_anim_tween.tween_property(self, "rotation:y", yaw_after, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		_lever_anim_tween.tween_property(camera, "rotation:x", pitch_after, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		_lever_anim_tween.chain().tween_interval(0.32)
+
+	_lever_anim_tween.chain().tween_callback(func() -> void:
+		_lever_anim_active = false
+	)
+
+
+func _compute_look_angles(target_world: Vector3) -> Vector2:
+	var origin: Vector3 = camera.global_position if camera else global_position + Vector3(0.0, 1.48, 0.0)
+	var to_target: Vector3 = target_world - origin
+	var horiz: float = Vector2(to_target.x, to_target.z).length()
+	var yaw: float = atan2(-to_target.x, -to_target.z)
+	var pitch: float = clampf(
+		atan2(to_target.y, maxf(horiz, 0.001)),
+		deg_to_rad(-MAX_PITCH_DEGREES),
+		deg_to_rad(MAX_PITCH_DEGREES)
+	)
+	return Vector2(yaw, pitch)

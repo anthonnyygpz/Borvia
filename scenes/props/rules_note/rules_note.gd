@@ -49,6 +49,10 @@ var _read_once: bool = false
 var _audio_drop: AudioStreamPlayer3D = null
 
 
+func has_fallen() -> bool:
+	return _has_fallen
+
+
 func _ready() -> void:
 	if interactable:
 		interactable.show_world_prompt = false

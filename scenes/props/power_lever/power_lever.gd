@@ -147,3 +147,47 @@ func _play_audio(pitch: float) -> void:
 	if audio_player and audio_player.stream:
 		audio_player.pitch_scale = pitch
 		audio_player.play()
+
+
+func get_grip_world_position() -> Vector3:
+	var grip: Node3D = get_node_or_null("LeverPivot/LeverGrip") as Node3D
+	if grip:
+		return grip.global_position
+	if lever_pivot:
+		return lever_pivot.global_position
+	return global_position
+
+
+func get_post_activation_look_target() -> Dictionary:
+	var scene_root: Node = get_tree().current_scene
+	if scene_root:
+		var note: RulesNote = _find_linked_rules_note(scene_root)
+		if note and not note.has_fallen():
+			var land_pos: Vector3 = note.global_position + note.fall_offset
+			return {"valid": true, "position": land_pos}
+
+	var panels: Array[LightPanel] = _collect_target_lights()
+	var closest_panel: LightPanel = null
+	var closest_dist_sq: float = INF
+	for panel: LightPanel in panels:
+		if not is_instance_valid(panel):
+			continue
+		var d_sq: float = global_position.distance_squared_to(panel.global_position)
+		if d_sq < closest_dist_sq:
+			closest_dist_sq = d_sq
+			closest_panel = panel
+	if closest_panel:
+		return {"valid": true, "position": closest_panel.global_position}
+	return {"valid": false, "position": Vector3.ZERO}
+
+
+func _find_linked_rules_note(node: Node) -> RulesNote:
+	if node is RulesNote:
+		var note: RulesNote = node as RulesNote
+		if note.power_lever == self:
+			return note
+	for child: Node in node.get_children():
+		var found: RulesNote = _find_linked_rules_note(child)
+		if found:
+			return found
+	return null
