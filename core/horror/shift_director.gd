@@ -22,8 +22,8 @@ const ENDING_LEAP_START_Z: float = 358.8
 const ENDING_LEAP_TARGET := Vector3(600.5, 102.15, 354.35)
 const DOOR_APPROACH_DISTANCE: float = 3.8
 const ENDING_RUN_SPEED: float = 10.5
-const ENDING_LEAP_DURATION: float = 0.40
-const ENDING_LEAP_ARC_HEIGHT: float = 1.45
+const ENDING_LEAP_DURATION: float = 0.52
+const ENDING_LEAP_ARC_HEIGHT: float = 1.35
 const ENDING_CHARGE_LEAD_BEFORE_END: float = 1.65
 
 const BLACKOUT_CLIMAX_LINES: Array[Dictionary] = [
@@ -319,6 +319,8 @@ func _process_ending_shadow_creep(delta: float) -> void:
 			_ending_leaping = true
 			_ending_leap_elapsed = 0.0
 			_ending_leap_origin = shadow_watcher.global_position
+			if shadow_watcher.has_method("play_jump"):
+				shadow_watcher.call("play_jump")
 			if shadow_watcher.audio_steps:
 				shadow_watcher.audio_steps.stop()
 			if shadow_watcher.audio_scare:
@@ -331,8 +333,8 @@ func _process_ending_shadow_creep(delta: float) -> void:
 		var pos: Vector3 = _ending_leap_origin.lerp(ENDING_LEAP_TARGET, t)
 		pos.y += sin(t * PI) * ENDING_LEAP_ARC_HEIGHT
 		shadow_watcher.global_position = pos
-		shadow_watcher.rotation_degrees.x = lerpf(0.0, 26.0, t)
-		if t >= 0.92:
+		shadow_watcher.rotation_degrees.x = lerpf(0.0, 10.0, t)
+		if t >= 0.90:
 			_execute_borvia_smash_cut()
 
 

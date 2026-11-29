@@ -84,6 +84,10 @@ func play_run() -> void:
 	_set_anim_state(&"Hunting")
 
 
+func play_jump() -> void:
+	_set_anim_state(&"Jumping")
+
+
 func _set_anim_state(state_name: StringName) -> void:
 	if animation_tree == null:
 		return
