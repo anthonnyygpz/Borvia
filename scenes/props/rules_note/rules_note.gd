@@ -16,7 +16,7 @@ const DISCOVER_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Está escrita a mano. Alguien la dejó aquí a propósito.",
+		"text": "¿Al parecer tiene algo escrito?",
 	},
 ]
 
