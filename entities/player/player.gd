@@ -81,6 +81,7 @@ const STEP_MIN_PITCH_DELTA: float = 0.03
 @onready var audio_flashlight: AudioStreamPlayer3D = get_node_or_null("AudioPlayerFlashlight")
 @onready var player_character: PlayerCharacter = get_node_or_null("PlayerCharacter") as PlayerCharacter
 @onready var animation_player: AnimationPlayer = get_node_or_null("AnimationPlayer") as AnimationPlayer
+@onready var animation_player_legs: AnimationPlayer = get_node_or_null("AnimationPlayerLegs") as AnimationPlayer
 
 var current_interactable: Interactable = null
 var held_box_product: String = ""
@@ -503,6 +504,8 @@ func _ready() -> void:
 	call_deferred("_attach_items_to_real_hands")
 	if animation_player and animation_player.has_animation(&"Idle"):
 		animation_player.play(&"Idle")
+	if animation_player_legs and animation_player_legs.has_animation(&"LegsIdle"):
+		animation_player_legs.play(&"LegsIdle")
 	_populate_rules_sheet()
 	_update_watch_clock_label()
 
@@ -927,6 +930,20 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_locomotion_animation(horiz_speed: float, is_running: bool) -> void:
+	var is_moving: bool = is_on_floor() and horiz_speed > 0.2
+	var walk_speed_scale: float = 1.45 if is_running else clampf(horiz_speed / SPEED, 0.78, 1.2)
+
+	if animation_player_legs:
+		var legs_cur: StringName = animation_player_legs.current_animation
+		if is_moving:
+			if legs_cur != &"LegsWalk" and animation_player_legs.has_animation(&"LegsWalk"):
+				animation_player_legs.play(&"LegsWalk", 0.16)
+			animation_player_legs.speed_scale = walk_speed_scale
+		else:
+			if legs_cur != &"LegsIdle" and animation_player_legs.has_animation(&"LegsIdle"):
+				animation_player_legs.play(&"LegsIdle", 0.2)
+			animation_player_legs.speed_scale = 1.0
+
 	if animation_player == null:
 		return
 	var cur: StringName = animation_player.current_animation
@@ -939,10 +956,10 @@ func _update_locomotion_animation(horiz_speed: float, is_running: bool) -> void:
 	if in_action:
 		animation_player.speed_scale = 1.0
 		return
-	if is_on_floor() and horiz_speed > 0.25:
+	if is_moving:
 		if cur != &"Walk" and animation_player.has_animation(&"Walk"):
 			animation_player.play(&"Walk", 0.18)
-		animation_player.speed_scale = 1.45 if is_running else clampf(horiz_speed / SPEED, 0.78, 1.2)
+		animation_player.speed_scale = walk_speed_scale
 	else:
 		if cur != &"Idle" and animation_player.has_animation(&"Idle"):
 			animation_player.play(&"Idle", 0.22)
