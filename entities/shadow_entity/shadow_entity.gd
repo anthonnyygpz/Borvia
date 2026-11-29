@@ -72,6 +72,18 @@ func _find_skeleton(root: Node) -> Skeleton3D:
 	return null
 
 
+func play_idle() -> void:
+	_set_anim_state(&"FeralIdle")
+
+
+func play_walk() -> void:
+	_set_anim_state(&"Walking")
+
+
+func play_run() -> void:
+	_set_anim_state(&"Hunting")
+
+
 func _set_anim_state(state_name: StringName) -> void:
 	if animation_tree == null:
 		return

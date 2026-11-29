@@ -218,6 +218,8 @@ func _trigger_shift_complete() -> void:
 	_shift_finished = true
 	if shadow_watcher:
 		shadow_watcher.visible = false
+		if shadow_watcher.has_method("play_idle"):
+			shadow_watcher.call("play_idle")
 	if manager_character:
 		manager_character.global_position = MANAGER_DOOR_POS
 		manager_character.rotation_degrees.y = 0.0
@@ -248,6 +250,8 @@ func _start_manager_door_ending() -> void:
 		shadow_watcher.global_position = ENDING_SHADOW_START
 		shadow_watcher.rotation_degrees.y = 0.0
 		shadow_watcher.visible = true
+		if shadow_watcher.has_method("play_walk"):
+			shadow_watcher.call("play_walk")
 
 	if phone_dialogue:
 		if not phone_dialogue.dialogue_finished.is_connected(_on_epilogue_finished):
@@ -296,6 +300,8 @@ func _transition_sky_to_dawn() -> void:
 func _on_epilogue_finished() -> void:
 	_ending_dialogue_active = false
 	_ending_post_dialogue_timer = ENDING_POST_DIALOGUE_WAIT
+	if shadow_watcher and shadow_watcher.has_method("play_run"):
+		shadow_watcher.call("play_run")
 
 
 func _on_customer_served() -> void:
