@@ -53,6 +53,7 @@ func _build_buttons() -> void:
 	for child: Node in buttons_box.get_children():
 		child.queue_free()
 
+	_add_action_button("▶ Final 6:00 AM (Gerente en puerta)", _trigger_shift_ending)
 	_add_action_button("Regla #1: Agua en baño (Normal)", _trigger_bathroom_water_normal)
 	_add_action_button("Regla #1: Agua en baño (Trampa luz)", _trigger_bathroom_water_trap)
 	_add_action_button("Detener evento de baño", _stop_bathroom_water)
@@ -83,6 +84,16 @@ func _add_action_button(label_text: String, callback: Callable) -> void:
 func _set_status(msg: String) -> void:
 	if label_status:
 		label_status.text = msg
+
+
+func _trigger_shift_ending() -> void:
+	var director: ShiftDirector = _find_node_of_type("ShiftDirector") as ShiftDirector
+	if director == null:
+		_set_status("No se encontró ShiftDirector en la escena.")
+		return
+	director.debug_trigger_ending()
+	_set_status("Final 6:00 AM activo: acércate a la puerta principal.")
+	_set_open(false)
 
 
 func _trigger_stalker_footsteps() -> void:

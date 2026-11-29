@@ -202,6 +202,17 @@ func _trigger_climax_blackout() -> void:
 		phone_dialogue.play_monologue(BLACKOUT_CLIMAX_LINES, blackout_voice_lines)
 
 
+func debug_trigger_ending() -> void:
+	shift_minutes = 360.0
+	_blackout_triggered = true
+	_ending_cut_done = false
+	_ending_dialogue_active = false
+	_ending_shadow_creeping = false
+	_ending_post_dialogue_timer = -1.0
+	_sync_clock_displays(true)
+	_trigger_shift_complete()
+
+
 func _trigger_shift_complete() -> void:
 	_epilogue_started = true
 	_shift_finished = true
