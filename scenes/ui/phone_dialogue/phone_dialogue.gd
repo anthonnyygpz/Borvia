@@ -34,7 +34,7 @@ const INTRO_LINES: Array[Dictionary] = [
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Prende la linterna y súbela, está en la pared del almacén.",
+		"text": "Si no mal recuerdo, ¿ayer te entregaron tus herramientas de trabajo?",
 	},
 	{
 		"speaker": "TÚ",
