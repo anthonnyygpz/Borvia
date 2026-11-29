@@ -543,6 +543,8 @@ func _set_checking_watch(active: bool) -> void:
 
 	if active:
 		_update_watch_clock_label()
+		if _phone_call_active and held_phone_rig:
+			held_phone_rig.visible = false
 		if has_rules_note and audio_interact and sfx_paper_pickup:
 			audio_interact.stream = sfx_paper_pickup
 			audio_interact.pitch_scale = _sfx_rng.randf_range(0.95, 1.05)
@@ -558,7 +560,16 @@ func _set_checking_watch(active: bool) -> void:
 			held_rules_sheet.position = sheet_down_pos
 			held_rules_sheet.rotation = _sheet_up_rot
 	else:
-		if prev_focus != InspectFocus.SHEET and animation_player and animation_player.has_animation(&"WatchLower"):
+		if _phone_call_active:
+			if held_phone_rig:
+				held_phone_rig.visible = true
+			if animation_player and animation_player.has_animation(&"PhoneRaise"):
+				animation_player.speed_scale = 1.0
+				animation_player.clear_queue()
+				animation_player.play(&"PhoneRaise", 0.18)
+				if animation_player.has_animation(&"PhoneIdle"):
+					animation_player.queue(&"PhoneIdle")
+		elif prev_focus != InspectFocus.SHEET and animation_player and animation_player.has_animation(&"WatchLower"):
 			animation_player.clear_queue()
 			animation_player.play(&"WatchLower", 0.16)
 			if animation_player.has_animation(&"Idle"):
@@ -701,12 +712,12 @@ func _attach_items_to_real_hands() -> void:
 		var left_hand: BoneAttachment3D = player_character.get_left_hand_attachment()
 		if left_hand and watch_rig.get_parent() != left_hand:
 			watch_rig.reparent(left_hand, false)
-			watch_rig.position = Vector3(0.007, -0.018, -0.004) * s
+			watch_rig.position = Vector3(0.002, -0.008, -0.004) * s
 			watch_rig.basis = Basis(
 				Vector3(0.0, 1.0, 0.0),
 				Vector3(0.0, 0.0, -1.0),
 				Vector3(-1.0, 0.0, 0.0)
-			) * Basis.from_scale(Vector3(0.88, 0.88, 0.88) * s)
+			) * Basis.from_scale(Vector3(1.05, 1.05, 1.05) * s)
 			watch_rig.visible = true
 
 
@@ -716,6 +727,8 @@ func set_phone_call_active(active: bool, caller_name: String = "GERENTE", is_cre
 	_phone_call_active = active
 
 	if active:
+		if _checking_watch:
+			_set_checking_watch(false)
 		_phone_call_elapsed = 0.0
 		if phone_caller_label:
 			phone_caller_label.text = caller_name
@@ -735,7 +748,9 @@ func set_phone_call_active(active: bool, caller_name: String = "GERENTE", is_cre
 			if animation_player.has_animation(&"PhoneIdle"):
 				animation_player.queue(&"PhoneIdle")
 	else:
-		if animation_player and animation_player.has_animation(&"PhoneLower"):
+		if _checking_watch:
+			held_phone_rig.visible = false
+		elif animation_player and animation_player.has_animation(&"PhoneLower"):
 			animation_player.clear_queue()
 			animation_player.play(&"PhoneLower")
 			if animation_player.has_animation(&"Idle"):
