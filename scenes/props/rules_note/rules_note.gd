@@ -11,7 +11,7 @@ const DISCOVER_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "¿Y esta hoja? Estaba atorada arriba de la caja de luz...",
+		"text": "¿Y esta hoja? ¿De dónde salió?",
 	},
 	{
 		"speaker": "TÚ",
