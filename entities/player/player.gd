@@ -524,7 +524,7 @@ func _populate_rules_sheet() -> void:
 		var title: String = String(rule.get("title", ""))
 		var desc: String = String(rule.get("description", ""))
 		lines.append(title + "\n" + desc)
-	sheet_body_3d.text = "\n\n".join(lines)
+	sheet_body_3d.text = "\n".join(lines)
 
 
 func _set_checking_watch(active: bool) -> void:
