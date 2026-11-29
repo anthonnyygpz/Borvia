@@ -34,7 +34,7 @@ const DAWN_EPILOGUE_LINES: Array[Dictionary] = [
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Oye, por cierto... ¿no viste unas llaves por ahí? El carro del otro chavo sigue afuera.",
+		"text": "Oye, por cierto... ¿no viste a la persona del turno anterior? No me contesta las llamadas desde ayer, ¿de casualidad no lo has visto?",
 	},
 ]
 
