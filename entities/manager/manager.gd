@@ -1,24 +1,9 @@
 class_name ManagerCharacter
 extends Node3D
 
-@onready var body_root: Node3D = $BodyRoot
-@onready var head_pivot: Node3D = $BodyRoot/HeadPivot
-
-var _idle_time: float = 0.0
-var _base_y: float = 0.0
+@onready var animation_player: AnimationPlayer = get_node_or_null("AnimationPlayer") as AnimationPlayer
 
 
 func _ready() -> void:
-	if body_root:
-		_base_y = body_root.position.y
-
-
-func _process(delta: float) -> void:
-	if not visible:
-		return
-	_idle_time += delta
-	if body_root:
-		body_root.position.y = _base_y + sin(_idle_time * 1.7) * 0.006
-	if head_pivot:
-		head_pivot.rotation.y = sin(_idle_time * 0.6) * 0.06
-		head_pivot.rotation.x = sin(_idle_time * 1.1) * 0.025
+	if animation_player and animation_player.has_animation(&"Idle"):
+		animation_player.play(&"Idle")
