@@ -544,7 +544,7 @@ func _set_checking_watch(active: bool) -> void:
 	if active:
 		_update_watch_clock_label()
 		if _phone_call_active and held_phone_rig:
-			held_phone_rig.visible = false
+			held_phone_rig.visible = not has_rules_note
 		if has_rules_note and audio_interact and sfx_paper_pickup:
 			audio_interact.stream = sfx_paper_pickup
 			audio_interact.pitch_scale = _sfx_rng.randf_range(0.95, 1.05)
@@ -602,16 +602,22 @@ func _set_inspect_focus(new_focus: InspectFocus) -> void:
 	if animation_player:
 		animation_player.clear_queue()
 		if new_focus == InspectFocus.WATCH:
+			if _phone_call_active and held_phone_rig:
+				held_phone_rig.visible = false
 			if animation_player.has_animation(&"WatchZoomIn"):
 				animation_player.play(&"WatchZoomIn", 0.18)
 				if animation_player.has_animation(&"WatchZoomIdle"):
 					animation_player.queue(&"WatchZoomIdle")
 		elif new_focus == InspectFocus.SHEET:
+			if _phone_call_active and held_phone_rig:
+				held_phone_rig.visible = false
 			if prev_focus != InspectFocus.SHEET and animation_player.has_animation(&"WatchLower"):
 				animation_player.play(&"WatchLower", 0.18)
 				if animation_player.has_animation(&"Idle"):
 					animation_player.queue(&"Idle")
 		else:
+			if _phone_call_active and held_phone_rig:
+				held_phone_rig.visible = not has_rules_note
 			if prev_focus == InspectFocus.WATCH and animation_player.has_animation(&"WatchZoomOut"):
 				animation_player.play(&"WatchZoomOut", 0.15)
 				if animation_player.has_animation(&"WatchIdle"):
