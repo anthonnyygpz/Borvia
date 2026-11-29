@@ -78,6 +78,7 @@ var _ending_shadow_creeping: bool = false
 var _ending_charge_countdown: float = -1.0
 var _ending_running: bool = false
 var _ending_leaping: bool = false
+var _ending_scare_played: bool = false
 var _ending_leap_elapsed: float = 0.0
 var _ending_leap_origin: Vector3 = Vector3.ZERO
 var _ending_cut_done: bool = false
@@ -216,7 +217,10 @@ func debug_trigger_ending() -> void:
 	_ending_charge_countdown = -1.0
 	_ending_running = false
 	_ending_leaping = false
+	_ending_scare_played = false
 	_ending_leap_elapsed = 0.0
+	if phone_dialogue:
+		phone_dialogue.force_close(true)
 	_sync_clock_displays(true)
 	_trigger_shift_complete()
 
@@ -256,6 +260,7 @@ func _start_manager_door_ending() -> void:
 	_ending_shadow_creeping = true
 	_ending_running = false
 	_ending_leaping = false
+	_ending_scare_played = false
 	_ending_leap_elapsed = 0.0
 	_ending_charge_countdown = _estimate_epilogue_duration() - ENDING_CHARGE_LEAD_BEFORE_END
 
@@ -267,6 +272,7 @@ func _start_manager_door_ending() -> void:
 			shadow_watcher.call("play_idle")
 
 	if phone_dialogue:
+		phone_dialogue.force_close(true)
 		if not phone_dialogue.dialogue_finished.is_connected(_on_epilogue_finished):
 			phone_dialogue.dialogue_finished.connect(_on_epilogue_finished, CONNECT_ONE_SHOT)
 		phone_dialogue.play_monologue(DAWN_EPILOGUE_LINES, epilogue_voice_lines, false, "GERENTE", false)
@@ -322,7 +328,8 @@ func _process_ending_shadow_creep(delta: float) -> void:
 				shadow_watcher.call("play_strike")
 			if shadow_watcher.audio_steps:
 				shadow_watcher.audio_steps.stop()
-			if shadow_watcher.audio_scare:
+			if not _ending_scare_played and shadow_watcher.audio_scare:
+				_ending_scare_played = true
 				shadow_watcher.audio_scare.play()
 		return
 
@@ -344,12 +351,16 @@ func _execute_borvia_smash_cut() -> void:
 	_ending_running = false
 	_ending_leaping = false
 	if phone_dialogue:
+		if phone_dialogue.dialogue_finished.is_connected(_on_epilogue_finished):
+			phone_dialogue.dialogue_finished.disconnect(_on_epilogue_finished)
 		phone_dialogue.force_close()
 	if shadow_watcher:
 		if shadow_watcher.audio_steps:
 			shadow_watcher.audio_steps.stop()
 		if shadow_watcher.audio_drone:
 			shadow_watcher.audio_drone.stop()
+		if shadow_watcher.audio_scare:
+			shadow_watcher.audio_scare.stop()
 	if _audio_sting and _audio_sting.stream:
 		_audio_sting.play()
 	if horror_hud:

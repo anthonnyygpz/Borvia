@@ -142,8 +142,10 @@ var _dialogue_fade_tween: Tween = null
 var _objective_fade_tween: Tween = null
 
 
-func force_close() -> void:
+func force_close(keep_layer_visible: bool = false) -> void:
+	var was_call: bool = _is_playing and _is_phone_call
 	_is_playing = false
+	_is_phone_call = false
 	_waiting_to_start = false
 	_waiting_post_voice = false
 	_has_active_voice = false
@@ -156,13 +158,15 @@ func force_close() -> void:
 		audio_voice.stop()
 	if audio_beep:
 		audio_beep.stop()
+	if was_call:
+		get_tree().call_group("player", "set_phone_call_active", false)
 	if dialogue_panel:
 		dialogue_panel.visible = false
 		dialogue_panel.modulate.a = 0.0
 	if objective_panel:
 		objective_panel.visible = false
 		objective_panel.modulate.a = 0.0
-	visible = false
+	visible = keep_layer_visible
 
 
 func _ready() -> void:
