@@ -21,7 +21,7 @@ const BLACKOUT_CLIMAX_LINES: Array[Dictionary] = [
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "¿Otra vez la luz? No manches... ya son las cinco, tengo que ir al almacén.",
+		"text": "¿Otra vez la luz? No, ay no... ya son las cinco, no puede ser, tengo que ir al almacén rápido.",
 	},
 ]
 
