@@ -10,7 +10,7 @@ script = ExtResource("1_script")
 [node name="BodyRoot" type="Node3D" parent="."]
 
 [node name="ManagerModel" parent="BodyRoot" instance=ExtResource("2_manager_model")]
-transform = Transform3D(-1.07, 0, -9.354237e-08, 0, 1.07, 0, 9.354237e-08, 0, -1.07, 0, 0, 0)
+transform = Transform3D(-1.15, 0, -1.005362e-07, 0, 1.07, 0, 1.005362e-07, 0, -1.15, 0, 0, 0)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries/ = ExtResource("3_manager_anims")
