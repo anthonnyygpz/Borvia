@@ -39,6 +39,7 @@ const DAWN_EPILOGUE_LINES: Array[Dictionary] = [
 ]
 
 @export var real_minutes_per_shift: float = 12.0
+@export var target_customers: int = 5
 @export var player: Node3D
 @export var horror_hud: HorrorHUD
 @export var phone_dialogue: PhoneDialogue
@@ -52,6 +53,7 @@ var shift_minutes: float = 0.0
 var current_act: int = 0
 var customers_served: int = 0
 var rules_violated: int = 0
+var rules_survived: int = 0
 
 var _shift_finished: bool = false
 var _last_displayed_minute: int = -1
@@ -64,8 +66,11 @@ func _ready() -> void:
 	if buyer and buyer.has_signal("order_completed"):
 		if not buyer.is_connected("order_completed", _on_customer_served):
 			buyer.connect("order_completed", _on_customer_served)
-	if store_rules_events and not store_rules_events.rule_violated.is_connected(_on_rule_violated):
-		store_rules_events.rule_violated.connect(_on_rule_violated)
+	if store_rules_events:
+		if not store_rules_events.rule_violated.is_connected(_on_rule_violated):
+			store_rules_events.rule_violated.connect(_on_rule_violated)
+		if not store_rules_events.rule_survived.is_connected(_on_rule_survived):
+			store_rules_events.rule_survived.connect(_on_rule_survived)
 	_sync_clock_displays(true)
 
 
@@ -192,12 +197,21 @@ func _transition_sky_to_dawn() -> void:
 func _on_epilogue_finished() -> void:
 	if horror_hud:
 		var sanity_val: float = horror_hud.get_current_sanity()
-		horror_hud.show_shift_complete(customers_served, rules_violated, sanity_val)
+		horror_hud.show_shift_complete(customers_served, rules_violated, sanity_val, rules_survived)
 
 
 func _on_customer_served() -> void:
 	customers_served += 1
+	if horror_hud:
+		horror_hud.set_store_open_status(true, customers_served, target_customers)
 
 
 func _on_rule_violated(_rule_id: String, _penalty: float) -> void:
 	rules_violated += 1
+
+
+func _on_rule_survived(_rule_id: String, relief_sanity: float) -> void:
+	rules_survived += 1
+	if horror_hud:
+		horror_hud.update_sanity(horror_hud.get_current_sanity() + relief_sanity)
+		horror_hud.show_warning("Regla respetada — lograste mantener la calma (+%d%% cordura)." % int(round(relief_sanity)), 3.2)

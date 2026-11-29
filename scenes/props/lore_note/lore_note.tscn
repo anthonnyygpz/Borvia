@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/lore_note/lore_note.gd" id="1_lore_script"]
+[ext_resource type="Script" uid="uid://btqhuqddh8qep" path="res://core/interactables/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" uid="uid://dnvs7yunqrrgr" path="res://assets/models/note/Note.glb" id="3_note_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(0.24, 0.025, 0.28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_interact"]
+size = Vector3(0.7, 0.7, 0.7)
+
+[node name="LoreNote" type="StaticBody3D"]
+script = ExtResource("1_lore_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="NoteModel" parent="." instance=ExtResource("3_note_model")]
+transform = Transform3D(0.14, 0, 0, 0, -6.119594e-09, 0.14, 0, -0.14, -6.119594e-09, 0, 0.009, 0)
+
+[node name="Interactable" type="Area3D" parent="." node_paths=PackedStringArray("interact_body")]
+script = ExtResource("2_interactable")
+interact_body = NodePath("..")
+prompt_message = "Leer nota arrugada"
+show_world_prompt = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("BoxShape3D_interact")

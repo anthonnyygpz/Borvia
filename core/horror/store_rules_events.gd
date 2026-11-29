@@ -2,6 +2,7 @@ class_name StoreRulesEvents
 extends Node
 
 signal rule_violated(rule_id: String, penalty: float)
+signal rule_survived(rule_id: String, relief_sanity: float)
 
 const MIN_EVENT_COOLDOWN: float = 55.0
 const MAX_EVENT_COOLDOWN: float = 100.0
@@ -38,6 +39,8 @@ var _audio_fake_voice: AudioStreamPlayer = null
 var _dread_overlay: ColorRect = null
 var _call_banner: PanelContainer = null
 var _dread_alpha: float = 0.0
+var _active_local_rule_id: String = ""
+var _active_local_rule_violated: bool = false
 
 
 func _ready() -> void:
@@ -163,6 +166,16 @@ func _process(delta: float) -> void:
 				_audio_ring.play()
 		if _fake_call_timer <= 0.0:
 			_stop_fake_call()
+			if not _active_local_rule_violated:
+				rule_survived.emit("rule_fake_manager_call", 5.0)
+			_active_local_rule_id = ""
+			_active_local_rule_violated = false
+
+	if not _active_local_rule_id.is_empty() and not _has_active_local_rule():
+		if not _active_local_rule_violated:
+			rule_survived.emit(_active_local_rule_id, 4.0)
+		_active_local_rule_id = ""
+		_active_local_rule_violated = false
 
 	if HorrorEventLock.get_active_event() == "store_rule" and not _has_active_local_rule():
 		HorrorEventLock.release("store_rule")
@@ -222,6 +235,8 @@ func trigger_pos_anomaly() -> void:
 
 func trigger_coffee_haunt() -> void:
 	HorrorEventLock.force_acquire("store_rule")
+	_active_local_rule_id = "rule_coffee_machine"
+	_active_local_rule_violated = false
 	if coffee_machine:
 		coffee_machine.start_haunted_brew(12.0)
 
@@ -230,6 +245,8 @@ func trigger_fake_manager_call() -> void:
 	if _fake_call_active:
 		return
 	HorrorEventLock.force_acquire("store_rule")
+	_active_local_rule_id = "rule_fake_manager_call"
+	_active_local_rule_violated = false
 	_fake_call_active = true
 	_fake_call_timer = FAKE_CALL_DURATION
 	_ring_timer = 0.05
@@ -243,6 +260,8 @@ func trigger_fake_manager_call() -> void:
 
 func trigger_microwave_haunt() -> void:
 	HorrorEventLock.force_acquire("store_rule")
+	_active_local_rule_id = "rule_microwave_anomaly"
+	_active_local_rule_violated = false
 	if microwave:
 		microwave.start_haunted_cycle(12.0, microwave_hum_sound)
 
@@ -288,6 +307,7 @@ func _on_microwave_violated() -> void:
 
 
 func _apply_rule_penalty(rule_id: String, amount: float, reason: String) -> void:
+	_active_local_rule_violated = true
 	_dread_alpha = 0.58
 	if _audio_fail and _audio_fail.stream:
 		_audio_fail.play()

@@ -49,15 +49,18 @@ func _ready() -> void:
 	set_store_open_status(false)
 
 
-func set_store_open_status(is_open: bool) -> void:
+func set_store_open_status(is_open: bool, customers_served: int = 0, target_customers: int = 5) -> void:
 	if not label_store_status:
 		return
-	if is_open:
-		label_store_status.text = "🟢 TIENDA ABIERTA — Clientes en camino"
-		label_store_status.add_theme_color_override("font_color", Color(0.35, 0.95, 0.55))
-	else:
+	if not is_open:
 		label_store_status.text = "🔴 CERRADO: Activa el cartel en la puerta [E]"
 		label_store_status.add_theme_color_override("font_color", Color(1.0, 0.78, 0.22))
+	elif customers_served >= target_customers:
+		label_store_status.text = "⭐ CUOTA CUMPLIDA (%d/%d) — Resiste hasta las 6:00 AM" % [customers_served, target_customers]
+		label_store_status.add_theme_color_override("font_color", Color(0.96, 0.82, 0.34))
+	else:
+		label_store_status.text = "🟢 TIENDA ABIERTA — Clientes: %d / %d" % [customers_served, target_customers]
+		label_store_status.add_theme_color_override("font_color", Color(0.35, 0.95, 0.55))
 
 
 func _populate_rules() -> void:
@@ -200,7 +203,7 @@ func show_game_over(reason: String) -> void:
 		button_retry.grab_focus()
 
 
-func show_shift_complete(customers_served: int, rules_violated: int, sanity: float) -> void:
+func show_shift_complete(customers_served: int, rules_violated: int, sanity: float, rules_survived: int = 0) -> void:
 	is_game_over = true
 	is_rules_open = false
 	if panel_rules_modal:
@@ -220,9 +223,9 @@ func show_shift_complete(customers_served: int, rules_violated: int, sanity: flo
 	if label_death_reason:
 		label_death_reason.text = (
 			"Sobreviviste tu primera noche en la tienda.\n\n"
-			+ "Clientes atendidos: %d   ·   Reglas rotas: %d\n"
+			+ "Clientes atendidos: %d   ·   Reglas superadas: %d   ·   Rotas: %d\n"
 			+ "Cordura restante: %d%%   ·   Rango del turno: %s"
-		) % [customers_served, rules_violated, int(round(sanity)), rank]
+		) % [customers_served, rules_survived, rules_violated, int(round(sanity)), rank]
 	if panel_game_over:
 		panel_game_over.visible = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)

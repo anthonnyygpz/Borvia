@@ -64,6 +64,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/horror_hud/horror_hud.tscn" id="62_horror_hud"]
 [ext_resource type="AudioStream" uid="uid://buux52tpjl65h" path="res://assets/audio/paper_falling.wav" id="63_note_drop"]
 [ext_resource type="Script" path="res://core/horror/shift_director.gd" id="64_shift_director"]
+[ext_resource type="PackedScene" path="res://scenes/props/lore_note/lore_note.tscn" id="65_lore_note"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2y1c"]
 albedo_color = Color(0.12, 0.12, 0.12, 1)
@@ -547,6 +548,18 @@ transform = Transform3D(0.92718387, 0, -0.37460658, 0, 1, 0, 0.37460658, 0, 0.92
 power_lever = NodePath("../PowerLeverStorage")
 phone_dialogue = NodePath("../../PhoneDialogue")
 drop_sound = ExtResource("63_note_drop")
+
+[node name="LoreNoteCounter" parent="Props" unique_id=1195584187 node_paths=PackedStringArray("phone_dialogue") instance=ExtResource("65_lore_note")]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 12.35, 1.166, -5.28)
+prompt_text = "Leer nota junto a la cafetera"
+note_lines = Array[String](["\"No es un perro. Cuando se queda quieto afuera... tiene manos.\""])
+phone_dialogue = NodePath("../../PhoneDialogue")
+
+[node name="LoreNoteBathroom" parent="Props" unique_id=1195584188 node_paths=PackedStringArray("phone_dialogue") instance=ExtResource("65_lore_note")]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 13.35, 0.005, -6.35)
+prompt_text = "Leer nota en el baño"
+note_lines = Array[String](["\"Si apaga la luz del pasillo, NO cierres la llave. Sal corriendo.\"", "\"Las llaves de mi coche se me cayeron al salir... no pienso volver por ellas.\""])
+phone_dialogue = NodePath("../../PhoneDialogue")
 
 [node name="OpenSign" parent="Props" unique_id=1862991854 instance=ExtResource("42_open_sign")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.15, 1.55, 4.86)
