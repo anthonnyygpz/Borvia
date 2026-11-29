@@ -19,32 +19,32 @@ const INTRO_LINES: Array[Dictionary] = [
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "¿Bueno? ¿Ya estás adentro? Perdón, se fue la luz hace rato.",
+		"text": "¿Bueno? ¿Ya llegaste? Qué bien, pensé que no alcanzabas el turno.",
 	},
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Sí, jefe, no se ve nada... ¿el turno pasado no la dejó prendida?",
+		"text": "Sí, jefe, ya entré... pero está todo apagado aquí adentro.",
 	},
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Bajaron la palanca por un corto. Prende tu linterna y ve al almacén.",
+		"text": "Ah, cierto. El turno pasado bajó la palanca por una falla de voltaje.",
+	},
+	{
+		"speaker": "GERENTE",
+		"is_manager": true,
+		"text": "Prende tu linterna y ve al almacén, ahí está el interruptor.",
 	},
 	{
 		"speaker": "TÚ",
 		"is_manager": false,
-		"text": "Voy para allá. ¿Algo más antes de abrir la tienda?",
+		"text": "Voy para allá. ¿Algo más antes de abrir?",
 	},
 	{
 		"speaker": "GERENTE",
 		"is_manager": true,
-		"text": "Sube la luz, voltea el letrero a abierto y atiende en caja.",
-	},
-	{
-		"speaker": "GERENTE",
-		"is_manager": true,
-		"text": "Ah... si escuchas ruidos atrás, ni voltees. Aguanta hasta las seis.",
+		"text": "Voltea el letrero a abierto, atiende en caja y ni caso a los ruidos de atrás.",
 	},
 ]
 
