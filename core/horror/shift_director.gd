@@ -18,12 +18,11 @@ const SHADOW_ROT_ACT_3: float = -6.0
 const FRONT_DOOR_WORLD := Vector3(600.5, 102.5, 352.95)
 const MANAGER_DOOR_POS := Vector3(600.5, 101.45, 354.15)
 const ENDING_SHADOW_START := Vector3(600.5, 101.45, 372.0)
-const ENDING_LEAP_START_Z: float = 358.8
-const ENDING_LEAP_TARGET := Vector3(600.5, 102.15, 354.35)
+const ENDING_STRIKE_START_Z: float = 359.5
+const ENDING_STRIKE_TARGET_Z: float = 354.65
 const DOOR_APPROACH_DISTANCE: float = 3.8
 const ENDING_RUN_SPEED: float = 10.5
-const ENDING_LEAP_DURATION: float = 0.52
-const ENDING_LEAP_ARC_HEIGHT: float = 1.35
+const ENDING_STRIKE_DURATION: float = 0.54
 const ENDING_CHARGE_LEAD_BEFORE_END: float = 1.65
 
 const BLACKOUT_CLIMAX_LINES: Array[Dictionary] = [
@@ -314,13 +313,13 @@ func _process_ending_shadow_creep(delta: float) -> void:
 		return
 
 	if _ending_running and not _ending_leaping:
-		shadow_watcher.global_position.z = maxf(ENDING_LEAP_START_Z, shadow_watcher.global_position.z - ENDING_RUN_SPEED * delta)
-		if shadow_watcher.global_position.z <= ENDING_LEAP_START_Z + 0.05:
+		shadow_watcher.global_position.z = maxf(ENDING_STRIKE_START_Z, shadow_watcher.global_position.z - ENDING_RUN_SPEED * delta)
+		if shadow_watcher.global_position.z <= ENDING_STRIKE_START_Z + 0.05:
 			_ending_leaping = true
 			_ending_leap_elapsed = 0.0
 			_ending_leap_origin = shadow_watcher.global_position
-			if shadow_watcher.has_method("play_jump"):
-				shadow_watcher.call("play_jump")
+			if shadow_watcher.has_method("play_strike"):
+				shadow_watcher.call("play_strike")
 			if shadow_watcher.audio_steps:
 				shadow_watcher.audio_steps.stop()
 			if shadow_watcher.audio_scare:
@@ -329,12 +328,11 @@ func _process_ending_shadow_creep(delta: float) -> void:
 
 	if _ending_leaping:
 		_ending_leap_elapsed += delta
-		var t: float = clampf(_ending_leap_elapsed / ENDING_LEAP_DURATION, 0.0, 1.0)
-		var pos: Vector3 = _ending_leap_origin.lerp(ENDING_LEAP_TARGET, t)
-		pos.y += sin(t * PI) * ENDING_LEAP_ARC_HEIGHT
+		var t: float = clampf(_ending_leap_elapsed / ENDING_STRIKE_DURATION, 0.0, 1.0)
+		var pos: Vector3 = _ending_leap_origin
+		pos.z = lerpf(_ending_leap_origin.z, ENDING_STRIKE_TARGET_Z, t)
 		shadow_watcher.global_position = pos
-		shadow_watcher.rotation_degrees.x = lerpf(0.0, 10.0, t)
-		if t >= 0.90:
+		if t >= 0.80:
 			_execute_borvia_smash_cut()
 
 
