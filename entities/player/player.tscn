@@ -256,8 +256,9 @@ sfx_coffee_sip = ExtResource("16_coffee_sip")
 sfx_paper_pickup = ExtResource("19_paper_sfx")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=995502268]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.46, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.49, -0.07)
 cull_mask = 1047551
+near = 0.04
 
 [node name="RayCast3D" type="RayCast3D" parent="Camera3D" unique_id=1886628457]
 target_position = Vector3(0, 0, -3)
