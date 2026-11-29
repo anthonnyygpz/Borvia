@@ -525,10 +525,10 @@ font_size = 16
 outline_size = 2
 
 [node name="PhoneScreenLight" type="OmniLight3D" parent="Camera3D/HeldPhoneRig" unique_id=995502327]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.06)
 light_color = Color(0.68, 0.84, 1, 1)
-light_energy = 0.18
-omni_range = 0.42
+light_energy = 0.05
+omni_range = 0.35
 
 [node name="PlayerCharacter" parent="." unique_id=413568058 instance=ExtResource("9_player_char")]
 
