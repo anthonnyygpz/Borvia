@@ -527,6 +527,14 @@ func _populate_rules_sheet() -> void:
 	sheet_body_3d.text = "\n".join(lines)
 
 
+func _get_watch_anim_prefix() -> String:
+	if has_rules_note:
+		return "Watch"
+	if _phone_call_active:
+		return "WatchPhone"
+	return "WatchOnly"
+
+
 func _set_checking_watch(active: bool) -> void:
 	if _checking_watch == active:
 		return
@@ -540,6 +548,7 @@ func _set_checking_watch(active: bool) -> void:
 		_watch_tween.kill()
 
 	var sheet_down_pos: Vector3 = _sheet_up_pos + Vector3(0.1, -0.38, 0.08)
+	var prefix: String = _get_watch_anim_prefix()
 
 	if active:
 		_update_watch_clock_label()
@@ -549,28 +558,34 @@ func _set_checking_watch(active: bool) -> void:
 			audio_interact.stream = sfx_paper_pickup
 			audio_interact.pitch_scale = _sfx_rng.randf_range(0.95, 1.05)
 			audio_interact.play()
-		if animation_player and animation_player.has_animation(&"WatchRaise"):
+		var raise_anim := StringName(prefix + "Raise")
+		var idle_anim := StringName(prefix + "Idle")
+		if animation_player and animation_player.has_animation(raise_anim):
 			animation_player.speed_scale = 1.0
 			animation_player.clear_queue()
-			animation_player.play(&"WatchRaise", 0.16)
-			if animation_player.has_animation(&"WatchIdle"):
-				animation_player.queue(&"WatchIdle")
+			animation_player.play(raise_anim, 0.16)
+			if animation_player.has_animation(idle_anim):
+				animation_player.queue(idle_anim)
 		if held_rules_sheet and has_rules_note:
 			_attach_sheet_to_right_hand()
 			held_rules_sheet.visible = true
 	else:
+		var lower_anim := StringName(prefix + "Lower")
 		if _phone_call_active:
 			if held_phone_rig:
 				held_phone_rig.visible = true
-			if animation_player and animation_player.has_animation(&"PhoneRaise"):
+			if animation_player:
 				animation_player.speed_scale = 1.0
 				animation_player.clear_queue()
-				animation_player.play(&"PhoneRaise", 0.18)
+				if not has_rules_note and animation_player.has_animation(&"WatchPhoneLower"):
+					animation_player.play(&"WatchPhoneLower", 0.16)
+				elif animation_player.has_animation(&"PhoneRaise"):
+					animation_player.play(&"PhoneRaise", 0.18)
 				if animation_player.has_animation(&"PhoneIdle"):
 					animation_player.queue(&"PhoneIdle")
-		elif prev_focus != InspectFocus.SHEET and animation_player and animation_player.has_animation(&"WatchLower"):
+		elif prev_focus != InspectFocus.SHEET and animation_player and animation_player.has_animation(lower_anim):
 			animation_player.clear_queue()
-			animation_player.play(&"WatchLower", 0.16)
+			animation_player.play(lower_anim, 0.16)
 			if animation_player.has_animation(&"Idle"):
 				animation_player.queue(&"Idle")
 		if held_rules_sheet and held_rules_sheet.visible:
@@ -607,12 +622,14 @@ func _attach_sheet_to_right_hand() -> void:
 	var s: float = player_character.get_skeleton_scale_compensation()
 	if held_rules_sheet.get_parent() != right_hand:
 		held_rules_sheet.reparent(right_hand, false)
-	held_rules_sheet.position = Vector3(-0.066, 0.135, -0.085) * s
-	held_rules_sheet.basis = Basis(
+	held_rules_sheet.position = Vector3(-0.048, 0.082, -0.112) * s
+	var hand_to_paper := Basis(
 		Vector3(0.0, 0.0, 1.0),
 		Vector3(0.0, 1.0, 0.0),
 		Vector3(-1.0, 0.0, 0.0)
-	) * Basis.from_scale(Vector3(s, s, s))
+	)
+	var upright_tilt := Basis(Vector3.BACK, deg_to_rad(-24.0))
+	held_rules_sheet.basis = hand_to_paper * upright_tilt * Basis.from_scale(Vector3(s, s, s))
 
 
 func _set_inspect_focus(new_focus: InspectFocus) -> void:
@@ -638,6 +655,7 @@ func _set_inspect_focus(new_focus: InspectFocus) -> void:
 			_attach_sheet_to_right_hand()
 			held_rules_sheet.visible = true
 
+	var prefix: String = _get_watch_anim_prefix()
 	if animation_player:
 		animation_player.clear_queue()
 		if new_focus == InspectFocus.WATCH:
@@ -650,21 +668,27 @@ func _set_inspect_focus(new_focus: InspectFocus) -> void:
 		elif new_focus == InspectFocus.SHEET:
 			if _phone_call_active and held_phone_rig:
 				held_phone_rig.visible = false
-			if prev_focus != InspectFocus.SHEET and animation_player.has_animation(&"WatchLower"):
-				animation_player.play(&"WatchLower", 0.18)
+			var lower_anim := StringName(prefix + "Lower")
+			if prev_focus != InspectFocus.SHEET and animation_player.has_animation(lower_anim):
+				animation_player.play(lower_anim, 0.18)
 				if animation_player.has_animation(&"Idle"):
 					animation_player.queue(&"Idle")
 		else:
 			if _phone_call_active and held_phone_rig:
 				held_phone_rig.visible = not has_rules_note
-			if prev_focus == InspectFocus.WATCH and animation_player.has_animation(&"WatchZoomOut"):
-				animation_player.play(&"WatchZoomOut", 0.15)
-				if animation_player.has_animation(&"WatchIdle"):
-					animation_player.queue(&"WatchIdle")
-			elif prev_focus == InspectFocus.SHEET and animation_player.has_animation(&"WatchRaise"):
-				animation_player.play(&"WatchRaise", 0.18)
-				if animation_player.has_animation(&"WatchIdle"):
-					animation_player.queue(&"WatchIdle")
+			var idle_anim := StringName(prefix + "Idle")
+			var raise_anim := StringName(prefix + "Raise")
+			if prev_focus == InspectFocus.WATCH:
+				if has_rules_note and animation_player.has_animation(&"WatchZoomOut"):
+					animation_player.play(&"WatchZoomOut", 0.15)
+					if animation_player.has_animation(idle_anim):
+						animation_player.queue(idle_anim)
+				elif animation_player.has_animation(idle_anim):
+					animation_player.play(idle_anim, 0.2)
+			elif prev_focus == InspectFocus.SHEET and animation_player.has_animation(raise_anim):
+				animation_player.play(raise_anim, 0.18)
+				if animation_player.has_animation(idle_anim):
+					animation_player.queue(idle_anim)
 	_update_held_box_ui()
 
 
@@ -752,12 +776,12 @@ func _attach_items_to_real_hands() -> void:
 		var left_hand: BoneAttachment3D = player_character.get_left_hand_attachment()
 		if left_hand and watch_rig.get_parent() != left_hand:
 			watch_rig.reparent(left_hand, false)
-			watch_rig.position = Vector3(0.002, -0.008, -0.004) * s
+			watch_rig.position = Vector3(0.005, -0.008, -0.004) * s
 			watch_rig.basis = Basis(
 				Vector3(0.0, 1.0, 0.0),
 				Vector3(0.0, 0.0, -1.0),
 				Vector3(-1.0, 0.0, 0.0)
-			) * Basis.from_scale(Vector3(1.05, 1.05, 1.05) * s)
+			) * Basis.from_scale(Vector3(0.82, 0.82, 0.82) * s)
 			watch_rig.visible = true
 
 
