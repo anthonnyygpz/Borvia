@@ -4,6 +4,7 @@ extends CanvasLayer
 signal rules_closed
 
 @export var rule_card_scene: PackedScene
+@export var title_logo_font: FontFile = preload("res://assets/fonts/Cinzel-Regular.ttf")
 
 @onready var color_rect_vignette: ColorRect = $ColorRectVignette
 @onready var label_clock: Label = $MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/LabelClock
@@ -203,6 +204,16 @@ func show_game_over(reason: String) -> void:
 		button_retry.grab_focus()
 
 
+func _compute_shift_rank(customers_served: int, rules_violated: int, sanity: float) -> String:
+	if rules_violated == 0 and sanity >= 80.0 and customers_served >= 3:
+		return "S"
+	if rules_violated <= 1 and sanity >= 55.0:
+		return "A"
+	if sanity >= 30.0:
+		return "B"
+	return "C"
+
+
 func show_shift_complete(customers_served: int, rules_violated: int, sanity: float, rules_survived: int = 0) -> void:
 	is_game_over = true
 	is_rules_open = false
@@ -210,13 +221,7 @@ func show_shift_complete(customers_served: int, rules_violated: int, sanity: flo
 		panel_rules_modal.visible = false
 	if panel_warning:
 		panel_warning.visible = false
-	var rank: String = "C"
-	if rules_violated == 0 and sanity >= 80.0 and customers_served >= 3:
-		rank = "S"
-	elif rules_violated <= 1 and sanity >= 55.0:
-		rank = "A"
-	elif sanity >= 30.0:
-		rank = "B"
+	var rank: String = _compute_shift_rank(customers_served, rules_violated, sanity)
 	if label_game_over_title:
 		label_game_over_title.text = "TURNO COMPLETADO — 6:00 AM"
 		label_game_over_title.add_theme_color_override("font_color", Color(0.95, 0.78, 0.36))
@@ -231,6 +236,93 @@ func show_shift_complete(customers_served: int, rules_violated: int, sanity: flo
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	if button_retry and button_retry.is_inside_tree():
 		button_retry.grab_focus()
+
+
+func show_borvia_title_cut(customers_served: int, rules_violated: int, sanity: float, rules_survived: int = 0) -> void:
+	is_game_over = true
+	is_rules_open = false
+	if panel_rules_modal:
+		panel_rules_modal.visible = false
+	if panel_warning:
+		panel_warning.visible = false
+	if panel_game_over:
+		panel_game_over.visible = false
+
+	var rank: String = _compute_shift_rank(customers_served, rules_violated, sanity)
+
+	var overlay := ColorRect.new()
+	overlay.name = "BorviaTitleCutOverlay"
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.color = Color(0.0, 0.0, 0.0, 1.0)
+	overlay.z_index = 100
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 28)
+	center.add_child(vbox)
+
+	var logo_label := Label.new()
+	logo_label.text = "B O R V I A"
+	logo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	logo_label.add_theme_font_size_override("font_size", 92)
+	logo_label.add_theme_color_override("font_color", Color(0.94, 0.91, 0.85, 1.0))
+	if title_logo_font:
+		logo_label.add_theme_font_override("font", title_logo_font)
+	logo_label.modulate.a = 0.0
+	vbox.add_child(logo_label)
+
+	var footer := VBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer.add_theme_constant_override("separation", 18)
+	footer.modulate.a = 0.0
+	vbox.add_child(footer)
+
+	var stats_label := Label.new()
+	stats_label.text = (
+		"TURNO COMPLETADO — 6:00 AM\n"
+		+ "Clientes: %d   ·   Reglas superadas: %d   ·   Rotas: %d   ·   Cordura: %d%%   ·   Rango: %s"
+	) % [customers_served, rules_survived, rules_violated, int(round(sanity)), rank]
+	stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stats_label.add_theme_font_size_override("font_size", 18)
+	stats_label.add_theme_color_override("font_color", Color(0.75, 0.72, 0.68, 0.9))
+	footer.add_child(stats_label)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 20)
+	footer.add_child(btn_row)
+
+	var btn_retry_end := Button.new()
+	btn_retry_end.text = "Volver a jugar"
+	btn_retry_end.custom_minimum_size = Vector2(180, 44)
+	btn_retry_end.pressed.connect(_on_button_retry_pressed)
+	btn_row.add_child(btn_retry_end)
+
+	var btn_menu_end := Button.new()
+	btn_menu_end.text = "Menú principal"
+	btn_menu_end.custom_minimum_size = Vector2(180, 44)
+	btn_menu_end.pressed.connect(_on_button_main_menu_pressed)
+	btn_row.add_child(btn_menu_end)
+
+	UISoundHelper.bind_buttons(overlay, null, audio_ui_click)
+	get_tree().paused = true
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+	var tween: Tween = create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.tween_interval(0.4)
+	tween.tween_property(logo_label, "modulate:a", 1.0, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(1.6)
+	tween.tween_property(footer, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(func() -> void:
+		if is_instance_valid(btn_retry_end):
+			btn_retry_end.grab_focus()
+	)
 
 
 func _on_button_retry_pressed() -> void:

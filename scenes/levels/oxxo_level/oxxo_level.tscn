@@ -71,6 +71,7 @@
 [ext_resource type="AudioStream" uid="uid://ixrrwtsk33oo" path="res://assets/audio/dialogs/climax_blackout_01_employee.mp3" id="69_climax_v1"]
 [ext_resource type="AudioStream" uid="uid://bf101ouu62v6t" path="res://assets/audio/dialogs/epilogue_01_manager.mp3" id="70_epilogue_v1"]
 [ext_resource type="AudioStream" uid="uid://bfaacx22u0u78" path="res://assets/audio/dialogs/epilogue_02_manager.mp3" id="71_epilogue_v2"]
+[ext_resource type="PackedScene" path="res://entities/manager/manager.tscn" id="72_manager"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2y1c"]
 albedo_color = Color(0.12, 0.12, 0.12, 1)
@@ -693,6 +694,10 @@ monologue_voice_lines = Array[AudioStream]([ExtResource("54_slam_v1"), ExtResour
 transform = Transform3D(0.95371693, 0, -0.3007058, 0, 1, 0, 0.3007058, 0, 0.95371693, 597.2, 101.45, 363.2)
 mountain_watch_mode = true
 
+[node name="Manager" parent="." unique_id=1910622463 instance=ExtResource("72_manager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 600.5, 101.45, 354.15)
+visible = false
+
 [node name="StoreRulesEvents" type="Node" parent="." unique_id=1910622461 node_paths=PackedStringArray("pos_terminal", "coffee_machine", "microwave", "buyer", "phone_dialogue")]
 script = ExtResource("57_store_rules")
 pos_terminal = NodePath("../Props/PosTerminal")
@@ -705,7 +710,7 @@ microwave_hum_sound = ExtResource("58_microwave_hum")
 fake_call_ring_sound = ExtResource("59_call_ring")
 fake_call_voice_sound = ExtResource("60_fake_voice")
 
-[node name="ShiftDirector" type="Node" parent="." unique_id=1910622462 node_paths=PackedStringArray("player", "horror_hud", "phone_dialogue", "power_lever", "buyer", "store_rules_events", "shadow_watcher", "sky_3d")]
+[node name="ShiftDirector" type="Node" parent="." unique_id=1910622462 node_paths=PackedStringArray("player", "horror_hud", "phone_dialogue", "power_lever", "buyer", "store_rules_events", "shadow_watcher", "sky_3d", "manager_character")]
 script = ExtResource("64_shift_director")
 player = NodePath("../Player")
 horror_hud = NodePath("../HorrorHUD")
@@ -715,8 +720,10 @@ buyer = NodePath("../Buyer")
 store_rules_events = NodePath("../StoreRulesEvents")
 shadow_watcher = NodePath("../MountainShadowEntity")
 sky_3d = NodePath("../Sky3D")
+manager_character = NodePath("../Manager")
 blackout_voice_lines = Array[AudioStream]([ExtResource("69_climax_v1")])
 epilogue_voice_lines = Array[AudioStream]([ExtResource("70_epilogue_v1"), ExtResource("71_epilogue_v2")])
+title_cut_sting = ExtResource("50_3hn2d")
 
 [connection signal="order_completed" from="Buyer" to="UI/OrderList" method="hide_order"]
 [connection signal="order_requested" from="Buyer" to="OrderManager" method="start_order"]

@@ -1,0 +1,264 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/manager/manager.gd" id="1_manager_script"]
+
+[sub_resource type="StandardMaterial3D" id="MatPolo"]
+albedo_color = Color(0.14, 0.19, 0.27, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatCollar"]
+albedo_color = Color(0.22, 0.27, 0.36, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="MatSlacks"]
+albedo_color = Color(0.11, 0.11, 0.13, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="MatBelt"]
+albedo_color = Color(0.08, 0.06, 0.05, 1)
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="MatBuckle"]
+albedo_color = Color(0.72, 0.7, 0.62, 1)
+metallic = 0.85
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="MatSkin"]
+albedo_color = Color(0.76, 0.58, 0.46, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="MatHair"]
+albedo_color = Color(0.18, 0.18, 0.19, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="MatEyes"]
+albedo_color = Color(0.07, 0.06, 0.06, 1)
+roughness = 0.2
+
+[sub_resource type="StandardMaterial3D" id="MatShoes"]
+albedo_color = Color(0.08, 0.07, 0.07, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="MatCoffeeCup"]
+albedo_color = Color(0.9, 0.87, 0.82, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="MatCoffeeLid"]
+albedo_color = Color(0.12, 0.12, 0.13, 1)
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="MeshTorso"]
+top_radius = 0.22
+bottom_radius = 0.21
+height = 0.56
+radial_segments = 16
+
+[sub_resource type="SphereMesh" id="MeshBelly"]
+radius = 0.215
+height = 0.34
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CylinderMesh" id="MeshBelt"]
+top_radius = 0.218
+bottom_radius = 0.218
+height = 0.048
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="MeshBuckle"]
+size = Vector3(0.055, 0.048, 0.024)
+
+[sub_resource type="CylinderMesh" id="MeshCollar"]
+top_radius = 0.095
+bottom_radius = 0.12
+height = 0.07
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="MeshNeck"]
+top_radius = 0.064
+bottom_radius = 0.072
+height = 0.1
+radial_segments = 14
+
+[sub_resource type="SphereMesh" id="MeshHead"]
+radius = 0.122
+height = 0.26
+radial_segments = 18
+rings = 10
+
+[sub_resource type="SphereMesh" id="MeshHairCrown"]
+radius = 0.126
+height = 0.17
+radial_segments = 16
+rings = 8
+
+[sub_resource type="BoxMesh" id="MeshMustache"]
+size = Vector3(0.078, 0.02, 0.024)
+
+[sub_resource type="SphereMesh" id="MeshEye"]
+radius = 0.012
+height = 0.02
+radial_segments = 8
+rings = 6
+
+[sub_resource type="CapsuleMesh" id="MeshUpperArm"]
+radius = 0.062
+height = 0.32
+radial_segments = 12
+
+[sub_resource type="CapsuleMesh" id="MeshForearm"]
+radius = 0.05
+height = 0.3
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="MeshHand"]
+size = Vector3(0.05, 0.095, 0.072)
+
+[sub_resource type="CapsuleMesh" id="MeshLeg"]
+radius = 0.088
+height = 0.82
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="MeshShoe"]
+size = Vector3(0.115, 0.08, 0.25)
+
+[sub_resource type="CylinderMesh" id="MeshCoffeeCup"]
+top_radius = 0.042
+bottom_radius = 0.032
+height = 0.115
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="MeshCoffeeLid"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.016
+radial_segments = 14
+
+[node name="Manager" type="Node3D"]
+script = ExtResource("1_manager_script")
+
+[node name="BodyRoot" type="Node3D" parent="."]
+
+[node name="LegLeft" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.115, 0.44, 0)
+material_override = SubResource("MatSlacks")
+mesh = SubResource("MeshLeg")
+
+[node name="LegRight" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.115, 0.44, 0)
+material_override = SubResource("MatSlacks")
+mesh = SubResource("MeshLeg")
+
+[node name="ShoeLeft" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.115, 0.04, -0.04)
+material_override = SubResource("MatShoes")
+mesh = SubResource("MeshShoe")
+
+[node name="ShoeRight" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.115, 0.04, -0.04)
+material_override = SubResource("MatShoes")
+mesh = SubResource("MeshShoe")
+
+[node name="TorsoMesh" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(1.08, 0, 0, 0, 1, 0, 0, 0, 0.78, 0, 1.14, 0)
+material_override = SubResource("MatPolo")
+mesh = SubResource("MeshTorso")
+
+[node name="BellyMesh" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(1.02, 0, 0, 0, 1, 0, 0, 0, 0.88, 0, 0.99, -0.03)
+material_override = SubResource("MatPolo")
+mesh = SubResource("MeshBelly")
+
+[node name="BeltMesh" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(1.06, 0, 0, 0, 1, 0, 0, 0, 0.82, 0, 0.86, 0)
+material_override = SubResource("MatBelt")
+mesh = SubResource("MeshBelt")
+
+[node name="BeltBuckle" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, -0.175)
+material_override = SubResource("MatBuckle")
+mesh = SubResource("MeshBuckle")
+
+[node name="CollarMesh" type="MeshInstance3D" parent="BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.92, 0, 1.43, 0)
+material_override = SubResource("MatCollar")
+mesh = SubResource("MeshCollar")
+
+[node name="HeadPivot" type="Node3D" parent="BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.46, 0)
+
+[node name="NeckMesh" type="MeshInstance3D" parent="BodyRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+material_override = SubResource("MatSkin")
+mesh = SubResource("MeshNeck")
+
+[node name="HeadMesh" type="MeshInstance3D" parent="BodyRoot/HeadPivot"]
+transform = Transform3D(0.96, 0, 0, 0, 1, 0, 0, 0, 0.98, 0, 0.19, -0.005)
+material_override = SubResource("MatSkin")
+mesh = SubResource("MeshHead")
+
+[node name="HairCrown" type="MeshInstance3D" parent="BodyRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.88, 0, 0, 0, 1.02, 0, 0.25, 0.015)
+material_override = SubResource("MatHair")
+mesh = SubResource("MeshHairCrown")
+
+[node name="MustacheMesh" type="MeshInstance3D" parent="BodyRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, -0.116)
+material_override = SubResource("MatHair")
+mesh = SubResource("MeshMustache")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="BodyRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, -0.042, 0.2, -0.114)
+material_override = SubResource("MatEyes")
+mesh = SubResource("MeshEye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="BodyRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, 0.042, 0.2, -0.114)
+material_override = SubResource("MatEyes")
+mesh = SubResource("MeshEye")
+
+[node name="ArmLeft" type="Node3D" parent="BodyRoot"]
+transform = Transform3D(0.9848077, 0.17364818, 0, -0.17364818, 0.9848077, 0, 0, 0, 1, -0.26, 1.36, 0)
+
+[node name="UpperArmLeft" type="MeshInstance3D" parent="BodyRoot/ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+material_override = SubResource("MatPolo")
+mesh = SubResource("MeshUpperArm")
+
+[node name="ForearmLeft" type="MeshInstance3D" parent="BodyRoot/ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, -0.39, -0.03)
+material_override = SubResource("MatSkin")
+mesh = SubResource("MeshForearm")
+
+[node name="HandLeft" type="MeshInstance3D" parent="BodyRoot/ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.54, -0.07)
+material_override = SubResource("MatSkin")
+mesh = SubResource("MeshHand")
+
+[node name="ArmRight" type="Node3D" parent="BodyRoot"]
+transform = Transform3D(0.9848077, -0.17364818, 0, 0.17364818, 0.9848077, 0, 0, 0, 1, 0.26, 1.36, 0)
+
+[node name="UpperArmRight" type="MeshInstance3D" parent="BodyRoot/ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+material_override = SubResource("MatPolo")
+mesh = SubResource("MeshUpperArm")
+
+[node name="ForearmRight" type="MeshInstance3D" parent="BodyRoot/ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.8660254, 0, -0.8660254, 0.5, 0, -0.32, -0.11)
+material_override = SubResource("MatSkin")
+mesh = SubResource("MeshForearm")
+
+[node name="HandRight" type="MeshInstance3D" parent="BodyRoot/ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, -0.24)
+material_override = SubResource("MatSkin")
+mesh = SubResource("MeshHand")
+
+[node name="CoffeeCup" type="MeshInstance3D" parent="BodyRoot/ArmRight/HandRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.02)
+material_override = SubResource("MatCoffeeCup")
+mesh = SubResource("MeshCoffeeCup")
+
+[node name="CoffeeLid" type="MeshInstance3D" parent="BodyRoot/ArmRight/HandRight/CoffeeCup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+material_override = SubResource("MatCoffeeLid")
+mesh = SubResource("MeshCoffeeLid")

@@ -16,6 +16,13 @@ const SHADOW_ROT_ACT_2: float = -13.0
 const SHADOW_POS_ACT_3 := Vector3(599.9, 101.45, 356.2)
 const SHADOW_ROT_ACT_3: float = -6.0
 const FRONT_DOOR_WORLD := Vector3(600.5, 102.5, 352.95)
+const MANAGER_DOOR_POS := Vector3(600.5, 101.45, 354.15)
+const ENDING_SHADOW_START := Vector3(600.5, 101.45, 376.0)
+const ENDING_SHADOW_CUT_Z: float = 355.5
+const DOOR_APPROACH_DISTANCE: float = 3.8
+const ENDING_CREEP_SPEED_TALK: float = 1.15
+const ENDING_CREEP_SPEED_CLOSE: float = 4.2
+const ENDING_POST_DIALOGUE_WAIT: float = 2.6
 
 const BLACKOUT_CLIMAX_LINES: Array[Dictionary] = [
 	{
@@ -47,9 +54,11 @@ const DAWN_EPILOGUE_LINES: Array[Dictionary] = [
 @export var buyer: Node
 @export var store_rules_events: StoreRulesEvents
 @export var shadow_watcher: ShadowEntity
+@export var manager_character: Node3D
 @export var sky_3d: Node
 @export var blackout_voice_lines: Array[AudioStream] = []
 @export var epilogue_voice_lines: Array[AudioStream] = []
+@export var title_cut_sting: AudioStream
 
 var shift_minutes: float = 0.0
 var current_act: int = 0
@@ -62,6 +71,12 @@ var _last_displayed_minute: int = -1
 var _shadow_stage: int = 0
 var _blackout_triggered: bool = false
 var _epilogue_started: bool = false
+var _waiting_for_door_approach: bool = false
+var _ending_dialogue_active: bool = false
+var _ending_shadow_creeping: bool = false
+var _ending_post_dialogue_timer: float = -1.0
+var _ending_cut_done: bool = false
+var _audio_sting: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -73,10 +88,27 @@ func _ready() -> void:
 			store_rules_events.rule_violated.connect(_on_rule_violated)
 		if not store_rules_events.rule_survived.is_connected(_on_rule_survived):
 			store_rules_events.rule_survived.connect(_on_rule_survived)
+	if manager_character:
+		manager_character.visible = false
+	_audio_sting = AudioStreamPlayer.new()
+	_audio_sting.name = "AudioTitleCutSting"
+	_audio_sting.stream = title_cut_sting
+	_audio_sting.volume_db = 2.0
+	_audio_sting.bus = &"SFX"
+	_audio_sting.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_audio_sting)
 	_sync_clock_displays(true)
 
 
 func _process(delta: float) -> void:
+	if _ending_cut_done:
+		return
+	if _waiting_for_door_approach:
+		_process_door_approach()
+		return
+	if _ending_shadow_creeping:
+		_process_ending_shadow_creep(delta)
+		return
 	if _shift_finished:
 		return
 	if horror_hud and horror_hud.is_game_over:
@@ -175,15 +207,69 @@ func _trigger_shift_complete() -> void:
 	_shift_finished = true
 	if shadow_watcher:
 		shadow_watcher.visible = false
+	if manager_character:
+		manager_character.global_position = MANAGER_DOOR_POS
+		manager_character.rotation_degrees.y = 0.0
+		manager_character.visible = true
 	_transition_sky_to_dawn()
 	shift_completed.emit(customers_served, rules_violated)
+	if horror_hud:
+		horror_hud.show_warning("6:00 AM — El gerente llegó a la puerta. Acércate a la entrada.", 8.0)
+	_waiting_for_door_approach = true
+
+
+func _process_door_approach() -> void:
+	if player == null:
+		_start_manager_door_ending()
+		return
+	var dist: float = Vector2(player.global_position.x - FRONT_DOOR_WORLD.x, player.global_position.z - FRONT_DOOR_WORLD.z).length()
+	if dist <= DOOR_APPROACH_DISTANCE:
+		_start_manager_door_ending()
+
+
+func _start_manager_door_ending() -> void:
+	_waiting_for_door_approach = false
+	_ending_dialogue_active = true
+	_ending_shadow_creeping = true
+	_ending_post_dialogue_timer = -1.0
+
+	if shadow_watcher:
+		shadow_watcher.global_position = ENDING_SHADOW_START
+		shadow_watcher.rotation_degrees.y = 0.0
+		shadow_watcher.visible = true
 
 	if phone_dialogue:
 		if not phone_dialogue.dialogue_finished.is_connected(_on_epilogue_finished):
 			phone_dialogue.dialogue_finished.connect(_on_epilogue_finished, CONNECT_ONE_SHOT)
-		phone_dialogue.play_monologue(DAWN_EPILOGUE_LINES, epilogue_voice_lines, true, "GERENTE", false)
+		phone_dialogue.play_monologue(DAWN_EPILOGUE_LINES, epilogue_voice_lines, false, "GERENTE", false)
 	else:
 		_on_epilogue_finished()
+
+
+func _process_ending_shadow_creep(delta: float) -> void:
+	if shadow_watcher:
+		var speed: float = ENDING_CREEP_SPEED_TALK if _ending_dialogue_active else ENDING_CREEP_SPEED_CLOSE
+		shadow_watcher.global_position.z = maxf(ENDING_SHADOW_CUT_Z, shadow_watcher.global_position.z - speed * delta)
+		if not _ending_dialogue_active and shadow_watcher.global_position.z <= ENDING_SHADOW_CUT_Z + 0.05:
+			_execute_borvia_smash_cut()
+			return
+
+	if not _ending_dialogue_active and _ending_post_dialogue_timer >= 0.0:
+		_ending_post_dialogue_timer -= delta
+		if _ending_post_dialogue_timer <= 0.0:
+			_execute_borvia_smash_cut()
+
+
+func _execute_borvia_smash_cut() -> void:
+	if _ending_cut_done:
+		return
+	_ending_cut_done = true
+	_ending_shadow_creeping = false
+	if _audio_sting and _audio_sting.stream:
+		_audio_sting.play()
+	if horror_hud:
+		var sanity_val: float = horror_hud.get_current_sanity()
+		horror_hud.show_borvia_title_cut(customers_served, rules_violated, sanity_val, rules_survived)
 
 
 func _transition_sky_to_dawn() -> void:
@@ -197,9 +283,8 @@ func _transition_sky_to_dawn() -> void:
 
 
 func _on_epilogue_finished() -> void:
-	if horror_hud:
-		var sanity_val: float = horror_hud.get_current_sanity()
-		horror_hud.show_shift_complete(customers_served, rules_violated, sanity_val, rules_survived)
+	_ending_dialogue_active = false
+	_ending_post_dialogue_timer = ENDING_POST_DIALOGUE_WAIT
 
 
 func _on_customer_served() -> void:
