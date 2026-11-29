@@ -13,7 +13,6 @@ signal power_cut
 
 @onready var lever_pivot: Node3D = $LeverPivot
 @onready var status_led: MeshInstance3D = $StatusLed
-@onready var status_label: Label3D = $StatusLabel
 @onready var led_light: OmniLight3D = $LedLight
 @onready var audio_player: AudioStreamPlayer3D = $AudioPlayer
 @onready var interactable: Interactable = $PowerLeverInteractable
@@ -88,10 +87,6 @@ func _apply_visual_state(animate: bool) -> void:
 	if led_light:
 		led_light.light_color = led_color
 		led_light.light_energy = 0.3 if is_power_on else 0.8
-
-	if status_label:
-		status_label.text = "ACTIVO" if is_power_on else "APAGADO"
-		status_label.modulate = Color(0.35, 0.9, 0.42) if is_power_on else Color(0.95, 0.3, 0.28)
 
 	if interactable:
 		if allow_toggle:
