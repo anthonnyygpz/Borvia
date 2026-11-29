@@ -129,6 +129,8 @@ var _sheet_up_pos: Vector3 = Vector3(0.16, -0.03, -0.36)
 var _sheet_up_rot: Vector3 = Vector3.ZERO
 var _sheet_zoom: float = 0.0
 var _sheet_pan_y: float = 0.0
+var _watch_zoom: float = 0.0
+var _default_camera_fov: float = 75.0
 var _watch_tween: Tween = null
 var _shift_minutes: float = 0.0
 var _external_clock_driven: bool = false
@@ -308,6 +310,18 @@ func _update_held_box_ui() -> void:
 					held_box_label.text = "[%s: Zoom]   [Stick Der: Subir-Bajar hoja]   [%s: Alejar]   [%s: Bajar]" % [triggers, sheet_btn, lower_btn]
 				else:
 					held_box_label.text = "[Rueda: Zoom]   [Mouse / W-S: Subir-Bajar hoja]   [Clic Der: Alejar]   [%s: Bajar]" % lower_btn
+			elif _inspect_focus == InspectFocus.WATCH:
+				if use_gp:
+					var triggers: String = GameSettings.get_trigger_pair_label()
+					if has_rules_note:
+						held_box_label.text = "[%s: Zoom reloj]   [%s: Alejar]   [%s: Leer hoja]   [%s: Bajar]" % [triggers, watch_btn, sheet_btn, lower_btn]
+					else:
+						held_box_label.text = "[%s: Zoom reloj]   [%s: Alejar]   [%s: Bajar]" % [triggers, watch_btn, lower_btn]
+				else:
+					if has_rules_note:
+						held_box_label.text = "[Rueda: Zoom reloj]   [Clic Izq: Alejar]   [Clic Der: Leer hoja]   [%s: Bajar]" % lower_btn
+					else:
+						held_box_label.text = "[Rueda: Zoom reloj]   [Clic Izq: Alejar]   [%s: Bajar]" % lower_btn
 			elif has_rules_note:
 				held_box_label.text = "[%s: Acercar reloj]   [%s: Leer hoja]   [%s: Bajar]" % [watch_btn, sheet_btn, lower_btn]
 			else:
@@ -464,6 +478,7 @@ func _ready() -> void:
 	GameSettings.ensure_initialized()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	_camera_base_pos = camera.position
+	_default_camera_fov = camera.fov
 	if audio_interact:
 		_default_interact_stream = audio_interact.stream
 	if held_box_node:
@@ -512,10 +527,12 @@ func _populate_rules_sheet() -> void:
 func _set_checking_watch(active: bool) -> void:
 	if _checking_watch == active:
 		return
+	var prev_focus: InspectFocus = _inspect_focus
 	_checking_watch = active
 	_inspect_focus = InspectFocus.BOTH
 	_sheet_zoom = 0.0
 	_sheet_pan_y = 0.0
+	_watch_zoom = 0.0
 	if _watch_tween and _watch_tween.is_valid():
 		_watch_tween.kill()
 
@@ -529,7 +546,7 @@ func _set_checking_watch(active: bool) -> void:
 			audio_interact.play()
 		if animation_player and animation_player.has_animation(&"WatchRaise"):
 			animation_player.clear_queue()
-			animation_player.play(&"WatchRaise")
+			animation_player.play(&"WatchRaise", 0.16)
 			if animation_player.has_animation(&"WatchIdle"):
 				animation_player.queue(&"WatchIdle")
 		if held_rules_sheet and has_rules_note:
@@ -537,9 +554,9 @@ func _set_checking_watch(active: bool) -> void:
 			held_rules_sheet.position = sheet_down_pos
 			held_rules_sheet.rotation = _sheet_up_rot
 	else:
-		if animation_player and animation_player.has_animation(&"WatchLower"):
+		if prev_focus != InspectFocus.SHEET and animation_player and animation_player.has_animation(&"WatchLower"):
 			animation_player.clear_queue()
-			animation_player.play(&"WatchLower")
+			animation_player.play(&"WatchLower", 0.16)
 			if animation_player.has_animation(&"Idle"):
 				animation_player.queue(&"Idle")
 		if held_rules_sheet and held_rules_sheet.visible:
@@ -556,6 +573,41 @@ func _set_checking_watch(active: bool) -> void:
 	_update_held_box_ui()
 
 
+func _set_inspect_focus(new_focus: InspectFocus) -> void:
+	if new_focus == InspectFocus.SHEET and not has_rules_note:
+		return
+	var prev_focus: InspectFocus = _inspect_focus
+	if prev_focus == new_focus:
+		return
+	_inspect_focus = new_focus
+	_sheet_zoom = 0.0
+	_sheet_pan_y = 0.0
+	_watch_zoom = 0.0
+
+	if animation_player:
+		animation_player.clear_queue()
+		if new_focus == InspectFocus.WATCH:
+			if animation_player.has_animation(&"WatchZoomIn"):
+				animation_player.play(&"WatchZoomIn", 0.18)
+				if animation_player.has_animation(&"WatchZoomIdle"):
+					animation_player.queue(&"WatchZoomIdle")
+		elif new_focus == InspectFocus.SHEET:
+			if prev_focus != InspectFocus.SHEET and animation_player.has_animation(&"WatchLower"):
+				animation_player.play(&"WatchLower", 0.18)
+				if animation_player.has_animation(&"Idle"):
+					animation_player.queue(&"Idle")
+		else:
+			if prev_focus == InspectFocus.WATCH and animation_player.has_animation(&"WatchZoomOut"):
+				animation_player.play(&"WatchZoomOut", 0.15)
+				if animation_player.has_animation(&"WatchIdle"):
+					animation_player.queue(&"WatchIdle")
+			elif prev_focus == InspectFocus.SHEET and animation_player.has_animation(&"WatchRaise"):
+				animation_player.play(&"WatchRaise", 0.18)
+				if animation_player.has_animation(&"WatchIdle"):
+					animation_player.queue(&"WatchIdle")
+	_update_held_box_ui()
+
+
 func _update_inspect_hands(delta: float) -> void:
 	if not _checking_watch:
 		return
@@ -564,7 +616,7 @@ func _update_inspect_hands(delta: float) -> void:
 	var sheet_target_rot: Vector3 = _sheet_up_rot
 
 	if _inspect_focus == InspectFocus.WATCH:
-		sheet_target_pos = _sheet_up_pos + Vector3(0.14, -0.18, 0.06)
+		sheet_target_pos = _sheet_up_pos + Vector3(0.24, -0.44, 0.14)
 	elif _inspect_focus == InspectFocus.SHEET and has_rules_note:
 		var key_pan: float = Input.get_axis("move_backward", "move_forward")
 		if absf(key_pan) > 0.05:
@@ -575,6 +627,15 @@ func _update_inspect_hands(delta: float) -> void:
 	if held_rules_sheet and held_rules_sheet.visible:
 		held_rules_sheet.position = held_rules_sheet.position.lerp(sheet_target_pos, blend)
 		held_rules_sheet.rotation = held_rules_sheet.rotation.lerp(sheet_target_rot, blend)
+
+
+func _update_inspect_camera_fov(delta: float) -> void:
+	if camera == null:
+		return
+	var target_fov: float = _default_camera_fov
+	if _checking_watch and _inspect_focus == InspectFocus.WATCH:
+		target_fov = clampf(56.0 - _watch_zoom * 16.0, 38.0, 64.0)
+	camera.fov = lerpf(camera.fov, target_fov, 1.0 - exp(-10.0 * delta))
 
 
 func _update_gamepad_look(delta: float) -> void:
@@ -598,6 +659,12 @@ func _update_gamepad_look(delta: float) -> void:
 		if absf(zoom_delta) > 0.01:
 			_sheet_zoom = clampf(_sheet_zoom + zoom_delta * delta * 0.22, -0.08, 0.1)
 		return
+	elif _checking_watch and _inspect_focus == InspectFocus.WATCH:
+		var w_zoom_in: float = Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)
+		var w_zoom_out: float = Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
+		var w_delta: float = (w_zoom_in if w_zoom_in > 0.15 else 0.0) - (w_zoom_out if w_zoom_out > 0.15 else 0.0)
+		if absf(w_delta) > 0.01:
+			_watch_zoom = clampf(_watch_zoom + w_delta * delta * 1.4, -0.5, 1.0)
 
 	if look_vec == Vector2.ZERO:
 		return
@@ -627,8 +694,12 @@ func _attach_items_to_real_hands() -> void:
 		if left_hand and watch_rig.get_parent() != left_hand:
 			watch_rig.reparent(left_hand, false)
 			watch_rig.position = Vector3(0.0, -0.014, 0.0)
-			# Map WatchRig +X (strap) -> hand.L +Y (wrist), +Y (up) -> hand.L +X (cam up), +Z (screen) -> hand.L -Z (back of wrist -> camera)
-			watch_rig.basis = Basis(Vector3(0.0, 1.0, 0.0), Vector3(1.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0)) * Basis.from_scale(Vector3(0.85, 0.85, 0.85))
+			var tilt: float = deg_to_rad(22.0)
+			watch_rig.basis = Basis(
+				Vector3(0.0, 1.0, 0.0),
+				Vector3(cos(tilt), 0.0, -sin(tilt)),
+				Vector3(-sin(tilt), 0.0, -cos(tilt))
+			) * Basis.from_scale(Vector3(0.85, 0.85, 0.85))
 			watch_rig.visible = true
 
 
@@ -728,15 +799,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if _checking_watch:
 		if event.is_action_pressed("inspect_watch"):
-			_inspect_focus = InspectFocus.BOTH if _inspect_focus == InspectFocus.WATCH else InspectFocus.WATCH
-			_update_held_box_ui()
+			_set_inspect_focus(InspectFocus.BOTH if _inspect_focus == InspectFocus.WATCH else InspectFocus.WATCH)
 			get_viewport().set_input_as_handled()
 			return
 		elif event.is_action_pressed("inspect_sheet") and has_rules_note:
-			_inspect_focus = InspectFocus.BOTH if _inspect_focus == InspectFocus.SHEET else InspectFocus.SHEET
-			_sheet_zoom = 0.0
-			_sheet_pan_y = 0.0
-			_update_held_box_ui()
+			_set_inspect_focus(InspectFocus.BOTH if _inspect_focus == InspectFocus.SHEET else InspectFocus.SHEET)
 			get_viewport().set_input_as_handled()
 			return
 	elif holding_coffee and event.is_action_pressed("inspect_watch"):
@@ -749,15 +816,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			var mb: InputEventMouseButton = event as InputEventMouseButton
 			if mb.pressed:
 				if mb.button_index == MOUSE_BUTTON_LEFT:
-					_inspect_focus = InspectFocus.BOTH if _inspect_focus == InspectFocus.WATCH else InspectFocus.WATCH
-					_update_held_box_ui()
+					_set_inspect_focus(InspectFocus.BOTH if _inspect_focus == InspectFocus.WATCH else InspectFocus.WATCH)
 					get_viewport().set_input_as_handled()
 					return
 				elif mb.button_index == MOUSE_BUTTON_RIGHT and has_rules_note:
-					_inspect_focus = InspectFocus.BOTH if _inspect_focus == InspectFocus.SHEET else InspectFocus.SHEET
-					_sheet_zoom = 0.0
-					_sheet_pan_y = 0.0
-					_update_held_box_ui()
+					_set_inspect_focus(InspectFocus.BOTH if _inspect_focus == InspectFocus.SHEET else InspectFocus.SHEET)
 					get_viewport().set_input_as_handled()
 					return
 				elif _inspect_focus == InspectFocus.SHEET and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -766,6 +829,14 @@ func _unhandled_input(event: InputEvent) -> void:
 					return
 				elif _inspect_focus == InspectFocus.SHEET and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 					_sheet_zoom = clampf(_sheet_zoom - 0.022, -0.08, 0.1)
+					get_viewport().set_input_as_handled()
+					return
+				elif _inspect_focus == InspectFocus.WATCH and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+					_watch_zoom = clampf(_watch_zoom + 0.18, -0.5, 1.0)
+					get_viewport().set_input_as_handled()
+					return
+				elif _inspect_focus == InspectFocus.WATCH and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+					_watch_zoom = clampf(_watch_zoom - 0.18, -0.5, 1.0)
 					get_viewport().set_input_as_handled()
 					return
 		elif event is InputEventMouseMotion and _inspect_focus == InspectFocus.SHEET:
@@ -804,6 +875,7 @@ func _physics_process(delta: float) -> void:
 	if _checking_watch:
 		_update_watch_clock_label()
 		_update_inspect_hands(delta)
+	_update_inspect_camera_fov(delta)
 	_update_gamepad_look(delta)
 	if _phone_call_active:
 		_update_held_phone(delta)
