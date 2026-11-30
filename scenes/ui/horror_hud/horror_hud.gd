@@ -5,6 +5,9 @@ signal rules_closed
 
 @export var rule_card_scene: PackedScene
 @export var title_logo_font: FontFile = preload("res://assets/fonts/Cinzel-Regular.ttf")
+@export var subtitle_font: FontFile = preload("res://assets/fonts/CrimsonText-Regular.ttf")
+@export var ending_bg_video: VideoStream = preload("res://assets/video/menu_anim_bg.ogv")
+@export var ending_overlay_shader: Shader = preload("res://scenes/ui/main_menu/menu_horror_overlay.gdshader")
 
 @onready var color_rect_vignette: ColorRect = $ColorRectVignette
 @onready var label_clock: Label = $MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/LabelClock
@@ -238,7 +241,7 @@ func show_shift_complete(customers_served: int, rules_violated: int, sanity: flo
 		button_retry.grab_focus()
 
 
-func show_borvia_title_cut(customers_served: int, rules_violated: int, sanity: float, rules_survived: int = 0) -> void:
+func show_borvia_title_cut(_customers_served: int = 0, _rules_violated: int = 0, _sanity: float = 100.0, _rules_survived: int = 0) -> void:
 	is_game_over = true
 	is_rules_open = false
 	layer = 100
@@ -249,62 +252,119 @@ func show_borvia_title_cut(customers_served: int, rules_violated: int, sanity: f
 	if panel_game_over:
 		panel_game_over.visible = false
 
-	var rank: String = _compute_shift_rank(customers_served, rules_violated, sanity)
-
 	var overlay := ColorRect.new()
 	overlay.name = "BorviaTitleCutOverlay"
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.color = Color(0.0, 0.0, 0.0, 1.0)
 	overlay.z_index = 100
+	overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(overlay)
 
+	var video_bg := VideoStreamPlayer.new()
+	video_bg.name = "VideoEndingBackground"
+	video_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	video_bg.expand = true
+	video_bg.loop = true
+	video_bg.process_mode = Node.PROCESS_MODE_ALWAYS
+	video_bg.modulate = Color(0.74, 0.72, 0.78, 0.0)
+	if ending_bg_video:
+		video_bg.stream = ending_bg_video
+	overlay.add_child(video_bg)
+	if ending_bg_video:
+		video_bg.play()
+
+	var shader_rect := ColorRect.new()
+	shader_rect.name = "EndingHorrorOverlay"
+	shader_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shader_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ending_overlay_shader:
+		var mat := ShaderMaterial.new()
+		mat.shader = ending_overlay_shader
+		mat.set_shader_parameter("grain_strength", 0.065)
+		mat.set_shader_parameter("scanline_strength", 0.08)
+		mat.set_shader_parameter("vignette_strength", 0.94)
+		mat.set_shader_parameter("left_scrim_strength", 0.22)
+		mat.set_shader_parameter("glitch_amount", 0.0)
+		shader_rect.material = mat
+	else:
+		shader_rect.color = Color(0.0, 0.0, 0.0, 0.45)
+	overlay.add_child(shader_rect)
+
 	var center := CenterContainer.new()
+	center.name = "CenterEndingContent"
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
 
 	var vbox := VBoxContainer.new()
+	vbox.name = "VBoxEndingContent"
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 28)
+	vbox.add_theme_constant_override("separation", 22)
 	center.add_child(vbox)
 
 	var logo_label := Label.new()
+	logo_label.name = "LabelBorviaTitle"
 	logo_label.text = "B O R V I A"
 	logo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	logo_label.add_theme_font_size_override("font_size", 92)
-	logo_label.add_theme_color_override("font_color", Color(0.94, 0.91, 0.85, 1.0))
-	if title_logo_font:
-		logo_label.add_theme_font_override("font", title_logo_font)
+	var title_settings := LabelSettings.new()
+	title_settings.font = title_logo_font
+	title_settings.font_size = 96
+	title_settings.font_color = Color(0.94, 0.91, 0.85, 1.0)
+	title_settings.outline_size = 2
+	title_settings.outline_color = Color(0.05, 0.01, 0.01, 0.95)
+	title_settings.shadow_size = 14
+	title_settings.shadow_color = Color(0.32, 0.02, 0.02, 0.82)
+	title_settings.shadow_offset = Vector2(0, 4)
+	logo_label.label_settings = title_settings
 	logo_label.modulate.a = 0.0
 	vbox.add_child(logo_label)
 
 	var footer := VBoxContainer.new()
+	footer.name = "VBoxComingSoon"
 	footer.alignment = BoxContainer.ALIGNMENT_CENTER
-	footer.add_theme_constant_override("separation", 18)
+	footer.add_theme_constant_override("separation", 16)
 	footer.modulate.a = 0.0
 	vbox.add_child(footer)
 
-	var stats_label := Label.new()
-	stats_label.text = (
-		"TURNO COMPLETADO — 6:00 AM\n"
-		+ "Clientes: %d   ·   Reglas superadas: %d   ·   Rotas: %d   ·   Cordura: %d%%   ·   Rango: %s"
-	) % [customers_served, rules_survived, rules_violated, int(round(sanity)), rank]
-	stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stats_label.add_theme_font_size_override("font_size", 18)
-	stats_label.add_theme_color_override("font_color", Color(0.75, 0.72, 0.68, 0.9))
-	footer.add_child(stats_label)
+	var coming_soon_label := Label.new()
+	coming_soon_label.name = "LabelComingSoon"
+	coming_soon_label.text = "P R Ó X I M A M E N T E"
+	coming_soon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	coming_soon_label.add_theme_font_size_override("font_size", 26)
+	coming_soon_label.add_theme_color_override("font_color", Color(0.86, 0.24, 0.2, 0.96))
+	if title_logo_font:
+		coming_soon_label.add_theme_font_override("font", title_logo_font)
+	footer.add_child(coming_soon_label)
+
+	var dev_note_label := Label.new()
+	dev_note_label.name = "LabelDevNote"
+	dev_note_label.text = "Fin del prototipo — Borvia aún se encuentra en desarrollo."
+	dev_note_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dev_note_label.add_theme_font_size_override("font_size", 22)
+	dev_note_label.add_theme_color_override("font_color", Color(0.84, 0.8, 0.74, 0.92))
+	if subtitle_font:
+		dev_note_label.add_theme_font_override("font", subtitle_font)
+	footer.add_child(dev_note_label)
+
+	var spacer := Control.new()
+	spacer.name = "ControlSpacer"
+	spacer.custom_minimum_size = Vector2(0, 14)
+	footer.add_child(spacer)
 
 	var btn_row := HBoxContainer.new()
+	btn_row.name = "HBoxEndingButtons"
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_row.add_theme_constant_override("separation", 20)
 	footer.add_child(btn_row)
 
 	var btn_retry_end := Button.new()
+	btn_retry_end.name = "ButtonRetryEnding"
 	btn_retry_end.text = "Volver a jugar"
 	btn_retry_end.custom_minimum_size = Vector2(180, 44)
 	btn_retry_end.pressed.connect(_on_button_retry_pressed)
 	btn_row.add_child(btn_retry_end)
 
 	var btn_menu_end := Button.new()
+	btn_menu_end.name = "ButtonMainMenuEnding"
 	btn_menu_end.text = "Menú principal"
 	btn_menu_end.custom_minimum_size = Vector2(180, 44)
 	btn_menu_end.pressed.connect(_on_button_main_menu_pressed)
@@ -316,13 +376,15 @@ func show_borvia_title_cut(customers_served: int, rules_violated: int, sanity: f
 
 	var tween: Tween = create_tween()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tween.tween_interval(0.4)
-	tween.tween_property(logo_label, "modulate:a", 1.0, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(1.6)
-	tween.tween_property(footer, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(0.45)
+	tween.tween_property(video_bg, "modulate:a", 1.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(0.35)
+	tween.tween_property(logo_label, "modulate:a", 1.0, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(0.9)
+	tween.tween_property(footer, "modulate:a", 1.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(func() -> void:
-		if is_instance_valid(btn_retry_end):
-			btn_retry_end.grab_focus()
+		if is_instance_valid(btn_menu_end):
+			btn_menu_end.grab_focus()
 	)
 
 
