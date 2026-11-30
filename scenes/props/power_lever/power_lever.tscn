@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://11ojo2jy0ybf"]
 
-[ext_resource type="Script" path="res://scenes/props/power_lever/power_lever.gd" id="1_e1r4v"]
-[ext_resource type="AudioStream" path="res://assets/audio/lights_flicker.wav" id="2_0d70w"]
-[ext_resource type="Script" path="res://scenes/props/power_lever/power_lever_interactable.gd" id="3_20niv"]
+[ext_resource type="Script" uid="uid://dx0lf0b7lam5c" path="res://scenes/props/power_lever/power_lever.gd" id="1_e1r4v"]
+[ext_resource type="AudioStream" uid="uid://buefnyuxhauje" path="res://assets/audio/lights_flicker.wav" id="2_0d70w"]
+[ext_resource type="Script" uid="uid://db8afhwnou6cv" path="res://scenes/props/power_lever/power_lever_interactable.gd" id="3_20niv"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_j7ymq"]
 size = Vector3(0.42, 0.62, 0.2)
@@ -12,51 +12,21 @@ albedo_color = Color(0.24, 0.26, 0.27, 1)
 metallic = 0.72
 roughness = 0.48
 
-[sub_resource type="StandardMaterial3D" id="MatDarkTrim"]
-albedo_color = Color(0.11, 0.12, 0.13, 1)
-metallic = 0.65
-roughness = 0.55
+[sub_resource type="BoxMesh" id="MeshCabinetBody"]
+size = Vector3(0.38, 0.56, 0.13)
 
 [sub_resource type="StandardMaterial3D" id="MatConduitGalv"]
 albedo_color = Color(0.46, 0.48, 0.5, 1)
 metallic = 0.82
 roughness = 0.36
 
-[sub_resource type="StandardMaterial3D" id="MatSlotInterior"]
-albedo_color = Color(0.025, 0.025, 0.03, 1)
-roughness = 0.92
-
-[sub_resource type="StandardMaterial3D" id="MatHazardYellow"]
-albedo_color = Color(0.86, 0.68, 0.08, 1)
-metallic = 0.15
-roughness = 0.52
+[sub_resource type="BoxMesh" id="MeshMountTab"]
+size = Vector3(0.3, 0.045, 0.012)
 
 [sub_resource type="StandardMaterial3D" id="MatChromeSteel"]
 albedo_color = Color(0.76, 0.78, 0.8, 1)
 metallic = 0.92
 roughness = 0.22
-
-[sub_resource type="StandardMaterial3D" id="MatRubberGrip"]
-albedo_color = Color(0.68, 0.09, 0.08, 1)
-metallic = 0.05
-roughness = 0.78
-
-[sub_resource type="StandardMaterial3D" id="MatRubberCap"]
-albedo_color = Color(0.08, 0.08, 0.09, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="MatLedDefault"]
-albedo_color = Color(0.15, 0.95, 0.25, 1)
-roughness = 0.18
-emission_enabled = true
-emission = Color(0.15, 0.95, 0.25, 1)
-emission_energy_multiplier = 1.4
-
-[sub_resource type="BoxMesh" id="MeshCabinetBody"]
-size = Vector3(0.38, 0.56, 0.13)
-
-[sub_resource type="BoxMesh" id="MeshMountTab"]
-size = Vector3(0.3, 0.045, 0.012)
 
 [sub_resource type="CylinderMesh" id="MeshBolt"]
 top_radius = 0.008
@@ -69,6 +39,11 @@ size = Vector3(0.395, 0.022, 0.022)
 
 [sub_resource type="BoxMesh" id="MeshBezelV"]
 size = Vector3(0.022, 0.575, 0.022)
+
+[sub_resource type="StandardMaterial3D" id="MatDarkTrim"]
+albedo_color = Color(0.11, 0.12, 0.13, 1)
+metallic = 0.65
+roughness = 0.55
 
 [sub_resource type="BoxMesh" id="MeshPanelFace"]
 size = Vector3(0.34, 0.52, 0.012)
@@ -88,12 +63,6 @@ bottom_radius = 0.018
 height = 1.55
 radial_segments = 12
 
-[sub_resource type="CylinderMesh" id="MeshConduitBottom"]
-top_radius = 0.016
-bottom_radius = 0.016
-height = 0.45
-radial_segments = 12
-
 [sub_resource type="CylinderMesh" id="MeshConduitNut"]
 top_radius = 0.027
 bottom_radius = 0.027
@@ -103,8 +72,23 @@ radial_segments = 8
 [sub_resource type="BoxMesh" id="MeshPipeClamp"]
 size = Vector3(0.085, 0.024, 0.042)
 
+[sub_resource type="CylinderMesh" id="MeshConduitBottom"]
+top_radius = 0.016
+bottom_radius = 0.016
+height = 0.45
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="MatHazardYellow"]
+albedo_color = Color(0.86, 0.68, 0.08, 1)
+metallic = 0.15
+roughness = 0.52
+
 [sub_resource type="BoxMesh" id="MeshHazardPlate"]
 size = Vector3(0.28, 0.085, 0.006)
+
+[sub_resource type="StandardMaterial3D" id="MatSlotInterior"]
+albedo_color = Color(0.025, 0.025, 0.03, 1)
+roughness = 0.92
 
 [sub_resource type="BoxMesh" id="MeshHazardStripe"]
 size = Vector3(0.282, 0.012, 0.007)
@@ -120,6 +104,13 @@ top_radius = 0.026
 bottom_radius = 0.03
 height = 0.016
 radial_segments = 14
+
+[sub_resource type="StandardMaterial3D" id="MatLedDefault"]
+albedo_color = Color(0.15, 0.95, 0.25, 1)
+roughness = 0.18
+emission_enabled = true
+emission = Color(0.15, 0.95, 0.25, 1)
+emission_energy_multiplier = 1.4
 
 [sub_resource type="SphereMesh" id="MeshLedDome"]
 radius = 0.018
@@ -139,11 +130,20 @@ size = Vector3(0.012, 0.016, 0.145)
 [sub_resource type="BoxMesh" id="MeshLeverCrossbar"]
 size = Vector3(0.056, 0.018, 0.016)
 
+[sub_resource type="StandardMaterial3D" id="MatRubberGrip"]
+albedo_color = Color(0.68, 0.09, 0.08, 1)
+metallic = 0.05
+roughness = 0.78
+
 [sub_resource type="CylinderMesh" id="MeshLeverGrip"]
 top_radius = 0.018
 bottom_radius = 0.018
 height = 0.115
 radial_segments = 14
+
+[sub_resource type="StandardMaterial3D" id="MatRubberCap"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+roughness = 0.85
 
 [sub_resource type="CylinderMesh" id="MeshGripCap"]
 top_radius = 0.021
@@ -300,15 +300,6 @@ text = "ALTO VOLTAJE
 240V"
 font_size = 20
 outline_size = 1
-
-[node name="StatusLabel" type="Label3D" parent="." unique_id=48325135]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.028, 0.138)
-pixel_size = 0.00078
-modulate = Color(0.35, 0.9, 0.42, 1)
-outline_modulate = Color(0, 0, 0, 0.9)
-text = "ACTIVO"
-font_size = 18
-outline_size = 4
 
 [node name="SlotFrame" type="MeshInstance3D" parent="." unique_id=1010276959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, -0.075, 0.136)
