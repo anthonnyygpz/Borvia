@@ -16,7 +16,7 @@ size = Vector3(1.8240658, 0.03625708, 0.67327315)
 
 [node name="Rack" type="StaticBody3D" unique_id=408492282]
 script = ExtResource("1_p17gt")
-extra_products = PackedStringArray("Coca-Cola 600 ml", "Pepsi 600 ml", "Cheetos Flamming", "Croquetas")
+extra_products = PackedStringArray("Coca-Cola 600 ml", "Pepsi 600 ml", "Agua Ciel", "Corona Extra", "Jugo Del Valle", "Leche Lala", "Powerade", "Cheetos Flamming", "Croquetas")
 manual_slots = PackedStringArray()
 box_scene = ExtResource("2_5oyha")
 

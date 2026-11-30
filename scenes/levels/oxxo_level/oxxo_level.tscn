@@ -15,6 +15,11 @@
 [ext_resource type="AudioStream" uid="uid://b74a1gc4w2r0" path="res://assets/audio/ambient_store_loop.ogg" id="7_u2y1c"]
 [ext_resource type="Resource" path="res://resources/oxxo/products/coca_cola_600_ml.res" id="8_pw6pt"]
 [ext_resource type="Resource" path="res://resources/oxxo/products/pepsi_600_ml.res" id="75_pepsi"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/agua_ciel.res" id="76_ciel"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/corona_extra.res" id="77_corona"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/jugo_del_valle.res" id="78_del_valle"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/leche_lala.res" id="79_lala"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/powerade.res" id="80_powerade"]
 [ext_resource type="PackedScene" uid="uid://d3extflood001" path="res://scenes/components/exterior_floodlight/exterior_floodlight.tscn" id="8_w8500"]
 [ext_resource type="PackedScene" uid="uid://cxmd781vjv6qb" path="res://entities/player/player.tscn" id="10_2cqn6"]
 [ext_resource type="Shader" uid="uid://cvd0x7lon1ur6" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="11_3jq01"]
@@ -514,27 +519,27 @@ shelf_3_product = ExtResource("8_pw6pt")
 
 [node name="Fridge2" parent="Props/Fridges" unique_id=1025607086 instance=ExtResource("12_mw10t")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 7.8, 0, -5.85)
-shelf_1_product = ExtResource("8_pw6pt")
-shelf_2_product = ExtResource("8_pw6pt")
-shelf_3_product = ExtResource("8_pw6pt")
+shelf_1_product = ExtResource("75_pepsi")
+shelf_2_product = ExtResource("75_pepsi")
+shelf_3_product = ExtResource("80_powerade")
 
 [node name="Fridge3" parent="Props/Fridges" unique_id=1893045745 instance=ExtResource("12_mw10t")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 8.85, 0, -5.85)
-shelf_1_product = ExtResource("8_pw6pt")
-shelf_2_product = ExtResource("8_pw6pt")
-shelf_3_product = ExtResource("75_pepsi")
+shelf_1_product = ExtResource("76_ciel")
+shelf_2_product = ExtResource("76_ciel")
+shelf_3_product = ExtResource("80_powerade")
 
 [node name="Fridge4" parent="Props/Fridges" unique_id=1486080032 instance=ExtResource("12_mw10t")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 9.9, 0, -5.85)
-shelf_1_product = ExtResource("75_pepsi")
-shelf_2_product = ExtResource("75_pepsi")
-shelf_3_product = ExtResource("75_pepsi")
+shelf_1_product = ExtResource("79_lala")
+shelf_2_product = ExtResource("79_lala")
+shelf_3_product = ExtResource("78_del_valle")
 
 [node name="Fridge5" parent="Props/Fridges" unique_id=1150957992 instance=ExtResource("12_mw10t")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 10.950001, 0, -5.85)
-shelf_1_product = ExtResource("75_pepsi")
-shelf_2_product = ExtResource("75_pepsi")
-shelf_3_product = ExtResource("75_pepsi")
+shelf_1_product = ExtResource("77_corona")
+shelf_2_product = ExtResource("77_corona")
+shelf_3_product = ExtResource("78_del_valle")
 
 [node name="AudioFridgesHum" type="AudioStreamPlayer3D" parent="Props/Fridges" unique_id=593767806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.85, 1.3, -5.2)
