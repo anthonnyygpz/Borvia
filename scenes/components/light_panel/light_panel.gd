@@ -109,12 +109,12 @@ func _apply_static_lighting() -> void:
 	_ensure_panel_material()
 	var omni: OmniLight3D = get_node_or_null("OmniLight3D") as OmniLight3D
 	if omni != null:
-		omni.visible = false
-		omni.light_energy = 0.0
+		omni.light_color = light_color
+		omni.light_energy = omni_base_energy
 	var spot: SpotLight3D = get_node_or_null("SpotLight3D") as SpotLight3D
 	if spot != null:
 		spot.light_color = light_color
-		spot.light_energy = _effective_spot_energy()
+		spot.light_energy = spot_base_energy
 
 
 func _setup_runtime_flicker() -> void:
@@ -150,17 +150,12 @@ func _advance_flicker_burst() -> void:
 	_apply_multiplier(target_mult)
 
 
-func _effective_spot_energy() -> float:
-	return spot_base_energy + omni_base_energy * 0.65
-
-
 func _apply_multiplier(mult: float) -> void:
 	_current_multiplier = mult
 	if omni_light != null:
-		omni_light.visible = false
-		omni_light.light_energy = 0.0
+		omni_light.light_energy = omni_base_energy * mult
 	if spot_light != null:
-		spot_light.light_energy = _effective_spot_energy() * mult
+		spot_light.light_energy = spot_base_energy * mult
 	_set_panel_visual_intensity(mult)
 
 

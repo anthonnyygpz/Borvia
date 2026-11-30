@@ -367,16 +367,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0196533, 2.9881744, 2.99719
 [node name="StorageEmergencyLight" type="OmniLight3D" parent="Arquitecture/LigthPanels" unique_id=2122779166]
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -5.82, 2.45, -4.9)
 light_color = Color(0.92, 0.11, 0.08, 1)
-light_energy = 0.42
-shadow_enabled = true
-shadow_bias = 0.012
-shadow_normal_bias = 0.25
+light_energy = 0.38
 distance_fade_enabled = true
 distance_fade_begin = 11.0
 distance_fade_shadow = 14.0
-omni_range = 4.8
+omni_range = 5.2
 omni_attenuation = 1.6
-omni_shadow_mode = 1
 
 [node name="EmergencyLampBase" type="MeshInstance3D" parent="Arquitecture/LigthPanels/StorageEmergencyLight" unique_id=1700909256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.12)

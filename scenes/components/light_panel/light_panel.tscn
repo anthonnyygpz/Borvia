@@ -16,35 +16,34 @@ emission_energy_multiplier = 0.75
 script = ExtResource("2_script")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1934582776]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, -0.35, 0.5)
-visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, -1.35, 0.5)
 light_color = Color(0.76, 0.88, 0.82, 1)
-light_energy = 0.0
+light_energy = 0.52
 light_specular = 0.2
 distance_fade_enabled = true
 distance_fade_begin = 13.0
 distance_fade_shadow = 16.0
 distance_fade_length = 3.0
-omni_range = 3.0
-omni_attenuation = 1.6
+omni_range = 7.2
+omni_attenuation = 1.35
 
 [node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=1934582777]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.5, -0.05, 0.5)
 light_color = Color(0.76, 0.88, 0.82, 1)
-light_energy = 1.5
+light_energy = 1.15
 light_specular = 0.35
 shadow_enabled = true
-shadow_bias = 0.012
-shadow_normal_bias = 0.25
-shadow_blur = 1.4
+shadow_bias = 0.045
+shadow_normal_bias = 2.0
+shadow_blur = 1.85
 distance_fade_enabled = true
 distance_fade_begin = 13.0
 distance_fade_shadow = 16.0
 distance_fade_length = 3.0
-spot_range = 7.5
-spot_attenuation = 1.25
-spot_angle = 82.0
-spot_angle_attenuation = 0.72
+spot_range = 6.8
+spot_attenuation = 1.45
+spot_angle = 72.0
+spot_angle_attenuation = 1.6
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1694230184]
 material_override = SubResource("StandardMaterial3D_20nw5")
