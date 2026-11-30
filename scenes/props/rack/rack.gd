@@ -32,6 +32,7 @@ const SEED_PRIME_Z := 83492791
 
 @export var extra_products: PackedStringArray = PackedStringArray([
 	"Coca-Cola 600 ml",
+	"Pepsi 600 ml",
 	"Cheetos Flamming",
 	"Croquetas",
 ]):

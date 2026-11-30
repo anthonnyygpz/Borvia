@@ -172,7 +172,7 @@ func play_product_sound(product_name: String, is_placing: bool = false) -> void:
 		return
 	var lower: String = product_name.to_lower()
 	var chosen: AudioStream = null
-	if lower.contains("coca") or lower.contains("agua") or lower.contains("bebida"):
+	if lower.contains("coca") or lower.contains("pepsi") or lower.contains("agua") or lower.contains("bebida"):
 		chosen = sfx_bottle_place if is_placing else sfx_bottle_pickup
 	elif lower.contains("cheetos") or lower.contains("sabritas") or lower.contains("papas"):
 		chosen = sfx_chips_place if is_placing else sfx_chips_pickup

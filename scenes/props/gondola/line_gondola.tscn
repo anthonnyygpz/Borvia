@@ -6,14 +6,13 @@
 [ext_resource type="ArrayMesh" uid="uid://fubkk7u424eq" path="res://resources/meshes/border_gondola.res" id="4_wall"]
 [ext_resource type="Script" uid="uid://dy10r5tow7r3d" path="res://core/props/gondola_product.gd" id="5_product"]
 [ext_resource type="Resource" path="res://resources/oxxo/products/cheetos_flamming.res" id="6_cheetos"]
-[ext_resource type="Resource" path="res://resources/oxxo/products/coca_cola_600_ml.res" id="7_coke"]
 
 [node name="LineGondola" type="StaticBody3D" unique_id=1297624832]
 script = ExtResource("1_script")
-catalog = Array[ExtResource("5_product")]([ExtResource("6_cheetos"), ExtResource("7_coke")])
+catalog = Array[ExtResource("5_product")]([ExtResource("6_cheetos")])
 auto_vary_by_position = true
-positive_face = Array[ExtResource("5_product")]([ExtResource("6_cheetos"), ExtResource("7_coke"), ExtResource("6_cheetos"), ExtResource("7_coke"), ExtResource("6_cheetos"), ExtResource("7_coke"), ExtResource("6_cheetos"), ExtResource("7_coke")])
-negative_face = Array[ExtResource("5_product")]([ExtResource("7_coke"), ExtResource("6_cheetos"), ExtResource("7_coke"), ExtResource("6_cheetos"), ExtResource("7_coke"), ExtResource("6_cheetos"), ExtResource("7_coke"), ExtResource("6_cheetos")])
+positive_face = Array[ExtResource("5_product")]([ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos")])
+negative_face = Array[ExtResource("5_product")]([ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos")])
 module_scene = ExtResource("2_module")
 section_scene = ExtResource("3_section")
 end_wall_mesh = ExtResource("4_wall")
