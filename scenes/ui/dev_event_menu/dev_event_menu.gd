@@ -55,6 +55,8 @@ func _build_buttons() -> void:
 
 	_add_action_button("▶ Final 6:00 AM (Gerente en puerta)", _trigger_shift_ending)
 	_add_action_button("Asomarse en puerta del almacén (ShadowEntity)", _trigger_storage_door_peek)
+	_add_action_button("Cordura: Bajar -25% (Probar efecto)", _debug_drain_sanity)
+	_add_action_button("Cordura: Restaurar 100%", _debug_restore_sanity)
 	_add_action_button("Regla #1: Agua en baño (Normal)", _trigger_bathroom_water_normal)
 	_add_action_button("Regla #1: Agua en baño (Trampa luz)", _trigger_bathroom_water_trap)
 	_add_action_button("Detener evento de baño", _stop_bathroom_water)
@@ -108,6 +110,33 @@ func _trigger_storage_door_peek() -> void:
 		if ok
 		else "No se pudo activar el asomo en la puerta del almacén ahora."
 	)
+	_set_open(false)
+
+
+func _debug_drain_sanity() -> void:
+	var hud: HorrorHUD = get_tree().get_first_node_in_group("horror_hud") as HorrorHUD
+	if hud == null:
+		_set_status("No se encontró HorrorHUD en la escena.")
+		return
+	var next_sanity: float = maxf(hud.get_current_sanity() - 25.0, 10.0)
+	var pm: ParanormalManager = get_tree().get_first_node_in_group("paranormal_manager") as ParanormalManager
+	if pm:
+		pm.sanity = next_sanity
+	hud.update_sanity(next_sanity)
+	_set_status("Cordura ajustada a %d%%." % int(round(next_sanity)))
+	_set_open(false)
+
+
+func _debug_restore_sanity() -> void:
+	var hud: HorrorHUD = get_tree().get_first_node_in_group("horror_hud") as HorrorHUD
+	if hud == null:
+		_set_status("No se encontró HorrorHUD en la escena.")
+		return
+	var pm: ParanormalManager = get_tree().get_first_node_in_group("paranormal_manager") as ParanormalManager
+	if pm:
+		pm.sanity = 100.0
+	hud.update_sanity(100.0)
+	_set_status("Cordura restaurada a 100%.")
 	_set_open(false)
 
 

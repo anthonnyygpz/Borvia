@@ -25,11 +25,15 @@ signal rules_closed
 @onready var button_main_menu: Button = $PanelGameOver/CenterGameOver/VBoxGameOver/HBoxButtons/ButtonMainMenu
 @onready var timer_warning: Timer = $TimerWarning
 @onready var audio_ui_click: AudioStreamPlayer = $AudioUIClick
+@onready var audio_sanity_whispers: AudioStreamPlayer = get_node_or_null("AudioSanityWhispers")
 
 var is_rules_open: bool = false
 var is_game_over: bool = false
-var _pulse_time: float = 0.0
+var _pulse_phase: float = 0.0
 var _current_sanity: float = 100.0
+var _smoothed_stress: float = 0.0
+var _shock_impulse: float = 0.0
+var _sanity_material: ShaderMaterial = null
 var _fill_style: StyleBoxFlat = null
 var _ending_focus_button: Button = null
 
@@ -37,6 +41,8 @@ var _ending_focus_button: Button = null
 func _ready() -> void:
 	add_to_group("horror_hud")
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if color_rect_vignette:
+		_sanity_material = color_rect_vignette.material as ShaderMaterial
 	if progress_sanity:
 		_fill_style = progress_sanity.get_theme_stylebox("fill") as StyleBoxFlat
 	_populate_rules()
@@ -100,8 +106,7 @@ func _unhandled_input(_event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	_pulse_time += delta
-	_update_vignette()
+	_update_sanity_effect(delta)
 
 
 func _on_timer_warning_timeout() -> void:
@@ -109,21 +114,38 @@ func _on_timer_warning_timeout() -> void:
 		panel_warning.visible = false
 
 
-func _update_vignette() -> void:
-	if not color_rect_vignette:
-		return
-	if is_game_over:
-		color_rect_vignette.color = Color(0.25, 0.0, 0.0, 0.78)
-		return
+func _update_sanity_effect(delta: float) -> void:
+	var target_stress: float = 0.0 if is_game_over else clampf((86.0 - _current_sanity) / 86.0, 0.0, 1.0)
+	_smoothed_stress = lerpf(_smoothed_stress, target_stress, clampf(delta * 3.2, 0.0, 1.0))
+	_shock_impulse = move_toward(_shock_impulse, 0.0, delta * 1.15)
+	_pulse_phase += delta * (1.5 + _smoothed_stress * 3.2)
 
-	var deficit: float = clampf((100.0 - _current_sanity) / 100.0, 0.0, 1.0)
-	if deficit <= 0.15:
-		color_rect_vignette.color = Color(0.15, 0.0, 0.0, 0.0)
-		return
+	var effect_active: bool = not is_game_over and (_smoothed_stress > 0.004 or _shock_impulse > 0.004)
+	if color_rect_vignette:
+		color_rect_vignette.visible = effect_active
+		if effect_active and _sanity_material:
+			_sanity_material.set_shader_parameter("sanity_stress", _smoothed_stress)
+			_sanity_material.set_shader_parameter("shock_impulse", _shock_impulse)
+			_sanity_material.set_shader_parameter("pulse_phase", _pulse_phase)
 
-	var pulse: float = sin(_pulse_time * (2.5 + deficit * 5.0)) * 0.5 + 0.5
-	var alpha: float = clampf((deficit - 0.15) * 0.55 + pulse * deficit * 0.18, 0.0, 0.68)
-	color_rect_vignette.color = Color(0.28, 0.0, 0.02, alpha)
+	_update_sanity_whispers(delta)
+
+
+func _update_sanity_whispers(delta: float) -> void:
+	if audio_sanity_whispers == null or audio_sanity_whispers.stream == null:
+		return
+	var should_whisper: bool = not is_game_over and not get_tree().paused and _smoothed_stress >= 0.48
+	if should_whisper:
+		var whisper_t: float = clampf((_smoothed_stress - 0.48) / 0.52, 0.0, 1.0)
+		var target_db: float = lerpf(-28.0, -14.0, whisper_t)
+		audio_sanity_whispers.volume_db = lerpf(audio_sanity_whispers.volume_db, target_db, clampf(delta * 2.5, 0.0, 1.0))
+		audio_sanity_whispers.pitch_scale = lerpf(0.96, 0.84, whisper_t)
+		if not audio_sanity_whispers.playing:
+			audio_sanity_whispers.play()
+	elif audio_sanity_whispers.playing:
+		audio_sanity_whispers.volume_db = move_toward(audio_sanity_whispers.volume_db, -42.0, delta * 24.0)
+		if audio_sanity_whispers.volume_db <= -40.0:
+			audio_sanity_whispers.stop()
 
 
 func update_clock(time_str: String, is_3am_event: bool = false) -> void:
@@ -138,7 +160,11 @@ func update_clock(time_str: String, is_3am_event: bool = false) -> void:
 
 
 func update_sanity(sanity_value: float) -> void:
+	var prev_sanity: float = _current_sanity
 	_current_sanity = clampf(sanity_value, 0.0, 100.0)
+	var drop: float = prev_sanity - _current_sanity
+	if drop >= 4.0 and not is_game_over:
+		_shock_impulse = clampf(_shock_impulse + clampf(drop / 28.0, 0.25, 0.9), 0.0, 1.0)
 	if progress_sanity:
 		progress_sanity.value = _current_sanity
 	if label_sanity:

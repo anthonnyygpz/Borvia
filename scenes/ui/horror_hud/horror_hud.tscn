@@ -3,6 +3,14 @@
 [ext_resource type="Script" path="res://scenes/ui/horror_hud/horror_hud.gd" id="1_hud_script"]
 [ext_resource type="AudioStream" path="res://assets/audio/picking_up_one_paper.wav" id="2_click_sfx"]
 [ext_resource type="PackedScene" path="res://scenes/ui/horror_hud/rule_card.tscn" id="3_rule_card"]
+[ext_resource type="Shader" path="res://scenes/ui/horror_hud/sanity_effect.gdshader" id="4_sanity_shader"]
+[ext_resource type="AudioStream" uid="uid://cbom1u5743ye3" path="res://assets/audio/horror_unintelligible_whisper.wav" id="5_whisper_sfx"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sanity"]
+shader = ExtResource("4_sanity_shader")
+shader_parameter/sanity_stress = 0.0
+shader_parameter/shock_impulse = 0.0
+shader_parameter/pulse_phase = 0.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status_panel"]
 bg_color = Color(0.05, 0.05, 0.06, 0.84)
@@ -60,13 +68,15 @@ script = ExtResource("1_hud_script")
 rule_card_scene = ExtResource("3_rule_card")
 
 [node name="ColorRectVignette" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_sanity")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.2, 0, 0, 0)
+color = Color(1, 1, 1, 1)
 
 [node name="MarginContainerTop" type="MarginContainer" parent="."]
 visible = false
@@ -283,4 +293,9 @@ one_shot = true
 
 [node name="AudioUIClick" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_click_sfx")
+bus = &"SFX"
+
+[node name="AudioSanityWhispers" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_whisper_sfx")
+volume_db = -28.0
 bus = &"SFX"
