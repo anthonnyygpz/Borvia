@@ -5,7 +5,6 @@ signal rules_closed
 
 @export var rule_card_scene: PackedScene
 @export var title_logo_font: FontFile = preload("res://assets/fonts/Cinzel-Regular.ttf")
-@export var subtitle_font: FontFile = preload("res://assets/fonts/CrimsonText-Regular.ttf")
 @export var ending_bg_video: VideoStream = preload("res://assets/video/menu_anim_bg.ogv")
 @export var ending_overlay_shader: Shader = preload("res://scenes/ui/main_menu/menu_horror_overlay.gdshader")
 
@@ -244,7 +243,7 @@ func show_shift_complete(customers_served: int, rules_violated: int, sanity: flo
 func show_borvia_title_cut(_customers_served: int = 0, _rules_violated: int = 0, _sanity: float = 100.0, _rules_survived: int = 0) -> void:
 	is_game_over = true
 	is_rules_open = false
-	layer = 100
+	layer = 95
 	if panel_rules_modal:
 		panel_rules_modal.visible = false
 	if panel_warning:
@@ -256,13 +255,14 @@ func show_borvia_title_cut(_customers_served: int = 0, _rules_violated: int = 0,
 	overlay.name = "BorviaTitleCutOverlay"
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.color = Color(0.0, 0.0, 0.0, 1.0)
-	overlay.z_index = 100
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(overlay)
 
 	var video_bg := VideoStreamPlayer.new()
 	video_bg.name = "VideoEndingBackground"
 	video_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	video_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	video_bg.expand = true
 	video_bg.loop = true
 	video_bg.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -293,18 +293,21 @@ func show_borvia_title_cut(_customers_served: int = 0, _rules_violated: int = 0,
 	var center := CenterContainer.new()
 	center.name = "CenterEndingContent"
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_PASS
 	overlay.add_child(center)
 
 	var vbox := VBoxContainer.new()
 	vbox.name = "VBoxEndingContent"
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 22)
+	vbox.mouse_filter = Control.MOUSE_FILTER_PASS
+	vbox.add_theme_constant_override("separation", 24)
 	center.add_child(vbox)
 
 	var logo_label := Label.new()
 	logo_label.name = "LabelBorviaTitle"
 	logo_label.text = "B O R V I A"
 	logo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	logo_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title_settings := LabelSettings.new()
 	title_settings.font = title_logo_font
 	title_settings.font_size = 96
@@ -321,7 +324,8 @@ func show_borvia_title_cut(_customers_served: int = 0, _rules_violated: int = 0,
 	var footer := VBoxContainer.new()
 	footer.name = "VBoxComingSoon"
 	footer.alignment = BoxContainer.ALIGNMENT_CENTER
-	footer.add_theme_constant_override("separation", 16)
+	footer.mouse_filter = Control.MOUSE_FILTER_PASS
+	footer.add_theme_constant_override("separation", 24)
 	footer.modulate.a = 0.0
 	vbox.add_child(footer)
 
@@ -329,30 +333,17 @@ func show_borvia_title_cut(_customers_served: int = 0, _rules_violated: int = 0,
 	coming_soon_label.name = "LabelComingSoon"
 	coming_soon_label.text = "P R Ó X I M A M E N T E"
 	coming_soon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	coming_soon_label.add_theme_font_size_override("font_size", 26)
+	coming_soon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coming_soon_label.add_theme_font_size_override("font_size", 28)
 	coming_soon_label.add_theme_color_override("font_color", Color(0.86, 0.24, 0.2, 0.96))
 	if title_logo_font:
 		coming_soon_label.add_theme_font_override("font", title_logo_font)
 	footer.add_child(coming_soon_label)
 
-	var dev_note_label := Label.new()
-	dev_note_label.name = "LabelDevNote"
-	dev_note_label.text = "Fin del prototipo — Borvia aún se encuentra en desarrollo."
-	dev_note_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dev_note_label.add_theme_font_size_override("font_size", 22)
-	dev_note_label.add_theme_color_override("font_color", Color(0.84, 0.8, 0.74, 0.92))
-	if subtitle_font:
-		dev_note_label.add_theme_font_override("font", subtitle_font)
-	footer.add_child(dev_note_label)
-
-	var spacer := Control.new()
-	spacer.name = "ControlSpacer"
-	spacer.custom_minimum_size = Vector2(0, 14)
-	footer.add_child(spacer)
-
 	var btn_row := HBoxContainer.new()
 	btn_row.name = "HBoxEndingButtons"
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.mouse_filter = Control.MOUSE_FILTER_PASS
 	btn_row.add_theme_constant_override("separation", 20)
 	footer.add_child(btn_row)
 
@@ -360,15 +351,30 @@ func show_borvia_title_cut(_customers_served: int = 0, _rules_violated: int = 0,
 	btn_retry_end.name = "ButtonRetryEnding"
 	btn_retry_end.text = "Volver a jugar"
 	btn_retry_end.custom_minimum_size = Vector2(180, 44)
-	btn_retry_end.pressed.connect(_on_button_retry_pressed)
+	btn_retry_end.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	btn_retry_end.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_row.add_child(btn_retry_end)
 
 	var btn_menu_end := Button.new()
 	btn_menu_end.name = "ButtonMainMenuEnding"
 	btn_menu_end.text = "Menú principal"
 	btn_menu_end.custom_minimum_size = Vector2(180, 44)
-	btn_menu_end.pressed.connect(_on_button_main_menu_pressed)
+	btn_menu_end.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	btn_menu_end.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_row.add_child(btn_menu_end)
+
+	btn_retry_end.pressed.connect(func() -> void:
+		btn_retry_end.disabled = true
+		btn_menu_end.disabled = true
+		btn_retry_end.text = "Cargando..."
+		_on_button_retry_pressed()
+	)
+	btn_menu_end.pressed.connect(func() -> void:
+		btn_retry_end.disabled = true
+		btn_menu_end.disabled = true
+		btn_menu_end.text = "Saliendo..."
+		_on_button_main_menu_pressed()
+	)
 
 	UISoundHelper.bind_buttons(overlay, null, audio_ui_click)
 	get_tree().paused = true
@@ -380,8 +386,8 @@ func show_borvia_title_cut(_customers_served: int = 0, _rules_violated: int = 0,
 	tween.tween_property(video_bg, "modulate:a", 1.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(0.35)
 	tween.tween_property(logo_label, "modulate:a", 1.0, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(0.9)
-	tween.tween_property(footer, "modulate:a", 1.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(0.8)
+	tween.tween_property(footer, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(func() -> void:
 		if is_instance_valid(btn_menu_end):
 			btn_menu_end.grab_focus()
