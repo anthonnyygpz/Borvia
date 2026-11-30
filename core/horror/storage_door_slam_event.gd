@@ -40,6 +40,10 @@ func _on_power_restored(_player: Node3D) -> void:
 		_armed = true
 
 
+func is_pending_slam() -> bool:
+	return not _triggered
+
+
 func _process(_delta: float) -> void:
 	if not _armed or _triggered:
 		return

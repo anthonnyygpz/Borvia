@@ -171,6 +171,8 @@ func _update_act_progression() -> void:
 func _update_shadow_watcher_progression() -> void:
 	if shadow_watcher == null:
 		return
+	if shadow_watcher.is_doorway_peeking():
+		return
 	if _is_player_looking_at_front_door():
 		return
 
@@ -229,6 +231,7 @@ func _trigger_shift_complete() -> void:
 	_epilogue_started = true
 	_shift_finished = true
 	if shadow_watcher:
+		shadow_watcher.cancel_doorway_peek()
 		shadow_watcher.global_position = ENDING_SHADOW_START
 		shadow_watcher.rotation_degrees = Vector3.ZERO
 		shadow_watcher.visible = true

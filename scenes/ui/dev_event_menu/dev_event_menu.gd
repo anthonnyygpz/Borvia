@@ -54,6 +54,7 @@ func _build_buttons() -> void:
 		child.queue_free()
 
 	_add_action_button("▶ Final 6:00 AM (Gerente en puerta)", _trigger_shift_ending)
+	_add_action_button("Asomarse en puerta del almacén (ShadowEntity)", _trigger_storage_door_peek)
 	_add_action_button("Regla #1: Agua en baño (Normal)", _trigger_bathroom_water_normal)
 	_add_action_button("Regla #1: Agua en baño (Trampa luz)", _trigger_bathroom_water_trap)
 	_add_action_button("Detener evento de baño", _stop_bathroom_water)
@@ -93,6 +94,20 @@ func _trigger_shift_ending() -> void:
 		return
 	director.debug_trigger_ending()
 	_set_status("Final 6:00 AM activo: acércate a la puerta principal.")
+	_set_open(false)
+
+
+func _trigger_storage_door_peek() -> void:
+	var ev: StorageDoorPeekEvent = _find_node_of_type("StorageDoorPeekEvent") as StorageDoorPeekEvent
+	if ev == null:
+		_set_status("No se encontró StorageDoorPeekEvent en la escena.")
+		return
+	var ok: bool = ev.trigger_now(true)
+	_set_status(
+		"ShadowEntity asomándose en la puerta del almacén (mira hacia la puerta desde el pasillo)."
+		if ok
+		else "No se pudo activar el asomo en la puerta del almacén ahora."
+	)
 	_set_open(false)
 
 

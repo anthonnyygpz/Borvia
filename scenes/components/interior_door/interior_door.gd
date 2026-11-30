@@ -82,6 +82,21 @@ func slam_shut() -> void:
 	door_closed.emit()
 
 
+func open_for_peek() -> void:
+	if is_open or is_locked:
+		return
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	is_open = true
+	var target_yaw: float = deg_to_rad(open_angle_degrees)
+	_tween = create_tween()
+	_tween.set_ease(Tween.EASE_IN_OUT)
+	_tween.set_trans(Tween.TRANS_SINE)
+	_tween.tween_property(hinge_pivot, "rotation:y", target_yaw, 0.9)
+	_update_prompt()
+	door_opened.emit()
+
+
 func _on_interaction_executed(_player: Node3D) -> void:
 	toggle_door()
 

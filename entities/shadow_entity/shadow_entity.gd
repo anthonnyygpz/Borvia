@@ -4,12 +4,14 @@ extends CharacterBody3D
 signal sanity_drain_requested(amount: float, reason: String)
 signal stalk_ended
 signal behind_peek_vanished(was_seen: bool)
+signal doorway_peek_finished(was_seen: bool)
 signal player_killed
 
 enum State {
 	HIDDEN,
 	STALKING,
 	BEHIND_PEEK,
+	DOORWAY_PEEK,
 	HUNTING,
 	JUMPSCARE,
 	MOUNTAIN_WATCH,
@@ -38,6 +40,13 @@ var _stare_warning_sent: bool = false
 var _seen_by_player: bool = false
 var _vanish_delay_timer: float = 0.0
 var _behind_distance: float = 1.95
+var _peek_hidden_pos: Vector3 = Vector3.ZERO
+var _peek_retracting: bool = false
+var _peek_tween: Tween = null
+var _saved_home_transform: Transform3D = Transform3D.IDENTITY
+var _saved_home_visible: bool = false
+var _saved_home_state: State = State.HIDDEN
+var _has_saved_home: bool = false
 
 
 func _ready() -> void:
@@ -124,17 +133,137 @@ func _snap_to_terrain_height() -> void:
 
 
 func hide_entity() -> void:
+	_stop_peek_tween()
+	_reset_visual_pose()
 	current_state = State.HIDDEN
 	visible = false
 	_state_timer = 0.0
 	_stare_warning_sent = false
 	_seen_by_player = false
 	_vanish_delay_timer = 0.0
+	_peek_retracting = false
 	if audio_drone:
 		audio_drone.stop()
 	if audio_steps:
 		audio_steps.stop()
 	_set_anim_state(&"")
+
+
+func is_doorway_peeking() -> bool:
+	return current_state == State.DOORWAY_PEEK
+
+
+func is_doorway_retracting() -> bool:
+	return current_state == State.DOORWAY_PEEK and _peek_retracting
+
+
+func start_doorway_peek(
+	peek_world_pos: Vector3,
+	hidden_world_pos: Vector3,
+	look_target_world: Vector3,
+	lean_degrees: float = 16.0,
+	crouch_offset_y: float = -0.30,
+) -> bool:
+	if current_state == State.HUNTING or current_state == State.JUMPSCARE or current_state == State.DOORWAY_PEEK:
+		return false
+	_stop_peek_tween()
+	_saved_home_transform = global_transform
+	_saved_home_visible = visible
+	_saved_home_state = current_state
+	_has_saved_home = true
+	_peek_hidden_pos = hidden_world_pos
+	_peek_retracting = false
+	current_state = State.DOORWAY_PEEK
+
+	global_position = peek_world_pos
+	var look_dir: Vector3 = look_target_world - peek_world_pos
+	look_dir.y = 0.0
+	if look_dir.length_squared() > 0.001:
+		var saved_scale: Vector3 = scale
+		transform.basis = Basis.looking_at(look_dir.normalized(), Vector3.UP).scaled(saved_scale)
+
+	if visual_root:
+		visual_root.position = Vector3(0.0, crouch_offset_y, 0.0)
+		visual_root.rotation_degrees = Vector3(0.0, 0.0, lean_degrees)
+
+	if audio_drone:
+		audio_drone.stop()
+	if audio_steps:
+		audio_steps.stop()
+
+	visible = true
+	_set_anim_state(&"FeralIdle")
+	return true
+
+
+func retract_doorway_peek(was_seen: bool, freeze_delay: float = 0.09, retract_duration: float = 0.22) -> void:
+	if current_state != State.DOORWAY_PEEK or _peek_retracting:
+		return
+	_peek_retracting = true
+	_stop_peek_tween()
+
+	_peek_tween = create_tween()
+	if freeze_delay > 0.0:
+		_peek_tween.tween_interval(freeze_delay)
+	_peek_tween.tween_property(self, "global_position", _peek_hidden_pos, retract_duration).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
+	if visual_root:
+		_peek_tween.parallel().tween_property(visual_root, "rotation_degrees:z", 0.0, retract_duration * 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_peek_tween.tween_callback(_hide_after_doorway_retract)
+	_peek_tween.tween_interval(0.35)
+	_peek_tween.tween_callback(_finish_doorway_peek.bind(was_seen))
+
+
+func cancel_doorway_peek() -> void:
+	if current_state != State.DOORWAY_PEEK:
+		return
+	_stop_peek_tween()
+	_restore_saved_home()
+	doorway_peek_finished.emit(false)
+
+
+func _hide_after_doorway_retract() -> void:
+	visible = false
+	_reset_visual_pose()
+	_set_anim_state(&"")
+
+
+func _finish_doorway_peek(was_seen: bool) -> void:
+	_peek_tween = null
+	_restore_saved_home()
+	doorway_peek_finished.emit(was_seen)
+
+
+func _restore_saved_home() -> void:
+	_reset_visual_pose()
+	_peek_retracting = false
+	if _has_saved_home:
+		global_transform = _saved_home_transform
+		var prev_state: State = _saved_home_state
+		var prev_visible: bool = _saved_home_visible
+		_has_saved_home = false
+		if prev_state == State.MOUNTAIN_WATCH:
+			current_state = State.MOUNTAIN_WATCH
+			visible = prev_visible
+			if visible:
+				_set_anim_state(&"FeralIdle")
+			else:
+				_set_anim_state(&"")
+		else:
+			hide_entity()
+	else:
+		hide_entity()
+
+
+func _stop_peek_tween() -> void:
+	if _peek_tween and _peek_tween.is_valid():
+		_peek_tween.kill()
+	_peek_tween = null
+
+
+func _reset_visual_pose() -> void:
+	if visual_root:
+		visual_root.position = Vector3.ZERO
+		visual_root.rotation_degrees = Vector3.ZERO
 
 
 func spawn_behind_player(player: CharacterBody3D, distance: float = 1.95, duration: float = 7.5) -> void:
@@ -390,6 +519,10 @@ func _is_player_flashlight_on() -> bool:
 		return false
 	var flash: SpotLight3D = target_player.get_node_or_null("Camera3D/Flashlight") as SpotLight3D
 	return flash != null and flash.visible
+
+
+func get_head_world_position() -> Vector3:
+	return _get_head_world_position()
 
 
 func _get_head_world_position() -> Vector3:
