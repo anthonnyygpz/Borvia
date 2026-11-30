@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dridd0nxefgaw"
-path="res://.godot/imported/sugar_bag_0.jpg-abcf4a51324ad51d8e9f0f21c8daffd5.ctex"
+path.s3tc="res://.godot/imported/sugar_bag_0.jpg-abcf4a51324ad51d8e9f0f21c8daffd5.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "91a467060c8c39230ab6c86d651c3c84"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/sugar_bag/sugar_bag_0.jpg"
-dest_files=["res://.godot/imported/sugar_bag_0.jpg-abcf4a51324ad51d8e9f0f21c8daffd5.ctex"]
+dest_files=["res://.godot/imported/sugar_bag_0.jpg-abcf4a51324ad51d8e9f0f21c8daffd5.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=1024
-detect_3d/compress_to=1
+detect_3d/compress_to=0
