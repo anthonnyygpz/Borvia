@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" uid="uid://dnvs7yunqrrgr" path="res://assets/models/note/Note.glb" id="17_note_model"]
 [ext_resource type="AudioStream" uid="uid://b543dmkrw04bn" path="res://assets/audio/picking_up_one_paper.wav" id="19_paper_sfx"]
 [ext_resource type="AnimationLibrary" path="res://entities/player/player_animations.tres" id="20_player_anims"]
+[ext_resource type="Script" path="res://scenes/ui/controls_guide/controls_guide.gd" id="21_controls_guide"]
+[ext_resource type="FontFile" uid="uid://di6ejxo8m4nmi" path="res://assets/fonts/Cinzel-Regular.ttf" id="22_cinzel_font"]
 
 [sub_resource type="StandardMaterial3D" id="MatHeldCup"]
 albedo_color = Color(0.92, 0.89, 0.84, 1)
@@ -242,6 +244,25 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleStaminaBg"]
+bg_color = Color(0.05, 0.05, 0.06, 0.68)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.82, 0.76, 0.22)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleStaminaFill"]
+bg_color = Color(0.92, 0.9, 0.84, 0.88)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [node name="Player" type="CharacterBody3D" unique_id=983806097 groups=["player"]]
 script = ExtResource("1_symyc")
@@ -643,3 +664,34 @@ theme_override_font_sizes/font_size = 20
 text = "Cargando: Caja de Sabritas"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="StaminaBar" type="ProgressBar" parent="HUD" unique_id=184729110]
+visible = false
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -88.0
+offset_top = -18.0
+offset_right = 88.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleStaminaBg")
+theme_override_styles/fill = SubResource("StyleStaminaFill")
+value = 100.0
+show_percentage = false
+
+[node name="ControlsGuidePanel" type="PanelContainer" parent="HUD" unique_id=184729111]
+anchors_preset = 0
+offset_left = 26.0
+offset_top = 148.0
+offset_right = 276.0
+offset_bottom = 330.0
+mouse_filter = 2
+script = ExtResource("21_controls_guide")
+title_font = ExtResource("22_cinzel_font")
+body_font = ExtResource("8_hud_font")

@@ -394,8 +394,9 @@ func _process_active_anomalies(delta: float) -> void:
 			var back_dir: Vector3 = player.global_transform.basis.z.normalized()
 			_audio_phantom_steps.global_position = player.global_position + back_dir * 1.4 + Vector3(0, 0.3, 0)
 			var is_sprinting: bool = (
-				Input.is_action_pressed("run")
-				and Vector2(player.velocity.x, player.velocity.z).length() > 5.5
+				bool(player.call("is_sprinting"))
+				if player.has_method("is_sprinting")
+				else (Input.is_action_pressed("run") and Vector2(player.velocity.x, player.velocity.z).length() > 3.0)
 			)
 
 			if is_sprinting:

@@ -40,6 +40,16 @@ const STEP_STRIDE_WALK: float = 1.18
 const STEP_STRIDE_RUN: float = 1.42
 const STEP_MIN_PITCH_DELTA: float = 0.03
 
+const STAMINA_MAX: float = 100.0
+const STAMINA_DRAIN_PER_SEC: float = 24.0
+const STAMINA_CARRY_DRAIN_MULT: float = 1.25
+const STAMINA_REGEN_DELAY: float = 1.05
+const STAMINA_REGEN_WALK_PER_SEC: float = 20.0
+const STAMINA_REGEN_IDLE_PER_SEC: float = 28.0
+const STAMINA_EXHAUSTED_RECOVERY: float = 25.0
+const STAMINA_COFFEE_RESTORE: float = 25.0
+const SPRINT_FOV_BOOST: float = 3.8
+
 @export_group("Audio Foley")
 @export var sfx_box_pickup: AudioStream
 @export var sfx_box_drop: AudioStream
@@ -62,6 +72,7 @@ const STEP_MIN_PITCH_DELTA: float = 0.03
 @onready var key_label: Label = $HUD/InteractPrompt/HBoxPrompt/KeyBadge/KeyLabel
 @onready var prompt_label: Label = $HUD/InteractPrompt/HBoxPrompt/PromptLabel
 @onready var held_box_label: Label = get_node_or_null("HUD/HeldBoxLabel")
+@onready var stamina_bar: ProgressBar = get_node_or_null("HUD/StaminaBar")
 @onready var held_box_node: Node3D = get_node_or_null("Camera3D/HeldBox")
 @onready var held_coffee_node: Node3D = get_node_or_null("Camera3D/HeldCoffee")
 @onready var held_coffee_steam: GPUParticles3D = get_node_or_null("Camera3D/HeldCoffee/CoffeeSteam")
@@ -137,6 +148,15 @@ var _shift_minutes: float = 0.0
 var _external_clock_driven: bool = false
 var _phone_call_active: bool = false
 var _phone_call_elapsed: float = 0.0
+
+var _stamina: float = STAMINA_MAX
+var _stamina_regen_timer: float = 0.0
+var _is_exhausted: bool = false
+var _is_sprinting: bool = false
+var _gamepad_sprint_toggled: bool = false
+var _stamina_bar_alpha: float = 0.0
+var _stamina_fill_style: StyleBoxFlat = null
+var _stamina_pulse: float = 0.0
 
 
 func play_interact_sound(pitch: float = 1.0) -> void:
@@ -282,6 +302,9 @@ func _take_coffee_sip() -> void:
 	_coffee_tween.tween_property(self, "_coffee_action_rot", Vector3(0.64, 0.1, 0.28), 1.05).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 	_coffee_tween.chain().tween_callback(func() -> void:
 		coffee_sips = maxi(coffee_sips - 1, 0)
+		_stamina = minf(STAMINA_MAX, _stamina + STAMINA_COFFEE_RESTORE)
+		if _stamina >= STAMINA_EXHAUSTED_RECOVERY:
+			_is_exhausted = false
 		_update_held_box_ui()
 	)
 	if coffee_sips <= 1:
@@ -357,6 +380,7 @@ func _update_held_box_ui() -> void:
 func _process(delta: float) -> void:
 	_detect_interactable()
 	_update_interaction_hud(delta)
+	_update_stamina_hud(delta)
 
 
 func _detect_interactable() -> void:
@@ -478,6 +502,11 @@ func _ready() -> void:
 	_sfx_rng.randomize()
 	GameSettings.ensure_initialized()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	if stamina_bar:
+		var base_fill: StyleBox = stamina_bar.get_theme_stylebox("fill")
+		if base_fill is StyleBoxFlat:
+			_stamina_fill_style = base_fill.duplicate() as StyleBoxFlat
+			stamina_bar.add_theme_stylebox_override("fill", _stamina_fill_style)
 	_camera_base_pos = camera.position
 	_default_camera_fov = camera.fov
 	if audio_interact:
@@ -714,6 +743,8 @@ func _update_inspect_camera_fov(delta: float) -> void:
 	var target_fov: float = _default_camera_fov
 	if _checking_watch and _inspect_focus == InspectFocus.WATCH:
 		target_fov = clampf(56.0 - _watch_zoom * 16.0, 38.0, 64.0)
+	elif _is_sprinting:
+		target_fov = _default_camera_fov + SPRINT_FOV_BOOST
 	camera.fov = lerpf(camera.fov, target_fov, 1.0 - exp(-10.0 * delta))
 
 
@@ -870,6 +901,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			audio_flashlight.pitch_scale = 1.05 if flashlight.visible else 0.92
 			audio_flashlight.play()
 
+	if GameSettings.is_using_gamepad and event.is_action_pressed("run"):
+		_gamepad_sprint_toggled = not _gamepad_sprint_toggled
+
 	if event.is_action_pressed("check_watch"):
 		_set_checking_watch(not _checking_watch)
 		get_viewport().set_input_as_handled()
@@ -982,7 +1016,15 @@ func _physics_process(delta: float) -> void:
 	var input_dir: Vector2 = Vector2.ZERO if controls_locked else Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
-	var is_running: bool = false if controls_locked else Input.is_action_pressed("run")
+	var is_moving_input: bool = direction.length_squared() > 0.001
+	if controls_locked or not is_moving_input:
+		_gamepad_sprint_toggled = false
+	var wants_run: bool = false if controls_locked else (
+		_gamepad_sprint_toggled or Input.is_action_pressed("run")
+		if GameSettings.is_using_gamepad
+		else Input.is_action_pressed("run")
+	)
+	var is_running: bool = _update_stamina(delta, wants_run, is_moving_input)
 	var carry_mult: float = BOX_CARRY_SPEED_MULT if not held_box_product.is_empty() else 1.0
 	var target_speed: float = (RUN_SPEED if is_running else SPEED) * carry_mult
 	var target_vx: float = direction.x * target_speed
@@ -1011,6 +1053,57 @@ func _physics_process(delta: float) -> void:
 			flashlight.visible or holding_coffee,
 			_checking_watch or _phone_call_active or _lever_anim_active
 		)
+
+
+func is_sprinting() -> bool:
+	return _is_sprinting
+
+
+func get_stamina_ratio() -> float:
+	return _stamina / STAMINA_MAX
+
+
+func _update_stamina(delta: float, wants_run: bool, is_moving: bool) -> bool:
+	var can_sprint: bool = wants_run and is_moving and is_on_floor() and not _is_exhausted and _stamina > 0.0
+	if can_sprint:
+		var carry_drain: float = STAMINA_CARRY_DRAIN_MULT if not held_box_product.is_empty() else 1.0
+		_stamina = maxf(0.0, _stamina - STAMINA_DRAIN_PER_SEC * carry_drain * delta)
+		_stamina_regen_timer = STAMINA_REGEN_DELAY
+		if _stamina <= 0.0:
+			_is_exhausted = true
+			_gamepad_sprint_toggled = false
+			can_sprint = false
+	else:
+		if _stamina_regen_timer > 0.0:
+			_stamina_regen_timer = maxf(0.0, _stamina_regen_timer - delta)
+		elif _stamina < STAMINA_MAX:
+			var regen_rate: float = STAMINA_REGEN_WALK_PER_SEC if is_moving else STAMINA_REGEN_IDLE_PER_SEC
+			_stamina = minf(STAMINA_MAX, _stamina + regen_rate * delta)
+			if _is_exhausted and _stamina >= STAMINA_EXHAUSTED_RECOVERY:
+				_is_exhausted = false
+	_is_sprinting = can_sprint
+	return can_sprint
+
+
+func _update_stamina_hud(delta: float) -> void:
+	if stamina_bar == null:
+		return
+	stamina_bar.value = _stamina
+	var should_show: bool = _is_sprinting or _stamina < STAMINA_MAX - 0.5
+	var target_alpha: float = 1.0 if should_show else 0.0
+	_stamina_bar_alpha = lerpf(_stamina_bar_alpha, target_alpha, 1.0 - exp(-10.0 * delta))
+	stamina_bar.modulate.a = _stamina_bar_alpha
+	stamina_bar.visible = _stamina_bar_alpha > 0.02
+
+	if _stamina_fill_style:
+		if _is_exhausted:
+			_stamina_pulse += delta * 9.0
+			var p: float = sin(_stamina_pulse) * 0.5 + 0.5
+			_stamina_fill_style.bg_color = Color(0.88, 0.28, 0.22, lerpf(0.45, 0.92, p))
+		elif _stamina < 30.0:
+			_stamina_fill_style.bg_color = Color(0.94, 0.66, 0.24, 0.92)
+		else:
+			_stamina_fill_style.bg_color = Color(0.92, 0.9, 0.84, 0.88)
 
 
 func _update_locomotion_animation(horiz_speed: float, is_running: bool) -> void:
@@ -1100,8 +1193,10 @@ func _update_camera_headbob(delta: float, input_dir: Vector2, is_running: bool) 
 		target_pos += Vector3(bob_x, bob_y, 0.0)
 		target_roll += cos(_bob_time) * roll_amp * minf(speed_factor, 1.0)
 	else:
-		_idle_time += delta * IDLE_BREATH_FREQ
-		target_pos.y += sin(_idle_time) * IDLE_BREATH_AMP
+		var breath_freq: float = IDLE_BREATH_FREQ * (2.1 if _is_exhausted else 1.0)
+		var breath_amp: float = IDLE_BREATH_AMP * (2.4 if _is_exhausted else 1.0)
+		_idle_time += delta * breath_freq
+		target_pos.y += sin(_idle_time) * breath_amp
 
 	camera.position = camera.position.lerp(target_pos, smooth)
 	camera.rotation.z = lerpf(camera.rotation.z, target_roll, smooth)
