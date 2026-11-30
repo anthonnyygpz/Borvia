@@ -61,7 +61,7 @@ const ALL_SHELF_LEVELS_MASK := 15
 		max_columns = clamped
 		emit_changed()
 
-@export_range(0, 16, 1) var max_rows: int = 2: ## 0 llena toda la profundidad
+@export_range(0, 16, 1) var max_rows: int = 1: ## 0 llena toda la profundidad
 	set(value):
 		var clamped: int = maxi(value, 0)
 		if max_rows == clamped:

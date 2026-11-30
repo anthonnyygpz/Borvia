@@ -83,7 +83,7 @@ const COLLISION_Z := 0.0
 		levels_per_product = next
 		_request_rebuild()
 
-@export_range(1, 16, 1) var rows_per_shelf: int = 2:
+@export_range(1, 16, 1) var rows_per_shelf: int = 1:
 	set(value):
 		var next: int = clampi(value, 1, 16)
 		if rows_per_shelf == next:
@@ -550,7 +550,7 @@ func _get_or_create_filler(
 	filler.begin_batch()
 	filler.apply_product(product)
 	filler.max_columns = 0
-	filler.max_rows = 2 if rows_per_shelf <= 0 else maxi(rows_per_shelf, 1)
+	filler.max_rows = 1 if rows_per_shelf <= 0 else maxi(rows_per_shelf, 1)
 	_generated.add_child(filler)
 	fillers[product] = filler
 	return filler
