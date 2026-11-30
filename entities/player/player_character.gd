@@ -119,6 +119,6 @@ func _apply_render_layer(node: Node, target_layer: int) -> void:
 	if node is MeshInstance3D:
 		var mesh_instance: MeshInstance3D = node as MeshInstance3D
 		mesh_instance.layers = target_layer
-		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for child: Node in node.get_children():
 		_apply_render_layer(child, target_layer)

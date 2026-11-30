@@ -315,6 +315,7 @@ visible = false
 [node name="BoxMesh" type="MeshInstance3D" parent="Camera3D/HeldBox" unique_id=995502270]
 transform = Transform3D(0.4045967, 0, 0, 0, 0.3925351, 0, 0, 0, 0.4045967, 0.4045967, -0.4045967, 0.4045967)
 material_override = ExtResource("2_mat")
+cast_shadow = 0
 mesh = ExtResource("2_box")
 
 [node name="LabelTop" type="Label3D" parent="Camera3D/HeldBox/BoxMesh" unique_id=995502271]

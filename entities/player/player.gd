@@ -554,6 +554,7 @@ func _ready() -> void:
 		_watch_up_rot = watch_rig.rotation
 		watch_rig.visible = false
 	if held_rules_sheet:
+		_disable_cast_shadows_recursive(held_rules_sheet)
 		_sheet_up_pos = held_rules_sheet.position
 		_sheet_up_rot = held_rules_sheet.rotation
 		held_rules_sheet.visible = false
@@ -1355,6 +1356,13 @@ func play_lever_pull_animation(
 	_lever_anim_tween.chain().tween_callback(func() -> void:
 		_lever_anim_active = false
 	)
+
+
+func _disable_cast_shadows_recursive(node: Node) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child: Node in node.get_children():
+		_disable_cast_shadows_recursive(child)
 
 
 func _compute_look_angles(target_world: Vector3) -> Vector2:
