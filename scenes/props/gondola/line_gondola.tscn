@@ -6,13 +6,23 @@
 [ext_resource type="ArrayMesh" uid="uid://fubkk7u424eq" path="res://resources/meshes/border_gondola.res" id="4_wall"]
 [ext_resource type="Script" uid="uid://dy10r5tow7r3d" path="res://core/props/gondola_product.gd" id="5_product"]
 [ext_resource type="Resource" path="res://resources/oxxo/products/cheetos_flamming.res" id="6_cheetos"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/frijoles_1kg.res" id="7_frijoles"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/pan_bimbo.res" id="8_bimbo"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/cereal.res" id="9_cereal"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/cloro.res" id="10_cloro"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/shampoo.res" id="11_shampoo"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/detergente.res" id="12_detergente"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/arroz_1kg.res" id="13_arroz"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/azucar_1kg.res" id="14_azucar"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/papel_higienico.res" id="15_papel"]
+[ext_resource type="Resource" path="res://resources/oxxo/products/aceite_1l.res" id="16_aceite"]
 
 [node name="LineGondola" type="StaticBody3D" unique_id=1297624832]
 script = ExtResource("1_script")
-catalog = Array[ExtResource("5_product")]([ExtResource("6_cheetos")])
+catalog = Array[ExtResource("5_product")]([ExtResource("6_cheetos"), ExtResource("7_frijoles"), ExtResource("8_bimbo"), ExtResource("9_cereal"), ExtResource("10_cloro"), ExtResource("11_shampoo"), ExtResource("12_detergente"), ExtResource("13_arroz"), ExtResource("14_azucar"), ExtResource("15_papel"), ExtResource("16_aceite")])
 auto_vary_by_position = true
-positive_face = Array[ExtResource("5_product")]([ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos")])
-negative_face = Array[ExtResource("5_product")]([ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("6_cheetos")])
+positive_face = Array[ExtResource("5_product")]([ExtResource("8_bimbo"), ExtResource("8_bimbo"), ExtResource("9_cereal"), ExtResource("9_cereal"), ExtResource("6_cheetos"), ExtResource("6_cheetos"), ExtResource("15_papel"), ExtResource("15_papel")])
+negative_face = Array[ExtResource("5_product")]([ExtResource("13_arroz"), ExtResource("7_frijoles"), ExtResource("14_azucar"), ExtResource("16_aceite"), ExtResource("10_cloro"), ExtResource("12_detergente"), ExtResource("11_shampoo"), ExtResource("6_cheetos")])
 module_scene = ExtResource("2_module")
 section_scene = ExtResource("3_section")
 end_wall_mesh = ExtResource("4_wall")

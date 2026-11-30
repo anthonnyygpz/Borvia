@@ -39,6 +39,16 @@ const SEED_PRIME_Z := 83492791
 	"Leche Lala",
 	"Powerade",
 	"Cheetos Flamming",
+	"Frijoles 1 kg",
+	"Pan Bimbo",
+	"Cereal",
+	"Cloro",
+	"Shampoo",
+	"Detergente",
+	"Arroz 1 kg",
+	"Azúcar 1 kg",
+	"Papel Higiénico",
+	"Aceite 1 L",
 	"Croquetas",
 ]):
 	set(value):

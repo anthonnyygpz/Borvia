@@ -183,11 +183,28 @@ func play_product_sound(product_name: String, is_placing: bool = false) -> void:
 		or lower.contains("leche")
 		or lower.contains("lala")
 		or lower.contains("powerade")
+		or lower.contains("cloro")
+		or lower.contains("shampoo")
+		or lower.contains("detergente")
+		or lower.contains("aceite")
 		or lower.contains("bebida")
 	):
 		chosen = sfx_bottle_place if is_placing else sfx_bottle_pickup
-	elif lower.contains("cheetos") or lower.contains("sabritas") or lower.contains("papas"):
+	elif (
+		lower.contains("cheetos")
+		or lower.contains("sabritas")
+		or lower.contains("papas")
+		or lower.contains("frijol")
+		or lower.contains("arroz")
+		or lower.contains("azúcar")
+		or lower.contains("azucar")
+		or lower.contains("pan")
+		or lower.contains("bimbo")
+		or lower.contains("papel")
+	):
 		chosen = sfx_chips_place if is_placing else sfx_chips_pickup
+	elif lower.contains("cereal"):
+		chosen = sfx_box_drop if is_placing else sfx_box_pickup
 	elif lower.contains("caf"):
 		chosen = sfx_coffee_pickup
 
