@@ -2,6 +2,7 @@ extends CanvasLayer
 
 const TRANSITION_LAYER: int = 100
 const TRANSITION_DURATION: float = 1.5
+const ERROR_BANNER_DURATION: float = 8.0
 const IRIS_ANIM_NAME: StringName = &"iris"
 const IRIS_SHADER_CODE: String = """
 shader_type canvas_item;
@@ -54,6 +55,9 @@ var animation_player: AnimationPlayer
 var material: ShaderMaterial
 var is_input_locked: bool = false
 var _is_transitioning: bool = false
+var _error_banner: PanelContainer
+var _error_label: Label
+var _error_timer: SceneTreeTimer
 
 
 func _ready() -> void:
@@ -109,9 +113,16 @@ func transition_to_scene(
 	animation_player.play(IRIS_ANIM_NAME)
 	await animation_player.animation_finished
 
-	get_tree().change_scene_to_file(path)
-	if on_scene_loaded.is_valid():
-		on_scene_loaded.call()
+	var tree: SceneTree = get_tree()
+	var change_err: Error = tree.change_scene_to_file(path)
+	if change_err != OK:
+		var reason: String = _build_load_error_message(path, change_err)
+		push_error(reason)
+		_show_load_error(reason)
+	else:
+		await tree.process_frame
+		if on_scene_loaded.is_valid():
+			on_scene_loaded.call()
 
 	animation_player.speed_scale = TRANSITION_DURATION / maxf(open_duration, 0.05)
 	animation_player.play_backwards(IRIS_ANIM_NAME)
@@ -122,3 +133,52 @@ func transition_to_scene(
 	color_rect.hide()
 	is_input_locked = false
 	_is_transitioning = false
+
+
+func _build_load_error_message(path: String, change_err: Error) -> String:
+	if not ClassDB.class_exists(&"Terrain3D"):
+		return (
+			"No se pudo iniciar el turno: falta la libreria nativa de Terrain3D "
+			+ "(libterrain.windows.release.x86_64.dll) junto al ejecutable."
+		)
+	return "SceneManager: no se pudo cargar '%s' (error %d: %s)" % [path, change_err, error_string(change_err)]
+
+
+func _show_load_error(message: String) -> void:
+	if _error_banner == null:
+		_error_banner = PanelContainer.new()
+		_error_banner.name = "LoadErrorBanner"
+		_error_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_error_banner.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		_error_banner.offset_left = 48.0
+		_error_banner.offset_right = -48.0
+		_error_banner.offset_top = -96.0
+		_error_banner.offset_bottom = -28.0
+
+		var style: StyleBoxFlat = StyleBoxFlat.new()
+		style.bg_color = Color(0.16, 0.03, 0.03, 0.92)
+		style.border_width_left = 3
+		style.border_color = Color(0.92, 0.22, 0.18, 1.0)
+		style.content_margin_left = 18.0
+		style.content_margin_right = 18.0
+		style.content_margin_top = 12.0
+		style.content_margin_bottom = 12.0
+		_error_banner.add_theme_stylebox_override("panel", style)
+
+		_error_label = Label.new()
+		_error_label.name = "LoadErrorLabel"
+		_error_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_error_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_error_label.add_theme_color_override("font_color", Color(0.98, 0.92, 0.9, 1.0))
+		_error_banner.add_child(_error_label)
+		add_child(_error_banner)
+
+	_error_label.text = message
+	_error_banner.show()
+	_error_timer = get_tree().create_timer(ERROR_BANNER_DURATION)
+	_error_timer.timeout.connect(_on_error_banner_timeout, CONNECT_ONE_SHOT)
+
+
+func _on_error_banner_timeout() -> void:
+	if _error_banner != null:
+		_error_banner.hide()
