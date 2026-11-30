@@ -206,6 +206,7 @@ static var gamepad_sensitivity: float = 2.4
 static var invert_y: bool = false
 static var is_using_gamepad: bool = false
 static var gamepad_brand: GamepadBrand = GamepadBrand.XBOX
+static var active_gamepad_device: int = 0
 
 static var _is_initialized: bool = false
 
@@ -217,6 +218,7 @@ static func ensure_initialized() -> void:
 	var pads: Array[int] = Input.get_connected_joypads()
 	is_using_gamepad = not pads.is_empty()
 	if not pads.is_empty():
+		active_gamepad_device = pads[0]
 		gamepad_brand = _detect_brand_for_device(pads[0])
 	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
 		Input.joy_connection_changed.connect(_on_joy_connection_changed)
@@ -228,11 +230,13 @@ static func ensure_initialized() -> void:
 static func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	if connected:
 		is_using_gamepad = true
+		active_gamepad_device = device
 		gamepad_brand = _detect_brand_for_device(device)
 	else:
 		var pads: Array[int] = Input.get_connected_joypads()
 		is_using_gamepad = not pads.is_empty()
 		if not pads.is_empty():
+			active_gamepad_device = pads[0]
 			gamepad_brand = _detect_brand_for_device(pads[0])
 
 
@@ -260,9 +264,11 @@ static func update_input_device(event: InputEvent) -> bool:
 	var prev_brand: GamepadBrand = gamepad_brand
 	if event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
 		is_using_gamepad = true
+		active_gamepad_device = event.device
 		gamepad_brand = _detect_brand_for_device(event.device)
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.35:
 		is_using_gamepad = true
+		active_gamepad_device = event.device
 		gamepad_brand = _detect_brand_for_device(event.device)
 	elif event is InputEventKey and (event as InputEventKey).pressed:
 		is_using_gamepad = false
@@ -483,9 +489,11 @@ static func apply_video_settings() -> void:
 			if resolution_index >= 0 and resolution_index < RESOLUTIONS.size():
 				var res: Vector2i = RESOLUTIONS[resolution_index]
 				DisplayServer.window_set_size(res)
-				var screen_size: Vector2i = DisplayServer.screen_get_size()
+				var screen_idx: int = DisplayServer.window_get_current_screen()
+				var screen_pos: Vector2i = DisplayServer.screen_get_position(screen_idx)
+				var screen_size: Vector2i = DisplayServer.screen_get_size(screen_idx)
 				var diff: Vector2i = screen_size - res
-				var win_pos: Vector2i = Vector2i(int(diff.x * 0.5), int(diff.y * 0.5))
+				var win_pos: Vector2i = screen_pos + Vector2i(int(diff.x * 0.5), int(diff.y * 0.5))
 				DisplayServer.window_set_position(win_pos)
 
 	var vsync_mode: DisplayServer.VSyncMode = (

@@ -158,6 +158,8 @@ var _generated: Node3D
 var _queued_frame: int = -1
 var _syncing_spacing: bool = false
 var _was_open: bool = false
+var _cached_rotate_comp: RotateComponent = null
+var _cached_interactable_door: Interactable = null
 var _applied_shelf_heights: PackedFloat32Array = PackedFloat32Array()
 var _bound_products: Array[GondolaProduct] = []
 var _product_sections: Array[ShelfSection] = []
@@ -199,8 +201,9 @@ func is_door_open() -> bool:
 func _is_door_open() -> bool:
 	if Engine.is_editor_hint():
 		return false
-	var rotate_comp: RotateComponent = get_node_or_null("Interactable/RotateComponent") as RotateComponent
-	return rotate_comp != null and rotate_comp.is_rotated
+	if _cached_rotate_comp == null:
+		_cached_rotate_comp = get_node_or_null("Interactable/RotateComponent") as RotateComponent
+	return _cached_rotate_comp != null and _cached_rotate_comp.is_rotated
 
 
 func _configure_door_components() -> void:
@@ -223,11 +226,12 @@ func _configure_door_components() -> void:
 func _apply_door_state(is_open: bool) -> void:
 	if Engine.is_editor_hint():
 		return
-	var interactable_door: Interactable = get_node_or_null("Interactable") as Interactable
-	if interactable_door != null:
-		interactable_door.prompt_message = "Cerrar refrigerador" if is_open else "Abrir refrigerador"
-		if interactable_door.player_looking:
-			interactable_door._update_prompt()
+	if _cached_interactable_door == null:
+		_cached_interactable_door = get_node_or_null("Interactable") as Interactable
+	if _cached_interactable_door != null:
+		_cached_interactable_door.prompt_message = "Cerrar refrigerador" if is_open else "Abrir refrigerador"
+		if _cached_interactable_door.player_looking:
+			_cached_interactable_door._update_prompt()
 	for section: ShelfSection in _product_sections:
 		if is_instance_valid(section):
 			section.interaction_enabled = is_open

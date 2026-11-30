@@ -5,5 +5,19 @@ extends Node3D
 
 
 func _ready() -> void:
-	if animation_player and animation_player.has_animation(&"Idle"):
-		animation_player.play(&"Idle")
+	_sync_animation_to_visibility()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready():
+		_sync_animation_to_visibility()
+
+
+func _sync_animation_to_visibility() -> void:
+	if animation_player == null:
+		return
+	if is_visible_in_tree():
+		if not animation_player.is_playing() and animation_player.has_animation(&"Idle"):
+			animation_player.play(&"Idle")
+	else:
+		animation_player.pause()

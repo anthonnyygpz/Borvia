@@ -31,6 +31,7 @@ var is_game_over: bool = false
 var _pulse_time: float = 0.0
 var _current_sanity: float = 100.0
 var _fill_style: StyleBoxFlat = null
+var _ending_focus_button: Button = null
 
 
 func _ready() -> void:
@@ -77,6 +78,21 @@ func _populate_rules() -> void:
 		if card:
 			vbox_rules_list.add_child(card)
 			card.setup(String(rule.get("title", "REGLA")), String(rule.get("description", "")))
+
+
+func _input(event: InputEvent) -> void:
+	GameSettings.update_input_device(event)
+	if not is_game_over:
+		return
+	var is_gp_nav: bool = (
+		(event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed)
+		or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.4)
+	)
+	if is_gp_nav and get_viewport().gui_get_focus_owner() == null:
+		if _ending_focus_button and is_instance_valid(_ending_focus_button) and not _ending_focus_button.disabled:
+			_ending_focus_button.grab_focus()
+		elif button_retry and button_retry.visible and button_retry.is_inside_tree():
+			button_retry.grab_focus()
 
 
 func _unhandled_input(_event: InputEvent) -> void:
@@ -362,6 +378,10 @@ func show_borvia_title_cut(_customers_served: int = 0, _rules_violated: int = 0,
 	btn_menu_end.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	btn_menu_end.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_row.add_child(btn_menu_end)
+
+	btn_retry_end.focus_neighbor_right = btn_menu_end.get_path()
+	btn_menu_end.focus_neighbor_left = btn_retry_end.get_path()
+	_ending_focus_button = btn_menu_end
 
 	btn_retry_end.pressed.connect(func() -> void:
 		btn_retry_end.disabled = true

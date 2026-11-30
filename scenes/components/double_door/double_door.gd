@@ -33,7 +33,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_update_prompt()
+	if interactable and interactable.player_looking:
+		_update_prompt()
 
 
 func _update_prompt() -> void:

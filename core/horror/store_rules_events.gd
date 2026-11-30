@@ -151,6 +151,9 @@ func _has_active_local_rule() -> bool:
 	return false
 
 
+var _cached_open_sign: OpenSign = null
+
+
 func _process(delta: float) -> void:
 	if _dread_overlay:
 		_dread_alpha = lerpf(_dread_alpha, 0.0, 1.0 - exp(-2.2 * delta))
@@ -183,8 +186,9 @@ func _process(delta: float) -> void:
 	if HorrorEventLock.is_busy() or _has_active_local_rule():
 		return
 
-	var open_sign: OpenSign = get_tree().get_first_node_in_group("open_sign") as OpenSign
-	if open_sign == null or not open_sign.is_open:
+	if _cached_open_sign == null or not is_instance_valid(_cached_open_sign):
+		_cached_open_sign = get_tree().get_first_node_in_group("open_sign") as OpenSign
+	if _cached_open_sign == null or not _cached_open_sign.is_open:
 		return
 
 	_cooldown_timer -= delta
@@ -200,12 +204,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("answer_call"):
 		_answer_fake_call()
 		get_viewport().set_input_as_handled()
-		return
-	if event is InputEventKey:
-		var key_ev: InputEventKey = event as InputEventKey
-		if key_ev.pressed and not key_ev.echo and key_ev.keycode == KEY_C:
-			_answer_fake_call()
-			get_viewport().set_input_as_handled()
 
 
 func _trigger_random_store_rule() -> void:

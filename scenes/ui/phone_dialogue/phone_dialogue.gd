@@ -249,24 +249,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_dialogue_hint()
 	if not _is_playing:
 		return
-	if event is InputEventKey:
-		var key_ev: InputEventKey = event as InputEventKey
-		if key_ev.pressed and not key_ev.echo:
-			if key_ev.keycode == KEY_ENTER or key_ev.keycode == KEY_KP_ENTER:
-				_end_dialogue()
-				get_viewport().set_input_as_handled()
-				return
-			elif key_ev.keycode == KEY_SPACE:
-				_skip_or_advance()
-				get_viewport().set_input_as_handled()
-				return
 	if event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
-		if event.is_action_pressed("dialogue_skip"):
-			_end_dialogue()
-			get_viewport().set_input_as_handled()
-		elif event.is_action_pressed("dialogue_advance"):
-			_skip_or_advance()
-			get_viewport().set_input_as_handled()
+		if event.is_action_pressed("interact") and _player_has_interactable():
+			return
+	if event.is_action_pressed("dialogue_skip") or (event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_KP_ENTER):
+		_end_dialogue()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("dialogue_advance"):
+		_skip_or_advance()
+		get_viewport().set_input_as_handled()
+
+
+func _player_has_interactable() -> bool:
+	var player: Node = get_tree().get_first_node_in_group("player")
+	return player != null and player.get("current_interactable") != null
 
 
 func start_dialogue() -> void:

@@ -720,8 +720,9 @@ func _update_inspect_camera_fov(delta: float) -> void:
 func _update_gamepad_look(delta: float) -> void:
 	if SceneManager.is_input_locked or _lever_anim_active or Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 		return
-	var rx: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
-	var ry: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	var dev: int = GameSettings.active_gamepad_device
+	var rx: float = Input.get_joy_axis(dev, JOY_AXIS_RIGHT_X)
+	var ry: float = Input.get_joy_axis(dev, JOY_AXIS_RIGHT_Y)
 	var look_vec := Vector2(rx, ry)
 	if look_vec.length() < 0.18:
 		look_vec = Vector2.ZERO
@@ -732,15 +733,15 @@ func _update_gamepad_look(delta: float) -> void:
 	if _checking_watch and _inspect_focus == InspectFocus.SHEET:
 		if absf(look_vec.y) > 0.01:
 			_sheet_pan_y = clampf(_sheet_pan_y + look_vec.y * delta * 0.32, -0.14, 0.16)
-		var zoom_in: float = Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)
-		var zoom_out: float = Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
+		var zoom_in: float = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_RIGHT)
+		var zoom_out: float = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_LEFT)
 		var zoom_delta: float = (zoom_in if zoom_in > 0.15 else 0.0) - (zoom_out if zoom_out > 0.15 else 0.0)
 		if absf(zoom_delta) > 0.01:
 			_sheet_zoom = clampf(_sheet_zoom + zoom_delta * delta * 0.22, -0.08, 0.1)
 		return
 	elif _checking_watch and _inspect_focus == InspectFocus.WATCH:
-		var w_zoom_in: float = Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)
-		var w_zoom_out: float = Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
+		var w_zoom_in: float = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_RIGHT)
+		var w_zoom_out: float = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_LEFT)
 		var w_delta: float = (w_zoom_in if w_zoom_in > 0.15 else 0.0) - (w_zoom_out if w_zoom_out > 0.15 else 0.0)
 		if absf(w_delta) > 0.01:
 			_watch_zoom = clampf(_watch_zoom + w_delta * delta * 1.4, -0.5, 1.0)
@@ -878,7 +879,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_ring_pulse = 0.32
 		current_interactable.interact(self)
 
-	if event.is_action_pressed("drop_box") or (event is InputEventKey and event.pressed and event.keycode == KEY_G):
+	if event.is_action_pressed("drop_box"):
 		if not held_box_product.is_empty():
 			set_held_box("", 0, 0)
 		elif holding_coffee:
