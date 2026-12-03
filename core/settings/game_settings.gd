@@ -1,6 +1,11 @@
 class_name GameSettings
 
 const SETTINGS_PATH: String = "user://settings.cfg"
+const GAMEPAD_SYMBOLS_FONT: FontFile = preload("res://assets/fonts/gamepad_symbols.ttf")
+const PROJECT_FONTS: Array[FontFile] = [
+	preload("res://assets/fonts/Cinzel-Regular.ttf"),
+	preload("res://assets/fonts/CrimsonText-Regular.ttf"),
+]
 
 const RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(1920, 1080),
@@ -215,6 +220,7 @@ static func ensure_initialized() -> void:
 	if _is_initialized:
 		return
 	_is_initialized = true
+	_install_symbol_font_fallbacks()
 	var pads: Array[int] = Input.get_connected_joypads()
 	is_using_gamepad = not pads.is_empty()
 	if not pads.is_empty():
@@ -225,6 +231,29 @@ static func ensure_initialized() -> void:
 	_ensure_custom_actions()
 	load_settings()
 	apply_all()
+
+
+static func _install_symbol_font_fallbacks() -> void:
+	if GAMEPAD_SYMBOLS_FONT == null:
+		return
+	_attach_symbol_fallback(ThemeDB.fallback_font)
+	for project_font: FontFile in PROJECT_FONTS:
+		_attach_symbol_fallback(project_font)
+
+
+static func _attach_symbol_fallback(target_font: Font) -> void:
+	if target_font is FontFile:
+		var font_file: FontFile = target_font as FontFile
+		var fallbacks: Array[Font] = font_file.fallbacks.duplicate()
+		if not fallbacks.has(GAMEPAD_SYMBOLS_FONT):
+			fallbacks.insert(0, GAMEPAD_SYMBOLS_FONT)
+			font_file.fallbacks = fallbacks
+	elif target_font is FontVariation:
+		var font_var: FontVariation = target_font as FontVariation
+		var fallbacks: Array[Font] = font_var.fallbacks.duplicate()
+		if not fallbacks.has(GAMEPAD_SYMBOLS_FONT):
+			fallbacks.insert(0, GAMEPAD_SYMBOLS_FONT)
+			font_var.fallbacks = fallbacks
 
 
 static func _on_joy_connection_changed(device: int, connected: bool) -> void:

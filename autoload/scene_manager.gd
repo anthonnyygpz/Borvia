@@ -61,6 +61,7 @@ var _error_timer: SceneTreeTimer
 
 
 func _ready() -> void:
+	GameSettings.ensure_initialized()
 	layer = TRANSITION_LAYER
 	_setup_overlay()
 	_setup_animation()
