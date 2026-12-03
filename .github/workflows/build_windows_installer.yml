@@ -1,0 +1,192 @@
+name: Build Windows Installer
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.7.2"
+  GODOT_RELEASE_TYPE: "stable"
+  EXPORT_PRESET: "Borvia"
+  APP_NAME: "Borvia"
+
+jobs:
+  build_windows_installer:
+    name: Export Godot & Build Windows Installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve Godot tool paths
+        id: paths
+        run: |
+          $godotDir = Join-Path $env:RUNNER_TEMP "godot-${env:GODOT_VERSION}-${env:GODOT_RELEASE_TYPE}"
+          $templatesDir = Join-Path $env:APPDATA "Godot\export_templates\${env:GODOT_VERSION}.${env:GODOT_RELEASE_TYPE}"
+          $godotExe = Join-Path $godotDir "Godot_v${env:GODOT_VERSION}-${env:GODOT_RELEASE_TYPE}_win64_console.exe"
+          $appVersion = "0.1.${env:GITHUB_RUN_NUMBER}"
+          "godot_dir=$godotDir" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "templates_dir=$templatesDir" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "godot_exe=$godotExe" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "app_version=$appVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Cache Godot editor and export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ steps.paths.outputs.godot_dir }}
+            ${{ steps.paths.outputs.templates_dir }}
+          key: godot-win64-${{ env.GODOT_VERSION }}-${{ env.GODOT_RELEASE_TYPE }}
+
+      - name: Download Godot editor and export templates
+        run: |
+          $godotDir = "${{ steps.paths.outputs.godot_dir }}"
+          $templatesDir = "${{ steps.paths.outputs.templates_dir }}"
+          $godotExe = "${{ steps.paths.outputs.godot_exe }}"
+          $baseUrl = "https://github.com/godotengine/godot-builds/releases/download/${env:GODOT_VERSION}-${env:GODOT_RELEASE_TYPE}"
+
+          if (-not (Test-Path $godotExe)) {
+            Write-Host "Downloading Godot ${env:GODOT_VERSION}-${env:GODOT_RELEASE_TYPE}..."
+            New-Item -ItemType Directory -Force -Path $godotDir | Out-Null
+            $editorZip = Join-Path $env:RUNNER_TEMP "godot_editor.zip"
+            curl.exe -fsSL --retry 3 --retry-delay 5 -o $editorZip "$baseUrl/Godot_v${env:GODOT_VERSION}-${env:GODOT_RELEASE_TYPE}_win64.exe.zip"
+            if ($LASTEXITCODE -ne 0) { throw "Failed to download Godot editor" }
+            tar.exe -xf $editorZip -C $godotDir
+            if ($LASTEXITCODE -ne 0) { throw "Failed to extract Godot editor" }
+            Remove-Item -Force $editorZip
+          }
+
+          $releaseTemplate = Join-Path $templatesDir "windows_release_x86_64.exe"
+          if (-not (Test-Path $releaseTemplate)) {
+            Write-Host "Downloading Godot export templates..."
+            New-Item -ItemType Directory -Force -Path $templatesDir | Out-Null
+            $tpzFile = Join-Path $env:RUNNER_TEMP "export_templates.zip"
+            $extractDir = Join-Path $env:RUNNER_TEMP "export_templates_extract"
+            if (Test-Path $extractDir) { Remove-Item -Recurse -Force $extractDir }
+            New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
+
+            curl.exe -fsSL --retry 3 --retry-delay 5 -o $tpzFile "$baseUrl/Godot_v${env:GODOT_VERSION}-${env:GODOT_RELEASE_TYPE}_export_templates.tpz"
+            if ($LASTEXITCODE -ne 0) { throw "Failed to download Godot export templates" }
+            tar.exe -xf $tpzFile -C $extractDir
+            if ($LASTEXITCODE -ne 0) { throw "Failed to extract Godot export templates" }
+
+            Copy-Item -Path (Join-Path $extractDir "templates\*") -Destination $templatesDir -Recurse -Force
+            Remove-Item -Force $tpzFile
+            Remove-Item -Recurse -Force $extractDir
+          }
+
+          if (-not (Test-Path $godotExe)) { throw "Godot executable not found at $godotExe" }
+          if (-not (Test-Path $releaseTemplate)) { throw "Windows release template not found at $releaseTemplate" }
+
+      - name: Import Godot project assets
+        run: |
+          $godotExe = "${{ steps.paths.outputs.godot_exe }}"
+          & $godotExe --headless --import --path "$PWD"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Godot asset import failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Export Windows release build
+        run: |
+          $godotExe = "${{ steps.paths.outputs.godot_exe }}"
+          $exportDir = Join-Path $PWD "build\windows"
+          $exportExe = Join-Path $exportDir "$env:APP_NAME.exe"
+          New-Item -ItemType Directory -Force -Path $exportDir | Out-Null
+
+          & $godotExe --headless --verbose --path "$PWD" --export-release "$env:EXPORT_PRESET" "$exportExe"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Godot export failed with exit code $LASTEXITCODE"
+          }
+          if (-not (Test-Path $exportExe)) {
+            throw "Expected exported executable not found at $exportExe"
+          }
+
+          Write-Host "Exported files:"
+          Get-ChildItem -Path $exportDir -Recurse | Format-Table Name, Length -AutoSize
+
+      - name: Build Windows installer with Inno Setup
+        id: installer
+        run: |
+          $isccCmd = Get-Command iscc.exe -ErrorAction SilentlyContinue
+          if ($isccCmd) {
+            $iscc = $isccCmd.Source
+          } elseif (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") {
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          } elseif (Test-Path "C:\Program Files\Inno Setup 6\ISCC.exe") {
+            $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe"
+          } else {
+            choco install innosetup -y --no-progress
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+
+          $sourceDir = Join-Path $PWD "build\windows"
+          $outputDir = Join-Path $PWD "build\installer"
+          $appVersion = "${{ steps.paths.outputs.app_version }}"
+          New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
+
+          & $iscc `
+            "/DMyAppVersion=$appVersion" `
+            "/DSourceDir=$sourceDir" `
+            "/DOutputDir=$outputDir" `
+            "/DOutputBaseFilename=$env:APP_NAME-Setup" `
+            ".github\installer\borvia_installer.iss"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup compilation failed with exit code $LASTEXITCODE"
+          }
+
+          $installerPath = Join-Path $outputDir "$env:APP_NAME-Setup.exe"
+          if (-not (Test-Path $installerPath)) {
+            throw "Installer was not generated at $installerPath"
+          }
+
+          $hash = (Get-FileHash -Path $installerPath -Algorithm SHA256).Hash
+          $sizeMb = [math]::Round((Get-Item $installerPath).Length / 1MB, 2)
+          Write-Host "Generated installer: $installerPath ($sizeMb MB)"
+          Write-Host "SHA256: $hash"
+
+          "installer_path=$installerPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "sha256=$hash" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "size_mb=$sizeMb" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Upload installer workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-Windows-Installer-${{ github.run_number }}
+          path: ${{ steps.installer.outputs.installer_path }}
+          retention-days: 30
+
+      - name: Update rolling latest tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f latest
+          git push -f origin latest
+
+      - name: Publish installer to GitHub Release (latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: ${{ env.APP_NAME }} (Latest Build)
+          make_latest: true
+          prerelease: false
+          files: ${{ steps.installer.outputs.installer_path }}
+          body: |
+            Instalador automático de **${{ env.APP_NAME }}** para Windows (x64).
+
+            - **Versión de build:** `v${{ steps.paths.outputs.app_version }}` (Run #${{ github.run_number }})
+            - **Commit:** `${{ github.sha }}`
+            - **Tamaño:** `${{ steps.installer.outputs.size_mb }} MB`
+            - **SHA-256:** `${{ steps.installer.outputs.sha256 }}`
