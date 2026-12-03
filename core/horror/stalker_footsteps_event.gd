@@ -54,7 +54,7 @@ func _physics_process(delta: float) -> void:
 		if open_sign != null and not open_sign.is_open:
 			return
 		if is_moving:
-			_cooldown_timer -= delta
+			_cooldown_timer -= delta * SanityPacing.get_cooldown_speed(get_tree())
 			if _cooldown_timer <= 0.0:
 				start_event(player, false)
 		return
@@ -94,6 +94,7 @@ func _physics_process(delta: float) -> void:
 		if _stalker_distance <= catch_distance:
 			_update_stalker_position(player, forward)
 			_play_step(is_running, true)
+			SanityPacing.change_sanity(get_tree(), -6.0)
 			stop_event()
 			return
 

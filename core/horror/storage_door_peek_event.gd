@@ -26,9 +26,12 @@ const LOOK_DOT_THRESHOLD: float = 0.74
 const MAX_SIGHT_DISTANCE: float = 11.0
 const PROXIMITY_SCARE_DISTANCE: float = 2.35
 const MAX_ACTIVE_DURATION: float = 75.0
+const CLIMAX_MAX_ACTIVE_DURATION: float = 180.0
+const REOPEN_DELAY_AFTER_CLOSE: float = 0.75
 
 @export var shadow_watcher: ShadowEntity
 @export var storage_door: InteriorDoor
+@export var power_lever: PowerLever
 @export var architecture_root: Node3D
 @export var storage_door_slam_event: StorageDoorSlamEvent
 @export var scare_sound: AudioStream
@@ -42,6 +45,9 @@ var _active_timer: float = 0.0
 var _spotted: bool = false
 var _rolled_this_visit: bool = false
 var _cached_player: CharacterBody3D = null
+var _climax_5am_armed: bool = false
+var _climax_5am_active: bool = false
+var _reopen_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -54,6 +60,10 @@ func _ready() -> void:
 
 	if shadow_watcher and not shadow_watcher.doorway_peek_finished.is_connected(_on_doorway_peek_finished):
 		shadow_watcher.doorway_peek_finished.connect(_on_doorway_peek_finished)
+	if storage_door and not storage_door.door_closed.is_connected(_on_storage_door_closed):
+		storage_door.door_closed.connect(_on_storage_door_closed)
+	if power_lever and not power_lever.power_restored.is_connected(_on_power_restored):
+		power_lever.power_restored.connect(_on_power_restored)
 
 
 func _exit_tree() -> void:
@@ -63,7 +73,9 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	if _cooldown_timer > 0.0:
-		_cooldown_timer = maxf(0.0, _cooldown_timer - delta)
+		_cooldown_timer = maxf(0.0, _cooldown_timer - delta * SanityPacing.get_cooldown_speed(get_tree()))
+
+	_process_forced_door_reopen(delta)
 
 	var player: CharacterBody3D = _get_player()
 	if player == null:
@@ -74,6 +86,11 @@ func _process(delta: float) -> void:
 		return
 
 	var local_pos: Vector3 = _to_arch_local(player.global_position)
+	if _climax_5am_armed:
+		if power_lever != null and power_lever.is_power_on and _is_deep_in_storage(local_pos):
+			_trigger_climax_5am_peek()
+		return
+
 	if local_pos.x > STORE_RESET_X:
 		_rolled_this_visit = false
 		return
@@ -84,6 +101,58 @@ func _process(delta: float) -> void:
 	if _is_deep_in_storage(local_pos):
 		_rolled_this_visit = true
 		_try_trigger_visit_peek()
+
+
+func arm_climax_5am() -> void:
+	if _active:
+		stop_event()
+	if storage_door_slam_event:
+		storage_door_slam_event.suppress_for_climax()
+	_climax_5am_armed = true
+	_climax_5am_active = false
+	_reopen_timer = 0.0
+	_cooldown_timer = 0.0
+
+
+func disarm_climax_5am() -> void:
+	_climax_5am_armed = false
+	_climax_5am_active = false
+	_reopen_timer = 0.0
+	stop_event()
+
+
+func _should_keep_door_open() -> bool:
+	return _climax_5am_armed or _climax_5am_active
+
+
+func _on_storage_door_closed() -> void:
+	if _should_keep_door_open():
+		_reopen_timer = REOPEN_DELAY_AFTER_CLOSE
+
+
+func _on_power_restored(_player: Node3D) -> void:
+	if _climax_5am_armed:
+		_trigger_climax_5am_peek()
+
+
+func _process_forced_door_reopen(delta: float) -> void:
+	if _reopen_timer <= 0.0:
+		return
+	_reopen_timer = maxf(0.0, _reopen_timer - delta)
+	if _reopen_timer <= 0.0 and _should_keep_door_open() and storage_door and not storage_door.is_open:
+		storage_door.open_for_peek(true)
+
+
+func _trigger_climax_5am_peek() -> void:
+	_climax_5am_armed = false
+	_climax_5am_active = true
+	_reopen_timer = 0.0
+	if storage_door and not storage_door.is_open:
+		storage_door.open_for_peek(true)
+	if trigger_now(true):
+		_active_timer = CLIMAX_MAX_ACTIVE_DURATION
+	else:
+		_climax_5am_active = false
 
 
 func trigger_now(bypass_restrictions: bool = true) -> bool:
@@ -127,6 +196,8 @@ func trigger_now(bypass_restrictions: bool = true) -> bool:
 func stop_event() -> void:
 	if not _active:
 		return
+	_climax_5am_active = false
+	_reopen_timer = 0.0
 	if shadow_watcher and shadow_watcher.is_doorway_peeking():
 		shadow_watcher.cancel_doorway_peek()
 	else:
@@ -144,7 +215,8 @@ func _try_trigger_visit_peek() -> void:
 		return
 	if shadow_watcher.current_state != ShadowEntity.State.MOUNTAIN_WATCH:
 		return
-	if randf() > trigger_chance:
+	var effective_chance: float = SanityPacing.get_escalated_chance(get_tree(), trigger_chance, 0.85)
+	if randf() > effective_chance:
 		return
 	trigger_now(false)
 
@@ -153,6 +225,8 @@ func _process_active_peek(delta: float, player: CharacterBody3D) -> void:
 	if shadow_watcher == null or not shadow_watcher.is_doorway_peeking():
 		_active = false
 		_spotted = false
+		_climax_5am_active = false
+		_reopen_timer = 0.0
 		HorrorEventLock.release(EVENT_LOCK_ID)
 		return
 
@@ -172,6 +246,7 @@ func _process_active_peek(delta: float, player: CharacterBody3D) -> void:
 func _trigger_scare_and_retract() -> void:
 	_spotted = true
 	_cooldown_timer = min_cooldown_seconds
+	SanityPacing.change_sanity(get_tree(), -8.0)
 	if _audio_scare and _audio_scare.stream:
 		_audio_scare.pitch_scale = randf_range(0.92, 1.04)
 		_audio_scare.play()
@@ -218,6 +293,8 @@ func _has_clear_line_of_sight(from_pos: Vector3, to_pos: Vector3, player: Charac
 func _on_doorway_peek_finished(_was_seen: bool) -> void:
 	_active = false
 	_spotted = false
+	_climax_5am_active = false
+	_reopen_timer = 0.0
 	HorrorEventLock.release(EVENT_LOCK_ID)
 
 

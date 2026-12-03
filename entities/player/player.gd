@@ -48,6 +48,7 @@ const STAMINA_REGEN_WALK_PER_SEC: float = 20.0
 const STAMINA_REGEN_IDLE_PER_SEC: float = 28.0
 const STAMINA_EXHAUSTED_RECOVERY: float = 25.0
 const STAMINA_COFFEE_RESTORE: float = 25.0
+const SANITY_COFFEE_RESTORE: float = 2.5
 const SPRINT_FOV_BOOST: float = 3.8
 
 @export_group("Audio Foley")
@@ -361,6 +362,7 @@ func _take_coffee_sip() -> void:
 		_stamina = minf(STAMINA_MAX, _stamina + STAMINA_COFFEE_RESTORE)
 		if _stamina >= STAMINA_EXHAUSTED_RECOVERY:
 			_is_exhausted = false
+		SanityPacing.change_sanity(get_tree(), SANITY_COFFEE_RESTORE)
 		_update_held_box_ui()
 	)
 	if coffee_sips <= 1:

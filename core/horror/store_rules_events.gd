@@ -4,8 +4,8 @@ extends Node
 signal rule_violated(rule_id: String, penalty: float)
 signal rule_survived(rule_id: String, relief_sanity: float)
 
-const MIN_EVENT_COOLDOWN: float = 55.0
-const MAX_EVENT_COOLDOWN: float = 100.0
+const MIN_EVENT_COOLDOWN: float = 45.0
+const MAX_EVENT_COOLDOWN: float = 85.0
 const FAKE_CALL_DURATION: float = 10.0
 const FAKE_CALL_RING_INTERVAL: float = 1.45
 
@@ -170,13 +170,13 @@ func _process(delta: float) -> void:
 		if _fake_call_timer <= 0.0:
 			_stop_fake_call()
 			if not _active_local_rule_violated:
-				rule_survived.emit("rule_fake_manager_call", 5.0)
+				rule_survived.emit("rule_fake_manager_call", 2.0)
 			_active_local_rule_id = ""
 			_active_local_rule_violated = false
 
 	if not _active_local_rule_id.is_empty() and not _has_active_local_rule():
 		if not _active_local_rule_violated:
-			rule_survived.emit(_active_local_rule_id, 4.0)
+			rule_survived.emit(_active_local_rule_id, 2.0)
 		_active_local_rule_id = ""
 		_active_local_rule_violated = false
 
@@ -191,7 +191,7 @@ func _process(delta: float) -> void:
 	if _cached_open_sign == null or not _cached_open_sign.is_open:
 		return
 
-	_cooldown_timer -= delta
+	_cooldown_timer -= delta * SanityPacing.get_cooldown_speed(get_tree())
 	if _cooldown_timer <= 0.0:
 		_cooldown_timer = _rng.randf_range(MIN_EVENT_COOLDOWN, MAX_EVENT_COOLDOWN)
 		if HorrorEventLock.try_acquire("store_rule"):
@@ -310,6 +310,4 @@ func _apply_rule_penalty(rule_id: String, amount: float, reason: String) -> void
 	if _audio_fail and _audio_fail.stream:
 		_audio_fail.play()
 	rule_violated.emit(rule_id, amount)
-	var pm: ParanormalManager = get_tree().get_first_node_in_group("paranormal_manager") as ParanormalManager
-	if pm:
-		pm.reduce_sanity(amount, reason, true)
+	SanityPacing.change_sanity(get_tree(), -amount, reason, true)

@@ -53,9 +53,11 @@ func _build_buttons() -> void:
 	for child: Node in buttons_box.get_children():
 		child.queue_free()
 
+	_add_action_button("▶ Clímax 5:00 AM (Apagón + Shadow en almacén)", _trigger_5am_climax)
 	_add_action_button("▶ Final 6:00 AM (Gerente en puerta)", _trigger_shift_ending)
 	_add_action_button("Asomarse en puerta del almacén (ShadowEntity)", _trigger_storage_door_peek)
 	_add_action_button("Cordura: Bajar -25% (Probar efecto)", _debug_drain_sanity)
+	_add_action_button("Cordura: Bajar a 0% (Probar ataque)", _debug_zero_sanity)
 	_add_action_button("Cordura: Restaurar 100%", _debug_restore_sanity)
 	_add_action_button("Regla #1: Agua en baño (Normal)", _trigger_bathroom_water_normal)
 	_add_action_button("Regla #1: Agua en baño (Trampa luz)", _trigger_bathroom_water_trap)
@@ -89,6 +91,16 @@ func _set_status(msg: String) -> void:
 		label_status.text = msg
 
 
+func _trigger_5am_climax() -> void:
+	var director: ShiftDirector = _find_node_of_type("ShiftDirector") as ShiftDirector
+	if director == null:
+		_set_status("No se encontró ShiftDirector en la escena.")
+		return
+	director.debug_trigger_5am_climax()
+	_set_status("5:00 AM activo: ve al almacén a prender la luz (la puerta quedará abierta y se asomará ShadowEntity).")
+	_set_open(false)
+
+
 func _trigger_shift_ending() -> void:
 	var director: ShiftDirector = _find_node_of_type("ShiftDirector") as ShiftDirector
 	if director == null:
@@ -118,12 +130,18 @@ func _debug_drain_sanity() -> void:
 	if hud == null:
 		_set_status("No se encontró HorrorHUD en la escena.")
 		return
-	var next_sanity: float = maxf(hud.get_current_sanity() - 25.0, 10.0)
-	var pm: ParanormalManager = get_tree().get_first_node_in_group("paranormal_manager") as ParanormalManager
-	if pm:
-		pm.sanity = next_sanity
-	hud.update_sanity(next_sanity)
+	var next_sanity: float = SanityPacing.change_sanity(get_tree(), -25.0)
 	_set_status("Cordura ajustada a %d%%." % int(round(next_sanity)))
+	_set_open(false)
+
+
+func _debug_zero_sanity() -> void:
+	var hud: HorrorHUD = get_tree().get_first_node_in_group("horror_hud") as HorrorHUD
+	if hud == null:
+		_set_status("No se encontró HorrorHUD en la escena.")
+		return
+	SanityPacing.change_sanity(get_tree(), -hud.get_current_sanity())
+	_set_status("Cordura en 0%: activando ataque del Ente Oscuro.")
 	_set_open(false)
 
 

@@ -82,12 +82,14 @@ func slam_shut() -> void:
 	door_closed.emit()
 
 
-func open_for_peek() -> void:
+func open_for_peek(play_creak: bool = false) -> void:
 	if is_open or is_locked:
 		return
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	is_open = true
+	if play_creak:
+		_play_sound(open_sound, 0.58)
 	var target_yaw: float = deg_to_rad(open_angle_degrees)
 	_tween = create_tween()
 	_tween.set_ease(Tween.EASE_IN_OUT)

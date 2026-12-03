@@ -44,6 +44,11 @@ func is_pending_slam() -> bool:
 	return not _triggered
 
 
+func suppress_for_climax() -> void:
+	_armed = false
+	_triggered = true
+
+
 func _process(_delta: float) -> void:
 	if not _armed or _triggered:
 		return

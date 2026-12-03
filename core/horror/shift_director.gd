@@ -54,6 +54,7 @@ const DAWN_EPILOGUE_LINES: Array[Dictionary] = [
 @export var power_lever: PowerLever
 @export var buyer: Node
 @export var store_rules_events: StoreRulesEvents
+@export var storage_door_peek_event: StorageDoorPeekEvent
 @export var shadow_watcher: ShadowEntity
 @export var manager_character: Node3D
 @export var sky_3d: Node
@@ -82,10 +83,15 @@ var _ending_scare_played: bool = false
 var _ending_leap_elapsed: float = 0.0
 var _ending_leap_origin: Vector3 = Vector3.ZERO
 var _ending_cut_done: bool = false
+var _sanity_attack_active: bool = false
 var _audio_sting: AudioStreamPlayer = null
+var _rng := RandomNumberGenerator.new()
+var _micro_event_timer: float = 28.0
+var _cached_open_sign: OpenSign = null
 
 
 func _ready() -> void:
+	_rng.randomize()
 	if buyer and buyer.has_signal("order_completed"):
 		if not buyer.is_connected("order_completed", _on_customer_served):
 			buyer.connect("order_completed", _on_customer_served)
@@ -128,6 +134,8 @@ func _process(delta: float) -> void:
 	_sync_clock_displays(false)
 	_update_act_progression()
 	_update_shadow_watcher_progression()
+	_process_sanity_dynamics(delta)
+	_process_low_sanity_micro_events(delta)
 
 	if shift_minutes >= CLIMAX_BLACKOUT_MINUTE and not _blackout_triggered:
 		_trigger_climax_blackout()
@@ -202,12 +210,29 @@ func _is_player_looking_at_front_door() -> bool:
 
 func _trigger_climax_blackout() -> void:
 	_blackout_triggered = true
+	if storage_door_peek_event:
+		storage_door_peek_event.arm_climax_5am()
 	if power_lever and power_lever.is_power_on:
 		power_lever.trip_power()
 	if horror_hud:
 		horror_hud.show_warning("5:00 AM — ¡APAGÓN! Restaura la luz en el almacén y resiste hasta las 6:00 AM.", 6.0)
 	if phone_dialogue:
 		phone_dialogue.play_monologue(BLACKOUT_CLIMAX_LINES, blackout_voice_lines)
+
+
+func debug_trigger_5am_climax() -> void:
+	shift_minutes = CLIMAX_BLACKOUT_MINUTE
+	_blackout_triggered = false
+	_shift_finished = false
+	_epilogue_started = false
+	_shadow_stage = 3
+	if shadow_watcher and not shadow_watcher.is_doorway_peeking():
+		shadow_watcher.visible = false
+	if phone_dialogue:
+		phone_dialogue.force_close(true)
+	_sync_clock_displays(true)
+	_update_act_progression()
+	_trigger_climax_blackout()
 
 
 func debug_trigger_ending() -> void:
@@ -230,6 +255,8 @@ func debug_trigger_ending() -> void:
 func _trigger_shift_complete() -> void:
 	_epilogue_started = true
 	_shift_finished = true
+	if storage_door_peek_event:
+		storage_door_peek_event.disarm_climax_5am()
 	if shadow_watcher:
 		shadow_watcher.cancel_doorway_peek()
 		shadow_watcher.global_position = ENDING_SHADOW_START
@@ -398,6 +425,111 @@ func _on_rule_violated(_rule_id: String, _penalty: float) -> void:
 
 func _on_rule_survived(_rule_id: String, relief_sanity: float) -> void:
 	rules_survived += 1
+	var capped_relief: float = minf(relief_sanity, 2.0)
+	SanityPacing.change_sanity(get_tree(), capped_relief)
 	if horror_hud:
-		horror_hud.update_sanity(horror_hud.get_current_sanity() + relief_sanity)
-		horror_hud.show_warning("Regla respetada — lograste mantener la calma (+%d%% cordura)." % int(round(relief_sanity)), 3.2)
+		horror_hud.show_warning("Regla respetada — lograste mantener la calma (+%d%% cordura)." % int(round(capped_relief)), false, 3.2)
+
+
+func _process_sanity_dynamics(delta: float) -> void:
+	if horror_hud == null or horror_hud.is_game_over:
+		return
+	var tree: SceneTree = get_tree()
+	if tree.get_first_node_in_group("paranormal_manager") != null:
+		return
+
+	if _cached_open_sign == null or not is_instance_valid(_cached_open_sign):
+		_cached_open_sign = tree.get_first_node_in_group("open_sign") as OpenSign
+	var shift_started: bool = _blackout_triggered or (_cached_open_sign != null and _cached_open_sign.is_open)
+
+	var in_darkness: bool = shift_started and power_lever != null and not power_lever.is_power_on
+	if in_darkness:
+		SanityPacing.change_sanity(tree, -SanityPacing.DARKNESS_DRAIN_PER_SEC * delta)
+	elif not HorrorEventLock.is_busy() and SanityPacing.can_passively_recover(tree):
+		SanityPacing.change_sanity(tree, SanityPacing.PASSIVE_REGEN_PER_SEC * delta)
+
+	if horror_hud.get_current_sanity() <= 0.0 and not _sanity_attack_active and not horror_hud.is_game_over:
+		_trigger_sanity_collapse_attack()
+
+
+func _trigger_sanity_collapse_attack() -> void:
+	if _sanity_attack_active:
+		return
+	_sanity_attack_active = true
+	_shift_finished = true
+	if storage_door_peek_event:
+		storage_door_peek_event.disarm_climax_5am()
+	if phone_dialogue:
+		phone_dialogue.force_close(false, true)
+	_trigger_ambient_light_flicker()
+
+	if shadow_watcher and player is CharacterBody3D:
+		if not shadow_watcher.player_killed.is_connected(_on_sanity_attack_killed):
+			shadow_watcher.player_killed.connect(_on_sanity_attack_killed, CONNECT_ONE_SHOT)
+		shadow_watcher.trigger_jumpscare(player as CharacterBody3D)
+	else:
+		_on_sanity_attack_killed()
+
+
+func _on_sanity_attack_killed() -> void:
+	if _audio_sting and _audio_sting.stream:
+		_audio_sting.play()
+	if horror_hud and not horror_hud.is_game_over:
+		horror_hud.show_game_over("Tu cordura llegó a cero... el Ente Oscuro te alcanzó.")
+
+
+func _process_low_sanity_micro_events(delta: float) -> void:
+	var tree: SceneTree = get_tree()
+	var current_sanity: float = SanityPacing.get_current_sanity(tree)
+	if current_sanity >= 60.0:
+		return
+
+	_micro_event_timer -= delta * SanityPacing.get_cooldown_speed(tree)
+	if _micro_event_timer > 0.0:
+		return
+
+	_micro_event_timer = _rng.randf_range(26.0, 44.0)
+	if _rng.randf() < 0.62:
+		_trigger_ambient_light_flicker()
+	else:
+		_trigger_ambient_fridge_pop()
+
+
+func _trigger_ambient_light_flicker() -> void:
+	var root: Node = get_tree().current_scene
+	if root == null:
+		return
+	var panels: Array[LightPanel] = []
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is LightPanel:
+			panels.append(node as LightPanel)
+		for child: Node in node.get_children():
+			stack.append(child)
+	if panels.is_empty():
+		return
+	panels.shuffle()
+	var count: int = mini(_rng.randi_range(2, 4), panels.size())
+	for i: int in count:
+		panels[i]._start_flicker_burst()
+
+
+func _trigger_ambient_fridge_pop() -> void:
+	var root: Node = get_tree().current_scene
+	if root == null:
+		return
+	var closed_fridges: Array[Fridge] = []
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is Fridge and not (node as Fridge).is_door_open():
+			closed_fridges.append(node as Fridge)
+		for child: Node in node.get_children():
+			stack.append(child)
+	if closed_fridges.is_empty():
+		return
+	var chosen: Fridge = closed_fridges[_rng.randi_range(0, closed_fridges.size() - 1)]
+	var inter: Interactable = chosen.get_node_or_null("Interactable") as Interactable
+	if inter:
+		inter.force_interact(null)

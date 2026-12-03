@@ -440,12 +440,12 @@ func _schedule_next_anomaly() -> void:
 
 func get_anomaly_interval_for_sanity(current_sanity: float) -> float:
 	if current_sanity >= 75.0:
-		return randf_range(22.0, 32.0)
+		return randf_range(20.0, 30.0)
 	if current_sanity >= 50.0:
-		return randf_range(13.0, 20.0)
+		return randf_range(11.0, 17.0)
 	if current_sanity >= 25.0:
-		return randf_range(6.5, 11.5)
-	return randf_range(3.5, 6.5)
+		return randf_range(5.5, 9.5)
+	return randf_range(3.0, 5.5)
 
 
 func trigger_random_anomaly(forced_index: int = -1) -> String:
@@ -606,9 +606,9 @@ func _process_passive_sanity(delta: float) -> void:
 		is_blackout_now = bool(level_node.get("is_blackout"))
 
 	if is_blackout_now:
-		reduce_sanity(0.65 * delta, "", false)
-	elif sanity > CRITICAL_SANITY_THRESHOLD and sanity < 100.0:
-		sanity = minf(100.0, sanity + 0.3 * delta)
+		reduce_sanity(SanityPacing.DARKNESS_DRAIN_PER_SEC * delta, "", false)
+	elif SanityPacing.can_passively_recover(get_tree()):
+		sanity = minf(100.0, sanity + SanityPacing.PASSIVE_REGEN_PER_SEC * delta)
 		if horror_hud:
 			horror_hud.update_sanity(sanity)
 

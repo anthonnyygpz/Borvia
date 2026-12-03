@@ -108,7 +108,8 @@ func start_event(force_trap: int = -1) -> void:
 	elif not HorrorEventLock.try_acquire("bathroom_water"):
 		return
 	_is_active = true
-	_is_trap = (force_trap == 1) if force_trap >= 0 else (_rng.randf() < trap_chance)
+	var effective_trap_chance: float = SanityPacing.get_escalated_chance(get_tree(), trap_chance, 0.80)
+	_is_trap = (force_trap == 1) if force_trap >= 0 else (_rng.randf() < effective_trap_chance)
 	_lights_cut = false
 	_player_entered_hallway = false
 	_trap_elapsed = 0.0
@@ -155,7 +156,7 @@ func _process(delta: float) -> void:
 			return
 		var open_sign: OpenSign = get_tree().get_first_node_in_group("open_sign") as OpenSign
 		if open_sign == null or open_sign.is_open:
-			_cooldown_timer -= delta
+			_cooldown_timer -= delta * SanityPacing.get_cooldown_speed(get_tree())
 			if _cooldown_timer <= 0.0:
 				start_event()
 		return
@@ -211,11 +212,13 @@ func _on_sink_toggled(is_running: bool) -> void:
 
 
 func _apply_sanity_drain(amount: float) -> void:
-	sanity = maxf(0.0, sanity - amount)
+	sanity = SanityPacing.change_sanity(
+		get_tree(),
+		-amount,
+		"Regla #1: Sal del pasillo del baño cuando se apague la luz." if amount >= RULE_VIOLATION_PENALTY else "",
+		false
+	)
 	sanity_drained.emit(sanity)
-	var pm: ParanormalManager = get_tree().get_first_node_in_group("paranormal_manager") as ParanormalManager
-	if pm:
-		pm.reduce_sanity(amount, "Regla #1: Sal del pasillo del baño cuando se apague la luz.", false)
 
 
 func _play_weird_hallway_sound(player: Node3D) -> void:
