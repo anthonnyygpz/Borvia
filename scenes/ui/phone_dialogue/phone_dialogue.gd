@@ -140,9 +140,12 @@ var _store_opened_commented: bool = false
 var _dialogue_queue: Array[Dictionary] = []
 var _dialogue_fade_tween: Tween = null
 var _objective_fade_tween: Tween = null
+var _locked_closed: bool = false
 
 
-func force_close(keep_layer_visible: bool = false) -> void:
+func force_close(keep_layer_visible: bool = false, lock_permanently: bool = false) -> void:
+	if lock_permanently:
+		_locked_closed = true
 	var was_call: bool = _is_playing and _is_phone_call
 	_is_playing = false
 	_is_phone_call = false
@@ -166,10 +169,11 @@ func force_close(keep_layer_visible: bool = false) -> void:
 	if objective_panel:
 		objective_panel.visible = false
 		objective_panel.modulate.a = 0.0
-	visible = keep_layer_visible
+	visible = keep_layer_visible and not _locked_closed
 
 
 func _ready() -> void:
+	add_to_group("phone_dialogue")
 	dialogue_panel.visible = false
 	dialogue_panel.modulate.a = 0.0
 	objective_panel.visible = false
@@ -205,6 +209,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _locked_closed:
+		return
 	if _waiting_to_start:
 		if SceneManager.is_input_locked:
 			return
@@ -267,7 +273,7 @@ func _player_has_interactable() -> bool:
 
 
 func start_dialogue() -> void:
-	if _is_playing or INTRO_LINES.is_empty():
+	if _locked_closed or _is_playing or INTRO_LINES.is_empty():
 		return
 	if not POST_INTRO_LINES.is_empty():
 		_dialogue_queue.append({
@@ -287,7 +293,7 @@ func play_monologue(
 	caller_title: String = "GERENTE",
 	is_creepy: bool = false
 ) -> void:
-	if lines.is_empty():
+	if _locked_closed or lines.is_empty():
 		return
 	if _is_playing:
 		_dialogue_queue.append({

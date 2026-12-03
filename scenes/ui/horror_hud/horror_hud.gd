@@ -12,6 +12,9 @@ signal rules_closed
 @onready var label_clock: Label = $MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/LabelClock
 @onready var label_sanity: Label = $MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/HBoxSanity/LabelSanity
 @onready var progress_sanity: ProgressBar = $MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/HBoxSanity/ProgressBarSanity
+@onready var sanity_hud_container: MarginContainer = get_node_or_null("MarginContainerSanityHud")
+@onready var panel_sanity_hud: PanelContainer = get_node_or_null("MarginContainerSanityHud/PanelSanityHud")
+@onready var progress_sanity_hud: ProgressBar = get_node_or_null("MarginContainerSanityHud/PanelSanityHud/MarginSanityHud/ProgressBarSanityHud")
 @onready var label_store_status: Label = get_node_or_null("MarginContainerTop/HBoxTop/PanelClockSanity/MarginInternal/VBoxStatus/LabelStoreStatus")
 @onready var panel_warning: PanelContainer = $PanelWarning
 @onready var label_warning: Label = $PanelWarning/MarginWarning/LabelWarning
@@ -31,10 +34,14 @@ var is_rules_open: bool = false
 var is_game_over: bool = false
 var _pulse_phase: float = 0.0
 var _current_sanity: float = 100.0
+var _displayed_sanity: float = 100.0
 var _smoothed_stress: float = 0.0
 var _shock_impulse: float = 0.0
 var _sanity_material: ShaderMaterial = null
 var _fill_style: StyleBoxFlat = null
+var _hud_fill_style: StyleBoxFlat = null
+var _hud_panel_style: StyleBoxFlat = null
+var _kill_flash_rect: ColorRect = null
 var _ending_focus_button: Button = null
 
 
@@ -45,6 +52,16 @@ func _ready() -> void:
 		_sanity_material = color_rect_vignette.material as ShaderMaterial
 	if progress_sanity:
 		_fill_style = progress_sanity.get_theme_stylebox("fill") as StyleBoxFlat
+	if progress_sanity_hud:
+		var base_fill: StyleBox = progress_sanity_hud.get_theme_stylebox("fill")
+		if base_fill is StyleBoxFlat:
+			_hud_fill_style = (base_fill as StyleBoxFlat).duplicate() as StyleBoxFlat
+			progress_sanity_hud.add_theme_stylebox_override("fill", _hud_fill_style)
+	if panel_sanity_hud:
+		var base_panel: StyleBox = panel_sanity_hud.get_theme_stylebox("panel")
+		if base_panel is StyleBoxFlat:
+			_hud_panel_style = (base_panel as StyleBoxFlat).duplicate() as StyleBoxFlat
+			panel_sanity_hud.add_theme_stylebox_override("panel", _hud_panel_style)
 	_populate_rules()
 	if timer_warning:
 		timer_warning.timeout.connect(_on_timer_warning_timeout)
@@ -107,6 +124,7 @@ func _unhandled_input(_event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_update_sanity_effect(delta)
+	_update_sanity_hud_visuals(delta)
 
 
 func _on_timer_warning_timeout() -> void:
@@ -170,13 +188,39 @@ func update_sanity(sanity_value: float) -> void:
 	if label_sanity:
 		label_sanity.text = "CORDURA: %d%%" % int(round(_current_sanity))
 
+	var bar_color: Color = _get_sanity_color(_current_sanity)
 	if _fill_style:
-		if _current_sanity > 60.0:
-			_fill_style.bg_color = Color(0.22, 0.85, 0.52, 0.95)
-		elif _current_sanity > 30.0:
-			_fill_style.bg_color = Color(0.95, 0.68, 0.15, 0.95)
-		else:
-			_fill_style.bg_color = Color(0.92, 0.14, 0.14, 0.95)
+		_fill_style.bg_color = bar_color
+	if _hud_fill_style:
+		_hud_fill_style.bg_color = bar_color
+
+
+func _get_sanity_color(value: float) -> Color:
+	if value > 65.0:
+		return Color(0.42, 0.84, 0.62, 0.95)
+	if value > 35.0:
+		return Color(0.95, 0.70, 0.24, 0.95)
+	return Color(0.92, 0.20, 0.18, 0.98)
+
+
+func _update_sanity_hud_visuals(delta: float) -> void:
+	if sanity_hud_container == null:
+		return
+	sanity_hud_container.visible = not is_game_over
+	if is_game_over:
+		return
+
+	_displayed_sanity = lerpf(_displayed_sanity, _current_sanity, clampf(delta * 8.0, 0.0, 1.0))
+	if progress_sanity_hud:
+		progress_sanity_hud.value = _displayed_sanity
+
+	if _hud_panel_style:
+		var base_color: Color = _get_sanity_color(_current_sanity)
+		var border_alpha: float = 0.55
+		if _current_sanity <= 35.0:
+			var pulse: float = 0.5 + 0.5 * sin(_pulse_phase * 2.1)
+			border_alpha = lerpf(0.45, 0.98, pulse)
+		_hud_panel_style.border_color = Color(base_color.r, base_color.g, base_color.b, border_alpha)
 
 
 func show_warning(message: String, is_danger: bool = false, duration: float = 5.5) -> void:
@@ -229,9 +273,40 @@ func get_current_sanity() -> float:
 	return _current_sanity
 
 
+func prepare_for_kill_animation() -> void:
+	is_rules_open = false
+	if sanity_hud_container:
+		sanity_hud_container.visible = false
+	if panel_rules_modal:
+		panel_rules_modal.visible = false
+	if panel_warning:
+		panel_warning.visible = false
+
+
+func trigger_kill_impact_flash() -> void:
+	_shock_impulse = 1.0
+	if _kill_flash_rect == null:
+		_kill_flash_rect = ColorRect.new()
+		_kill_flash_rect.name = "KillImpactFlash"
+		_kill_flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_kill_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_kill_flash_rect)
+	_kill_flash_rect.color = Color(0.62, 0.02, 0.02, 0.72)
+	_kill_flash_rect.visible = true
+	var flash_tween: Tween = create_tween()
+	flash_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	flash_tween.tween_property(_kill_flash_rect, "color", Color(0.18, 0.0, 0.0, 0.35), 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	flash_tween.tween_property(_kill_flash_rect, "color", Color(0.0, 0.0, 0.0, 0.96), 0.56).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+
+
 func show_game_over(reason: String) -> void:
 	is_game_over = true
 	is_rules_open = false
+	get_tree().call_group("phone_dialogue", "force_close", false, true)
+	if _kill_flash_rect:
+		_kill_flash_rect.visible = false
+	if sanity_hud_container:
+		sanity_hud_container.visible = false
 	if panel_rules_modal:
 		panel_rules_modal.visible = false
 	if panel_warning:
@@ -242,7 +317,16 @@ func show_game_over(reason: String) -> void:
 	if label_death_reason:
 		label_death_reason.text = reason
 	if panel_game_over:
+		panel_game_over.modulate.a = 0.0
 		panel_game_over.visible = true
+		var fade_tween: Tween = create_tween()
+		fade_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		fade_tween.tween_property(panel_game_over, "modulate:a", 1.0, 0.25).set_trans(Tween.TRANS_SINE)
+	if button_retry and button_main_menu:
+		button_retry.focus_neighbor_right = button_main_menu.get_path()
+		button_main_menu.focus_neighbor_left = button_retry.get_path()
+	_ending_focus_button = button_retry
+	get_tree().paused = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	if button_retry and button_retry.is_inside_tree():
 		button_retry.grab_focus()
