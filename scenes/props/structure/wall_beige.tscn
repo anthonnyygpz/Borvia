@@ -5,6 +5,13 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_7gnvj"]
 size = Vector3(1, 1, 0.001)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shadow_seal"]
+cull_mode = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_shadow_seal"]
+material = SubResource("StandardMaterial3D_shadow_seal")
+size = Vector3(1, 1.2, 0.012)
+
 [node name="WallBeige" type="Node3D" unique_id=1473326784]
 
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1540742440]
@@ -15,5 +22,10 @@ shape = SubResource("BoxShape3D_7gnvj")
 
 [node name="WallBeige" type="MeshInstance3D" parent="StaticBody3D" unique_id=1718290509]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-cast_shadow = 2
+cast_shadow = 1
 mesh = ExtResource("1_7gnvj")
+
+[node name="ShadowSeal" type="MeshInstance3D" parent="StaticBody3D" unique_id=1718290510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.39, -0.05)
+cast_shadow = 3
+mesh = SubResource("BoxMesh_shadow_seal")

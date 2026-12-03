@@ -343,7 +343,15 @@ mesh = SubResource("MeshLedDome")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.085, 0.24)
 light_color = Color(0.15, 0.95, 0.25, 1)
 light_energy = 0.4
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.1
+shadow_blur = 2.0
+distance_fade_enabled = true
+distance_fade_begin = 9.0
+distance_fade_shadow = 11.0
 omni_range = 1.8
+omni_shadow_mode = 0
 
 [node name="LeverPivot" type="Node3D" parent="." unique_id=530952500]
 transform = Transform3D(1, 0, 0, 0, 0.7880108, 0.6156615, 0, -0.6156615, 0.7880108, 0.055, -0.075, 0.145)

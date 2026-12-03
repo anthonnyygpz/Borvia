@@ -214,7 +214,15 @@ text = ""
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0, 0)
 light_color = Color(1, 0.2, 0.16, 1)
 light_energy = 0.75
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.1
+shadow_blur = 2.0
+distance_fade_enabled = true
+distance_fade_begin = 9.0
+distance_fade_shadow = 11.0
 omni_range = 2.6
+omni_shadow_mode = 0
 
 [node name="AudioSwitch" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("3_switch_sfx")

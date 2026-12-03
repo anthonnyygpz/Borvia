@@ -69,7 +69,7 @@ const FPS_LIMIT_NAMES: Array[String] = [
 	"144 FPS"
 ]
 
-const SHADOW_ATLAS_SIZES: Array[int] = [1024, 2048, 2048, 4096]
+const SHADOW_ATLAS_SIZES: Array[int] = [4096, 4096, 8192, 8192]
 const SHADOW_FILTER_QUALITIES: Array[RenderingServer.ShadowQuality] = [
 	RenderingServer.SHADOW_QUALITY_HARD,
 	RenderingServer.SHADOW_QUALITY_SOFT_LOW,
@@ -433,7 +433,9 @@ static func apply_graphics_settings() -> void:
 	if root_vp:
 		root_vp.scaling_3d_scale = clampf(render_scale, 0.5, 1.0)
 		root_vp.msaa_3d = clampi(msaa_index, 0, 3) as Viewport.MSAA
+		root_vp.use_debanding = true
 		root_vp.positional_shadow_atlas_size = atlas_size
+		root_vp.positional_shadow_atlas_16_bits = false
 		root_vp.anisotropic_filtering_level = clampi(shadow_idx, 0, 3) as Viewport.AnisotropicFiltering
 		var lod_idx: int = clampi(graphics_preset, 0, MESH_LOD_THRESHOLDS.size() - 1) if graphics_preset < GRAPHICS_PRESET_CUSTOM else shadow_idx
 		root_vp.mesh_lod_threshold = MESH_LOD_THRESHOLDS[lod_idx]
