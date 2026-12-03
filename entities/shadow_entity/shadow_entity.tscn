@@ -56,6 +56,9 @@ node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Walk"]
 [sub_resource type="AnimationNodeAnimation" id="AnimNodeStrikeAnim"]
 animation = &"Strike"
 
+[sub_resource type="AnimationNodeAnimation" id="AnimNodeKillExecutionAnim"]
+animation = &"KillExecution"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="TransStartToIdle"]
 advance_mode = 2
 
@@ -74,10 +77,12 @@ states/Hunting/node = SubResource("AnimNodeHunting")
 states/Hunting/position = Vector2(480, 60)
 states/Striking/node = SubResource("AnimNodeStrikeAnim")
 states/Striking/position = Vector2(680, 60)
+states/KillExecution/node = SubResource("AnimNodeKillExecutionAnim")
+states/KillExecution/position = Vector2(680, 170)
 states/Jumpscare/node = SubResource("AnimNodeJumpscare")
 states/Jumpscare/position = Vector2(480, 170)
 states/Start/position = Vector2(103, 100)
-transitions = ["Start", "FeralIdle", SubResource("TransStartToIdle"), "FeralIdle", "Walking", SubResource("TransCrossfade"), "Walking", "FeralIdle", SubResource("TransCrossfade"), "Walking", "Hunting", SubResource("TransCrossfade"), "Hunting", "Walking", SubResource("TransCrossfade"), "FeralIdle", "Hunting", SubResource("TransCrossfade"), "Hunting", "FeralIdle", SubResource("TransCrossfade"), "FeralIdle", "Striking", SubResource("TransFastStrike"), "Walking", "Striking", SubResource("TransFastStrike"), "Hunting", "Striking", SubResource("TransFastStrike"), "Striking", "FeralIdle", SubResource("TransCrossfade"), "FeralIdle", "Jumpscare", SubResource("TransCrossfade"), "Walking", "Jumpscare", SubResource("TransCrossfade"), "Hunting", "Jumpscare", SubResource("TransCrossfade"), "Jumpscare", "FeralIdle", SubResource("TransCrossfade")]
+transitions = ["Start", "FeralIdle", SubResource("TransStartToIdle"), "FeralIdle", "Walking", SubResource("TransCrossfade"), "Walking", "FeralIdle", SubResource("TransCrossfade"), "Walking", "Hunting", SubResource("TransCrossfade"), "Hunting", "Walking", SubResource("TransCrossfade"), "FeralIdle", "Hunting", SubResource("TransCrossfade"), "Hunting", "FeralIdle", SubResource("TransCrossfade"), "FeralIdle", "Striking", SubResource("TransFastStrike"), "Walking", "Striking", SubResource("TransFastStrike"), "Hunting", "Striking", SubResource("TransFastStrike"), "Striking", "FeralIdle", SubResource("TransCrossfade"), "FeralIdle", "KillExecution", SubResource("TransFastStrike"), "Walking", "KillExecution", SubResource("TransFastStrike"), "Hunting", "KillExecution", SubResource("TransFastStrike"), "KillExecution", "FeralIdle", SubResource("TransCrossfade"), "FeralIdle", "Jumpscare", SubResource("TransCrossfade"), "Walking", "Jumpscare", SubResource("TransCrossfade"), "Hunting", "Jumpscare", SubResource("TransCrossfade"), "Jumpscare", "FeralIdle", SubResource("TransCrossfade")]
 
 [node name="ShadowEntity" type="CharacterBody3D" unique_id=1400100001]
 collision_layer = 0

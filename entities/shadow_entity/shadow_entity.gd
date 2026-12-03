@@ -17,6 +17,11 @@ enum State {
 	MOUNTAIN_WATCH,
 }
 
+const JUMPSCARE_DURATION: float = 2.35
+const JUMPSCARE_START_DISTANCE: float = 2.25
+const JUMPSCARE_GRAB_DISTANCE: float = 0.92
+const JUMPSCARE_END_DISTANCE: float = 0.78
+
 @export var stalk_speed: float = 0.0
 @export var hunt_speed: float = 8.4
 @export var catch_distance: float = 1.65
@@ -47,6 +52,16 @@ var _saved_home_transform: Transform3D = Transform3D.IDENTITY
 var _saved_home_visible: bool = false
 var _saved_home_state: State = State.HIDDEN
 var _has_saved_home: bool = false
+var _jumpscare_elapsed: float = 0.0
+var _jumpscare_origin: Vector3 = Vector3.ZERO
+var _jumpscare_grab_pos: Vector3 = Vector3.ZERO
+var _jumpscare_target: Vector3 = Vector3.ZERO
+var _jumpscare_cam_base_fov: float = 75.0
+var _jumpscare_cam_base_pos: Vector3 = Vector3.ZERO
+var _jumpscare_cam_start_basis: Basis = Basis.IDENTITY
+var _jumpscare_slash_triggered: bool = false
+var _jumpscare_slam_triggered: bool = false
+var _jumpscare_light: OmniLight3D = null
 
 
 func _ready() -> void:
@@ -146,6 +161,8 @@ func hide_entity() -> void:
 		audio_drone.stop()
 	if audio_steps:
 		audio_steps.stop()
+	if _jumpscare_light:
+		_jumpscare_light.visible = false
 	_set_anim_state(&"")
 
 
@@ -332,34 +349,70 @@ func start_hunt(spawn_pos: Vector3, player: CharacterBody3D) -> void:
 	_set_anim_state(&"Hunting")
 
 
+func _start_anim_state_immediate(state_name: StringName) -> void:
+	if animation_tree == null:
+		return
+	if not animation_tree.active:
+		animation_tree.active = true
+	if _state_machine == null:
+		_state_machine = animation_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
+	if _state_machine:
+		_state_machine.start(state_name, true)
+
+
 func trigger_jumpscare(player: CharacterBody3D) -> void:
 	if current_state == State.JUMPSCARE:
 		return
+	_stop_peek_tween()
+	_reset_visual_pose()
+	_peek_retracting = false
 	target_player = player
 	current_state = State.JUMPSCARE
-	_state_timer = 1.4
+	_state_timer = JUMPSCARE_DURATION
+	_jumpscare_elapsed = 0.0
+	_jumpscare_slash_triggered = false
+	_jumpscare_slam_triggered = false
 	visible = true
 
 	if audio_steps:
-		audio_steps.stop()
+		audio_steps.pitch_scale = 1.45
+		audio_steps.play()
 	if audio_drone:
-		audio_drone.pitch_scale = 0.9
+		audio_drone.pitch_scale = 0.78
 		audio_drone.play()
-	if audio_scare:
-		audio_scare.pitch_scale = 1.0
-		audio_scare.play()
-	_set_anim_state(&"Jumpscare")
+	_ensure_jumpscare_light()
+	if _jumpscare_light:
+		_jumpscare_light.light_energy = 1.4
+		_jumpscare_light.visible = true
+	_start_anim_state_immediate(&"KillExecution")
 
 	if target_player:
-		target_player.set_physics_process(false)
+		if target_player.has_method("enter_death_cinematic"):
+			target_player.call("enter_death_cinematic")
+		else:
+			target_player.set_physics_process(false)
+			target_player.set_process_input(false)
+			target_player.set_process_unhandled_input(false)
+		get_tree().call_group("phone_dialogue", "force_close", false, true)
+		var hud: HorrorHUD = get_tree().get_first_node_in_group("horror_hud") as HorrorHUD
+		if hud:
+			hud.prepare_for_kill_animation()
 		var cam: Camera3D = target_player.get_node_or_null("Camera3D") as Camera3D
-		var forward: Vector3 = -target_player.global_transform.basis.z.normalized()
-		if forward.length_squared() < 0.01:
-			forward = Vector3(0, 0, -1)
-		global_position = target_player.global_position + forward * 0.95
+		var spawn_dir: Vector3 = _pick_clear_jumpscare_direction(target_player)
+		var clear_dist: float = _measure_clear_distance(target_player, spawn_dir, JUMPSCARE_START_DISTANCE)
+		var start_dist: float = clampf(clear_dist, 1.20, JUMPSCARE_START_DISTANCE)
+		var grab_dist: float = minf(JUMPSCARE_GRAB_DISTANCE, start_dist - 0.18)
+		var end_dist: float = minf(JUMPSCARE_END_DISTANCE, grab_dist - 0.10)
+
+		_jumpscare_origin = target_player.global_position + spawn_dir * start_dist
+		_jumpscare_grab_pos = target_player.global_position + spawn_dir * grab_dist
+		_jumpscare_target = target_player.global_position + spawn_dir * end_dist
+		global_position = _jumpscare_origin
 		_face_player(1.0)
 		if cam:
-			cam.look_at(_get_head_world_position(), Vector3.UP)
+			_jumpscare_cam_base_fov = cam.fov
+			_jumpscare_cam_base_pos = cam.position
+			_jumpscare_cam_start_basis = cam.global_transform.basis.orthonormalized()
 
 
 func _physics_process(delta: float) -> void:
@@ -468,19 +521,157 @@ func _process_hunting(delta: float) -> void:
 
 func _process_jumpscare(delta: float) -> void:
 	_state_timer -= delta
+	_jumpscare_elapsed += delta
+	var e: float = _jumpscare_elapsed
+
+	# Phase 1 (0.00..0.45): sprint rush in; Phase 2 (0.45..1.42): hold & lift; Phase 3 (1.42..1.68): lethal slash lunge
+	if e < 0.45:
+		var rush_t: float = clampf(e / 0.45, 0.0, 1.0)
+		global_position = _jumpscare_origin.lerp(_jumpscare_grab_pos, rush_t * rush_t)
+	elif e < 1.42:
+		if audio_steps and audio_steps.playing:
+			audio_steps.stop()
+		global_position = _jumpscare_grab_pos
+	else:
+		var slash_t: float = clampf((e - 1.42) / 0.26, 0.0, 1.0)
+		global_position = _jumpscare_grab_pos.lerp(_jumpscare_target, slash_t)
+	_face_player(1.0)
+
+	# Trigger scream + crimson slash flash at overhead wind-up -> slash
+	if not _jumpscare_slash_triggered and e >= 1.44:
+		_jumpscare_slash_triggered = true
+		if audio_scare:
+			audio_scare.pitch_scale = 0.94
+			audio_scare.play()
+		var hud: HorrorHUD = get_tree().get_first_node_in_group("horror_hud") as HorrorHUD
+		if hud:
+			hud.trigger_kill_impact_flash()
+
+	# Floor slam thud when player hits the tiles
+	if not _jumpscare_slam_triggered and e >= 1.92:
+		_jumpscare_slam_triggered = true
+		if audio_steps:
+			audio_steps.pitch_scale = 0.62
+			audio_steps.play()
+
 	if target_player:
 		var cam: Camera3D = target_player.get_node_or_null("Camera3D") as Camera3D
 		if cam:
+			var cam_offset := Vector3.ZERO
+			var roll_deg: float = 0.0
+			var shake_amp: float = 0.02
+			var target_fov: float = _jumpscare_cam_base_fov
+
+			if e < 0.45:
+				# Forced whip-turn & crouch brace
+				var p1: float = e / 0.45
+				shake_amp = lerpf(0.015, 0.045, p1)
+				target_fov = lerpf(_jumpscare_cam_base_fov, _jumpscare_cam_base_fov - 8.0, p1)
+				roll_deg = sin(e * 28.0) * 2.5
+			elif e < 1.42:
+				# Two-handed grab & hoisted +0.50m off the ground right in front of ShadowEntity's face
+				var lift_t: float = clampf((e - 0.45) / 0.42, 0.0, 1.0)
+				var smooth_lift: float = lift_t * lift_t * (3.0 - 2.0 * lift_t)
+				var struggle_x: float = sin(e * 22.0) * 0.025
+				var struggle_y: float = cos(e * 17.0) * 0.018
+				cam_offset = Vector3(struggle_x, 0.50 * smooth_lift + struggle_y, 0.0)
+				shake_amp = 0.04 + 0.025 * sin(e * 19.0)
+				target_fov = lerpf(_jumpscare_cam_base_fov - 8.0, maxf(_jumpscare_cam_base_fov - 21.0, 48.0), smooth_lift)
+				roll_deg = lerpf(0.0, -9.0, smooth_lift) + sin(e * 24.0) * 3.0
+			elif e < 1.70:
+				# Overhead wind-up -> violent claw slash across camera
+				var slash_p: float = (e - 1.42) / 0.28
+				cam_offset = Vector3(lerpf(0.0, 0.14, slash_p), lerpf(0.50, 0.36, slash_p), 0.0)
+				shake_amp = lerpf(0.06, 0.16, slash_p)
+				target_fov = lerpf(maxf(_jumpscare_cam_base_fov - 21.0, 48.0), _jumpscare_cam_base_fov - 6.0, slash_p)
+				roll_deg = lerpf(-9.0, 34.0, slash_p * slash_p)
+			else:
+				# Brutal slam down onto the store floor with bounce, staring up at the looming entity
+				var fall_p: float = clampf((e - 1.70) / 0.30, 0.0, 1.0)
+				var bounce: float = sin(clampf((e - 1.98) / 0.22, 0.0, 1.0) * PI) * 0.09 if e >= 1.98 else 0.0
+				var drop_y: float = lerpf(0.36, -1.24, fall_p * fall_p) + bounce
+				cam_offset = Vector3(0.14, drop_y, 0.0)
+				shake_amp = lerpf(0.12, 0.015, clampf((e - 1.70) / 0.55, 0.0, 1.0))
+				target_fov = _jumpscare_cam_base_fov + 4.0
+				roll_deg = lerpf(34.0, 56.0, fall_p)
+
+			cam.position = _jumpscare_cam_base_pos + cam_offset
+			cam.fov = target_fov
+
 			var jitter: Vector3 = Vector3(
-				randf_range(-0.09, 0.09),
-				randf_range(-0.09, 0.09),
-				randf_range(-0.09, 0.09)
+				randf_range(-shake_amp, shake_amp),
+				randf_range(-shake_amp, shake_amp),
+				randf_range(-shake_amp, shake_amp)
 			)
-			cam.look_at(_get_head_world_position() + jitter, Vector3.UP)
+			var look_target: Vector3 = _get_head_world_position() + jitter
+			var to_head: Vector3 = look_target - cam.global_position
+			if to_head.length_squared() > 0.001:
+				var desired_basis: Basis = Basis.looking_at(to_head.normalized(), Vector3.UP)
+				if e < 0.30:
+					var turn_t: float = clampf(e / 0.30, 0.0, 1.0)
+					var smooth_turn: float = turn_t * turn_t * (3.0 - 2.0 * turn_t)
+					cam.global_transform.basis = _jumpscare_cam_start_basis.slerp(desired_basis, smooth_turn)
+				else:
+					cam.global_transform.basis = desired_basis
+				cam.rotate_object_local(Vector3.FORWARD, deg_to_rad(roll_deg))
+
+	if _jumpscare_light:
+		var pulse_light: float = 3.2 if (e >= 1.44 and e <= 1.78) else 1.85
+		_jumpscare_light.light_energy = pulse_light + randf_range(-0.3, 0.3)
 
 	if _state_timer <= 0.0:
 		hide_entity()
 		player_killed.emit()
+
+
+func _ensure_jumpscare_light() -> void:
+	if _jumpscare_light != null:
+		return
+	_jumpscare_light = OmniLight3D.new()
+	_jumpscare_light.name = "JumpscareFaceLight"
+	_jumpscare_light.position = Vector3(0.0, 1.65, -0.55)
+	_jumpscare_light.light_color = Color(1.0, 0.32, 0.26, 1.0)
+	_jumpscare_light.light_energy = 1.8
+	_jumpscare_light.omni_range = 3.2
+	_jumpscare_light.shadow_enabled = false
+	_jumpscare_light.visible = false
+	add_child(_jumpscare_light)
+
+
+func _pick_clear_jumpscare_direction(player: CharacterBody3D) -> Vector3:
+	var forward: Vector3 = -player.global_transform.basis.z
+	forward.y = 0.0
+	if forward.length_squared() < 0.001:
+		forward = Vector3.FORWARD
+	else:
+		forward = forward.normalized()
+	var right: Vector3 = forward.cross(Vector3.UP).normalized()
+	var candidates: Array[Vector3] = [forward, -forward, right, -right]
+	var best_dir: Vector3 = forward
+	var best_dist: float = -1.0
+	for dir: Vector3 in candidates:
+		var d: float = _measure_clear_distance(player, dir, JUMPSCARE_START_DISTANCE)
+		if d >= JUMPSCARE_START_DISTANCE - 0.05:
+			return dir
+		if d > best_dist:
+			best_dist = d
+			best_dir = dir
+	return best_dir
+
+
+func _measure_clear_distance(player: CharacterBody3D, dir: Vector3, max_dist: float) -> float:
+	var world: World3D = get_world_3d()
+	if world == null:
+		return max_dist
+	var origin: Vector3 = player.global_position + Vector3(0.0, 1.25, 0.0)
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(origin, origin + dir * max_dist)
+	query.collision_mask = 1
+	query.exclude = [player.get_rid()]
+	var hit: Dictionary = world.direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return max_dist
+	var hit_pos: Vector3 = hit.get("position", origin + dir * max_dist)
+	return maxf(0.85, origin.distance_to(hit_pos) - 0.32)
 
 
 func _face_player(weight: float) -> void:

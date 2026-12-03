@@ -310,6 +310,33 @@ func drop_coffee(silent: bool = false) -> void:
 	_update_held_box_ui()
 
 
+func enter_death_cinematic() -> void:
+	set_physics_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	velocity = Vector3.ZERO
+	if audio_steps and audio_steps.playing:
+		audio_steps.stop()
+	var body_node: Node3D = get_node_or_null("PlayerCharacter") as Node3D
+	if body_node:
+		body_node.visible = false
+	if held_box_node:
+		held_box_node.visible = false
+	if held_coffee_node:
+		held_coffee_node.visible = false
+	if held_coffee_steam:
+		held_coffee_steam.emitting = false
+	if watch_rig:
+		watch_rig.visible = false
+	if held_rules_sheet:
+		held_rules_sheet.visible = false
+	if held_phone_rig:
+		held_phone_rig.visible = false
+	var hud_layer: CanvasLayer = get_node_or_null("HUD") as CanvasLayer
+	if hud_layer:
+		hud_layer.visible = false
+
+
 func _take_coffee_sip() -> void:
 	if not holding_coffee or _coffee_sipping or coffee_sips <= 0:
 		return
