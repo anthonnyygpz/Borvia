@@ -7,6 +7,7 @@ export.cfg
 
 .mono/
 [Bb]in/
+!addons/terrain_3d/bin/
 [Oo]bj/
 *.csproj.old
 *.sln.old
